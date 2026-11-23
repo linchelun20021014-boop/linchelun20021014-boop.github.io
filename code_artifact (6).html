@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>愛蓮說：尋找心中的君子｜數位互動學習網</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: 思源宋體與思源黑體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        paper: '#FBF8F1',
+                        ink: '#1E293B',
+                        lotus: {
+                            light: '#FCE7F3',
+                            DEFAULT: '#EC4899',
+                            dark: '#9D174D'
+                        },
+                        jade: {
+                            light: '#D1FAE5',
+                            DEFAULT: '#10B981',
+                            dark: '#065F46'
+                        },
+                        gold: {
+                            light: '#FEF3C7',
+                            DEFAULT: '#D97706',
+                            dark: '#92400E'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                        'ripple': 'ripple 4s linear infinite',
+                        'glow': 'glow 3s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        ripple: {
+                            '0%': { transform: 'scale(0.8)', opacity: '0.8' },
+                            '100%': { transform: 'scale(1.8)', opacity: '0' },
+                        },
+                        glow: {
+                            '0%': { filter: 'drop-shadow(0 0 8px rgba(251, 191, 36, 0.4))' },
+                            '100%': { filter: 'drop-shadow(0 0 20px rgba(251, 191, 36, 0.9))' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 水墨紙張質感背景 */
+        body {
+            background-color: #FBF8F1;
+            background-image: radial-gradient(#E5DEC9 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #1E293B;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(217, 119, 6, 0.2);
+        }
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FBF8F1; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+        
+        /* 互動熱點脈衝 */
+        .hotspot-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 9999px;
+            border: 2px solid #EC4899;
+            animation: ripple 2s infinite;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-pink-200 selection:text-pink-900">
+
+    <!-- 頂部導覽列 -->
+    <nav class="sticky top-0 z-50 bg-paper/90 backdrop-blur-md border-b border-amber-900/10 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2.5">
+                    <!-- 替換易變方框的 Emoji 為精緻蓮花 SVG 圖示 -->
+                    <svg class="w-8 h-8 shrink-0" viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="32" r="30" fill="#FCE7F3"/>
+                        <path d="M32 48 C14 44 8 28 18 20 C25 28 28 38 32 48Z" fill="#F472B6"/>
+                        <path d="M32 48 C50 44 56 28 46 20 C39 28 36 38 32 48Z" fill="#F472B6"/>
+                        <path d="M32 48 C20 36 18 18 26 12 C30 22 31 35 32 48Z" fill="#F9A8D4"/>
+                        <path d="M32 48 C44 36 46 18 38 12 C34 22 33 35 32 48Z" fill="#F9A8D4"/>
+                        <path d="M32 48 C24 32 26 14 32 8 C38 14 40 32 32 48Z" fill="#FB7185"/>
+                        <ellipse cx="32" cy="49" rx="14" ry="4" fill="#10B981"/>
+                    </svg>
+                    <span class="font-serif font-bold text-lg sm:text-xl text-slate-800 tracking-wider">愛蓮說：尋找心中的君子</span>
+                </div>
+                <!-- 桌面版導覽連結 -->
+                <div class="hidden md:flex space-x-6 text-sm font-medium text-slate-600">
+                    <a href="#intro" class="hover:text-pink-600 transition">緣起與作者</a>
+                    <a href="#three-flowers" class="hover:text-pink-600 transition">三花人生選擇</a>
+                    <a href="#lotus-dna" class="hover:text-pink-600 transition">君子基因解析</a>
+                    <a href="#detective-mission" class="hover:text-pink-600 transition">五感偵探任務</a>
+                    <a href="#matching-game" class="hover:text-pink-600 transition">現代角色配對</a>
+                    <a href="#reflection" class="hover:text-pink-600 transition">觀察小結卡</a>
+                </div>
+                <!-- 手機版選單按鈕 -->
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-amber-100/50 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <!-- 手機版下拉選單 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-paper border-b border-amber-900/10 px-4 pt-2 pb-4 space-y-2">
+            <a href="#intro" class="block py-2 text-slate-700 hover:text-pink-600 font-medium">1. 緣起與理學大師</a>
+            <a href="#three-flowers" class="block py-2 text-slate-700 hover:text-pink-600 font-medium">2. 三種花・三種人生</a>
+            <a href="#lotus-dna" class="block py-2 text-slate-700 hover:text-pink-600 font-medium">3. 蓮花的君子基因</a>
+            <a href="#detective-mission" class="block py-2 text-slate-700 hover:text-pink-600 font-medium">4. 五感偵探大挑戰</a>
+            <a href="#matching-game" class="block py-2 text-slate-700 hover:text-pink-600 font-medium">5. 超級比一比配對</a>
+            <a href="#reflection" class="block py-2 text-slate-700 hover:text-pink-600 font-medium">6. 我的觀察小結</a>
+        </div>
+    </nav>
+
+    <!-- 1. 主視覺 Hero Section (對應簡報第 1-2 頁) -->
+    <header class="relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <!-- 左側文字區 -->
+                <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                    <div class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold tracking-wide">
+                        ✨ 篇章導讀・文本解析・實地探究教學
+                    </div>
+                    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 leading-tight">
+                        愛蓮說：<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-amber-600">尋找心中的君子</span>
+                    </h1>
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed">
+                        跟隨宋代理學大師周敦頤，走進廬山「濂溪書堂」的秘密花園。在充滿誘惑與混亂的社會中，展開一場尋找<strong class="text-pink-700">「出淤泥而不染」</strong>的靈魂對話。
+                    </p>
+                    <div class="pt-2 flex flex-wrap justify-center lg:justify-start gap-4">
+                        <a href="#intro" class="px-6 py-3.5 rounded-xl bg-slate-900 text-white font-bold shadow-lg hover:bg-pink-700 transition transform hover:-translate-y-0.5">
+                            開始探索書堂 ➔
+                        </a>
+                        <a href="#detective-mission" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white text-slate-800 border border-slate-300 font-bold shadow-sm hover:border-emerald-500 hover:text-emerald-700 transition">
+                            <svg class="w-5 h-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <span>進入五感偵探任務</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 右側大型藝術插畫：濂溪書堂蓮池風景 (SVG 繪製) -->
+                <div class="lg:col-span-6">
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-gradient-to-b from-amber-50 via-emerald-50 to-teal-900 aspect-[4/3]">
+                        <svg viewBox="0 0 800 600" class="w-full h-full object-cover">
+                            <defs>
+                                <radialGradient id="sunGlow" cx="50%" cy="25%" r="50%">
+                                    <stop offset="0%" stop-color="#FEF3C7" stop-opacity="1"/>
+                                    <stop offset="60%" stop-color="#FDE68A" stop-opacity="0.4"/>
+                                    <stop offset="100%" stop-color="#D1FAE5" stop-opacity="0"/>
+                                </radialGradient>
+                                <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.6"/>
+                                    <stop offset="40%" stop-color="#0D9488" stop-opacity="0.85"/>
+                                    <stop offset="100%" stop-color="#115E59" stop-opacity="1"/>
+                                </linearGradient>
+                                <linearGradient id="petalGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#F43F5E"/>
+                                    <stop offset="60%" stop-color="#FBCFE8"/>
+                                    <stop offset="100%" stop-color="#FFF1F2"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- 背景山巒與晨曦 -->
+                            <rect width="800" height="600" fill="url(#sunGlow)"/>
+                            <path d="M0 280 Q 180 140, 380 250 T 800 200 L 800 350 L 0 350 Z" fill="#A7F3D0" opacity="0.5"/>
+                            <path d="M-50 320 Q 250 180, 500 290 T 850 240 L 850 380 L -50 380 Z" fill="#6EE7B7" opacity="0.6"/>
+                            
+                            <!-- 濂溪書堂剪影 -->
+                            <g transform="translate(110, 175)" opacity="0.85">
+                                <path d="M10 60 L 90 25 L 170 60 Z" fill="#334155"/>
+                                <path d="M0 60 Q 90 45 180 60 L 165 68 L 15 68 Z" fill="#1E293B"/>
+                                <rect x="30" y="68" width="120" height="55" fill="#F8FAFC"/>
+                                <rect x="45" y="75" width="20" height="35" fill="#94A3B8"/>
+                                <rect x="80" y="75" width="20" height="35" fill="#94A3B8"/>
+                                <rect x="115" y="75" width="20" height="35" fill="#94A3B8"/>
+                                <rect x="15" y="123" width="150" height="10" fill="#475569"/>
+                            </g>
+
+                            <!-- 池水 -->
+                            <rect x="0" y="310" width="800" height="290" fill="url(#waterGrad)"/>
+                            <!-- 水波紋 -->
+                            <ellipse cx="420" cy="480" rx="220" ry="25" fill="none" stroke="#A7F3D0" stroke-width="2" opacity="0.5"/>
+                            <ellipse cx="420" cy="480" rx="140" ry="15" fill="none" stroke="#CCFBF1" stroke-width="1.5" opacity="0.7"/>
+
+                            <!-- 大荷葉 -->
+                            <g class="animate-float">
+                                <ellipse cx="240" cy="450" rx="110" ry="38" fill="#059669"/>
+                                <ellipse cx="240" cy="446" rx="102" ry="32" fill="#10B981"/>
+                                <path d="M240 446 L 160 435 M240 446 L 210 418 M240 446 L 290 422 M240 446 L 315 452" stroke="#047857" stroke-width="2"/>
+                                <!-- 荷葉上的水珠 -->
+                                <circle cx="220" cy="442" r="6" fill="#E0F2FE"/>
+                                <circle cx="218" cy="440" r="2" fill="#FFFFFF"/>
+                            </g>
+
+                            <g class="animate-float-delayed">
+                                <ellipse cx="590" cy="430" rx="95" ry="32" fill="#047857"/>
+                                <ellipse cx="590" cy="427" rx="88" ry="27" fill="#34D399"/>
+                            </g>
+
+                            <!-- 主角：筆直挺立的蓮花 -->
+                            <g transform="translate(420, 290)">
+                                <!-- 花莖 -->
+                                <path d="M0 40 L 0 210" stroke="#065F46" stroke-width="10" stroke-linecap="round"/>
+                                <path d="M-2 40 L -2 210" stroke="#34D399" stroke-width="3" stroke-linecap="round"/>
+                                <!-- 外層花瓣 -->
+                                <path d="M0 45 C -70 35, -95 -20, -55 -45 C -30 -20, -15 15, 0 45 Z" fill="url(#petalGrad)" stroke="#F43F5E" stroke-width="1.5"/>
+                                <path d="M0 45 C 70 35, 95 -20, 55 -45 C 30 -20, 15 15, 0 45 Z" fill="url(#petalGrad)" stroke="#F43F5E" stroke-width="1.5"/>
+                                <!-- 中層花瓣 -->
+                                <path d="M0 45 C -55 15, -65 -55, -28 -75 C -10 -45, -5 0, 0 45 Z" fill="url(#petalGrad)" stroke="#E11D48" stroke-width="1.5"/>
+                                <path d="M0 45 C 55 15, 65 -55, 28 -75 C 10 -45, 5 0, 0 45 Z" fill="url(#petalGrad)" stroke="#E11D48" stroke-width="1.5"/>
+                                <!-- 蓮蓬花心 -->
+                                <ellipse cx="0" cy="-15" rx="18" ry="12" fill="#FBBF24"/>
+                                <circle cx="-6" cy="-16" r="2" fill="#92400E"/>
+                                <circle cx="0" cy="-18" r="2" fill="#92400E"/>
+                                <circle cx="6" cy="-16" r="2" fill="#92400E"/>
+                                <!-- 中央主花瓣 -->
+                                <path d="M0 45 C -35 0, -25 -75, 0 -95 C 25 -75, 35 0, 0 45 Z" fill="url(#petalGrad)" stroke="#BE123C" stroke-width="1.5"/>
+                            </g>
+
+                            <!-- 詩句浮水印 -->
+                            <text x="740" y="90" font-family="'Noto Serif TC', serif" font-size="22" font-weight="bold" fill="#065F46" writing-mode="tb" letter-spacing="6" opacity="0.8">出淤泥而不染</text>
+                            <text x="700" y="120" font-family="'Noto Serif TC', serif" font-size="22" font-weight="bold" fill="#065F46" writing-mode="tb" letter-spacing="6" opacity="0.8">濯清漣而不妖</text>
+                        </svg>
+                        <div class="absolute bottom-3 right-4 bg-black/40 backdrop-blur-sm text-white text-xs px-3 py-1 rounded-full">
+                            📍 廬山・濂溪書堂蓮池意象
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. 為什麼周敦頤這麼愛蓮花？＆ 作者檔案卡 (對應簡報第 2-3 頁) -->
+    <section id="intro" class="py-16 bg-white/70 border-y border-amber-900/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mb-4">為什麼周敦頤這麼愛蓮花？</h2>
+                <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                    在充滿誘惑與混亂的社會中，多數人選擇隨波逐流，盲目追求名利與富貴。周敦頤透過「蓮花」的生長姿態，具象化了他心中最完美的「君子」品格。
+                </p>
+            </div>
+
+            <!-- 理學大師人物設定卡 -->
+            <div class="glass-card rounded-3xl p-6 sm:p-10 shadow-xl border-2 border-amber-200/80">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- 作者古風頭像插畫 -->
+                    <div class="lg:col-span-4 flex flex-col items-center">
+                        <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-gradient-to-tr from-amber-100 to-emerald-100 p-2 shadow-inner border-4 border-amber-400/50 relative">
+                            <svg viewBox="0 0 200 200" class="w-full h-full rounded-full overflow-hidden bg-amber-50">
+                                <!-- 宋代文人帽子 (東坡巾/儒巾) -->
+                                <path d="M55 75 Q 100 35 145 75 L 140 90 L 60 90 Z" fill="#1E293B"/>
+                                <rect x="65" y="45" width="70" height="30" rx="8" fill="#334155"/>
+                                <!-- 臉龐 -->
+                                <path d="M68 85 C 68 135, 132 135, 132 85 Z" fill="#FDE68A"/>
+                                <!-- 眉毛與溫潤雙眼 -->
+                                <path d="M78 96 Q 86 92 94 96" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+                                <path d="M106 96 Q 114 92 122 96" fill="none" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+                                <circle cx="86" cy="102" r="3" fill="#1E293B"/>
+                                <circle cx="114" cy="102" r="3" fill="#1E293B"/>
+                                <!-- 微笑與長髯 -->
+                                <path d="M93 116 Q 100 121 107 116" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M95 125 Q 100 155 105 125" fill="#475569"/>
+                                <!-- 宋代交領儒服 -->
+                                <path d="M35 200 C 40 150, 70 135, 100 135 C 130 135, 160 150, 165 200 Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+                                <path d="M75 138 L 105 180 L 125 138" fill="none" stroke="#0F766E" stroke-width="6"/>
+                            </svg>
+                            <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-amber-700 text-white text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap shadow">
+                                宋代理學開山祖師
+                            </span>
+                        </div>
+                        <h3 class="font-serif text-2xl font-bold text-slate-900 mt-5">周敦頤 <span class="text-base font-normal text-slate-500">（字茂叔）</span></h3>
+                    </div>
+
+                    <!-- 右側標籤與三維設定 -->
+                    <div class="lg:col-span-8 space-y-6">
+                        <!-- Hashtags -->
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1.5 rounded-lg bg-pink-100 text-pink-800 font-bold text-sm">#高顏值學霸</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm">#清廉好官</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-sm">#理學之祖</span>
+                            <span class="px-3 py-1.5 rounded-lg bg-sky-100 text-sky-800 font-bold text-sm">#濂溪先生</span>
+                        </div>
+
+                        <!-- 設定列表 -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="flex items-center gap-1.5 text-amber-700 font-bold text-sm mb-1.5">
+                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 7h18M5 7l-2 9h4l-2-9zm14 0l-2 9h4l-2-9z"/></svg>
+                                    <span>【人格設定】</span>
+                                </div>
+                                <p class="text-slate-700 text-sm leading-relaxed">為官正直清廉，胸襟坦蕩，絕不隨波逐流。</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="flex items-center gap-1.5 text-emerald-700 font-bold text-sm mb-1.5">
+                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                    <span>【學術成就】</span>
+                                </div>
+                                <p class="text-slate-700 text-sm leading-relaxed">融合儒家、道家與佛教思想，開創宋代重要學術流派——「理學」。</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <div class="flex items-center gap-1.5 text-pink-700 font-bold text-sm mb-1.5">
+                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+                                    <span>【傳奇晚年】</span>
+                                </div>
+                                <p class="text-slate-700 text-sm leading-relaxed">隱居廬山，建「濂溪書堂」講學，留下傳世經典《周濂溪先生全集》。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. 襯托的藝術：三種花，三種人生選擇 (對應簡報第 4 頁 + 第 11 頁花卉徽章) -->
+    <section id="three-flowers" class="py-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-amber-600 font-bold text-sm tracking-widest uppercase">襯托的藝術</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mt-1 mb-4">三種花，三種人生選擇</h2>
+                <p class="text-slate-600">點擊下方三張花卉徽章卡片，探索它們背後的處世態度與作者的感嘆！</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- 卡片 1：菊花 (對應簡報第11頁圓形金菊圖) -->
+                <div onclick="selectFlower('chrysanthemum')" class="flower-card cursor-pointer group rounded-3xl bg-white p-6 shadow-lg border-2 border-amber-200 hover:border-amber-500 transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">對照組</span>
+                        <span class="text-slate-400 text-xs group-hover:text-amber-600 font-medium">點擊查看詳情 ➔</span>
+                    </div>
+                    <!-- 精細圓形金菊徽章 SVG -->
+                    <div class="w-40 h-40 mx-auto my-4 rounded-full p-1.5 bg-gradient-to-tr from-amber-500 via-yellow-300 to-amber-600 shadow-lg">
+                        <svg viewBox="0 0 200 200" class="w-full h-full rounded-full bg-stone-800">
+                            <defs>
+                                <radialGradient id="goldAura" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.5"/>
+                                    <stop offset="100%" stop-color="#1C1917" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                            <circle cx="100" cy="100" r="95" fill="url(#goldAura)"/>
+                            <!-- 花莖與葉 -->
+                            <path d="M100 110 L 100 190" stroke="#4D7C0F" stroke-width="6"/>
+                            <path d="M100 155 Q 65 140 50 160 Q 75 175 100 165" fill="#65A30D"/>
+                            <path d="M100 155 Q 135 140 150 160 Q 125 175 100 165" fill="#65A30D"/>
+                            <!-- 層層金黃菊花瓣 -->
+                            <g transform="translate(100, 95)">
+                                <g fill="#F59E0B" stroke="#FEF08A" stroke-width="1">
+                                    <ellipse cx="0" cy="-42" rx="8" ry="32" transform="rotate(0)"/>
+                                    <ellipse cx="0" cy="-42" rx="8" ry="32" transform="rotate(30)"/>
+                                    <ellipse cx="0" cy="-42" rx="8" ry="32" transform="rotate(60)"/>
+                                    <ellipse cx="0" cy="-42" rx="8" ry="32" transform="rotate(90)"/>
+                                    <ellipse cx="0" cy="-42" rx="8" ry="32" transform="rotate(120)"/>
+                                    <ellipse cx="0" cy="-42" rx="8" ry="32" transform="rotate(150)"/>
+                                    <ellipse cx="0" cy="-42" rx="8" ry="32" transform="rotate(180)"/>
+                                    <ellipse cx="0" cy="-42" rx="8" ry="32" transform="rotate(210)"/>
+                                    <ellipse cx="0" cy="-42" rx="8" ry="32" transform="rotate(240)"/>
+                                    <ellipse cx="0" cy="-42" rx="8" ry="32" transform="rotate(270)"/>
+                                    <ellipse cx="0" cy="-42" rx="8" ry="32" transform="rotate(300)"/>
+                                    <ellipse cx="0" cy="-42" rx="8" ry="32" transform="rotate(330)"/>
+                                </g>
+                                <g fill="#FBBF24" stroke="#FFFBEB" stroke-width="1">
+                                    <ellipse cx="0" cy="-26" rx="7" ry="22" transform="rotate(15)"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="22" transform="rotate(60)"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="22" transform="rotate(105)"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="22" transform="rotate(150)"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="22" transform="rotate(195)"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="22" transform="rotate(240)"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="22" transform="rotate(285)"/>
+                                    <ellipse cx="0" cy="-26" rx="7" ry="22" transform="rotate(330)"/>
+                                </g>
+                                <circle cx="0" cy="0" r="14" fill="#FEF08A"/>
+                            </g>
+                            <!-- 飄落金瓣 -->
+                            <ellipse cx="35" cy="50" rx="6" ry="3" fill="#FDE047" transform="rotate(-30 35 50)"/>
+                            <ellipse cx="165" cy="65" rx="6" ry="3" fill="#FDE047" transform="rotate(25 165 65)"/>
+                        </svg>
+                    </div>
+                    <div class="text-center mt-4">
+                        <h3 class="font-serif text-2xl font-bold text-slate-900">菊花（隱士）</h3>
+                        <p class="text-amber-700 font-medium text-sm mt-1">代表人物：陶淵明</p>
+                        <p class="text-slate-600 text-sm mt-3 leading-relaxed">避世隱居，不想管世俗煩惱。秋天開花，不與百花爭春。</p>
+                    </div>
+                </div>
+
+                <!-- 卡片 2：牡丹 (對應簡報第11頁圓形紅牡丹圖) -->
+                <div onclick="selectFlower('peony')" class="flower-card cursor-pointer group rounded-3xl bg-white p-6 shadow-lg border-2 border-rose-200 hover:border-rose-500 transition-all duration-300 transform hover:-translate-y-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">反面教材</span>
+                        <span class="text-slate-400 text-xs group-hover:text-rose-600 font-medium">點擊查看詳情 ➔</span>
+                    </div>
+                    <!-- 精細圓形紅牡丹徽章 SVG -->
+                    <div class="w-40 h-40 mx-auto my-4 rounded-full p-1.5 bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-500 shadow-lg">
+                        <svg viewBox="0 0 200 200" class="w-full h-full rounded-full bg-amber-50">
+                            <!-- 綠葉襯底 -->
+                            <g fill="#15803D">
+                                <ellipse cx="45" cy="95" rx="28" ry="16" transform="rotate(-20 45 95)"/>
+                                <ellipse cx="155" cy="95" rx="28" ry="16" transform="rotate(20 155 95)"/>
+                                <ellipse cx="65" cy="150" rx="28" ry="16" transform="rotate(-40 65 150)"/>
+                                <ellipse cx="135" cy="150" rx="28" ry="16" transform="rotate(40 135 150)"/>
+                            </g>
+                            <!-- 華麗層疊紅牡丹花瓣 -->
+                            <g transform="translate(100, 100)">
+                                <circle cx="0" cy="0" r="65" fill="#BE123C"/>
+                                <g fill="#E11D48" stroke="#FDA4AF" stroke-width="1.5">
+                                    <circle cx="-35" cy="-25" r="26"/>
+                                    <circle cx="35" cy="-25" r="26"/>
+                                    <circle cx="-40" cy="20" r="26"/>
+                                    <circle cx="40" cy="20" r="26"/>
+                                    <circle cx="0" cy="-42" r="26"/>
+                                    <circle cx="0" cy="42" r="26"/>
+                                </g>
+                                <g fill="#F43F5E" stroke="#FECDD3" stroke-width="1.5">
+                                    <circle cx="-20" cy="-15" r="22"/>
+                                    <circle cx="20" cy="-15" r="22"/>
+                                    <circle cx="-20" cy="18" r="22"/>
+                                    <circle cx="20" cy="18" r="22"/>
+                                </g>
+                                <!-- 金黃花蕊 -->
+                                <circle cx="0" cy="0" r="15" fill="#FBBF24"/>
+                                <circle cx="-5" cy="-4" r="2" fill="#B45309"/>
+                                <circle cx="5" cy="-4" r="2" fill="#B45309"/>
+                                <circle cx="0" cy="5" r="2" fill="#B45309"/>
+                            </g>
+                        </svg>
+                    </div>
+                    <div class="text-center mt-4">
+                        <h3 class="font-serif text-2xl font-bold text-slate-900">牡丹（富貴者）</h3>
+                        <p class="text-rose-700 font-medium text-sm mt-1">代表群體：世俗眾人</p>
+                        <p class="text-slate-600 text-sm mt-3 leading-relaxed">追求名利，世人盲目追捧。花朵大又華麗，象徵世俗榮華。</p>
+                    </div>
+                </div>
+
+                <!-- 卡片 3：蓮花 (對應簡報第11頁圓形粉蓮圖) -->
+                <div onclick="selectFlower('lotus')" class="flower-card cursor-pointer group rounded-3xl bg-white p-6 shadow-xl border-2 border-pink-400 hover:border-pink-600 transition-all duration-300 transform hover:-translate-y-2 ring-4 ring-pink-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="px-3 py-1 rounded-full bg-pink-600 text-white text-xs font-bold">★ 本篇主角</span>
+                        <span class="text-pink-600 text-xs font-bold">點擊查看詳情 ➔</span>
+                    </div>
+                    <!-- 精細圓形粉蓮徽章 SVG -->
+                    <div class="w-40 h-40 mx-auto my-4 rounded-full p-1.5 bg-gradient-to-tr from-amber-500 via-yellow-200 to-amber-500 shadow-lg">
+                        <svg viewBox="0 0 200 200" class="w-full h-full rounded-full bg-teal-800">
+                            <!-- 碧水光暈 -->
+                            <circle cx="100" cy="100" r="95" fill="#115E59"/>
+                            <ellipse cx="100" cy="155" rx="75" ry="20" fill="#0D9488"/>
+                            <!-- 花莖 -->
+                            <path d="M100 120 L 100 195" stroke="#10B981" stroke-width="7"/>
+                            <!-- 蓮花花瓣 -->
+                            <g transform="translate(100, 115)">
+                                <path d="M0 10 C -55 5, -75 -35, -45 -55 C -25 -30, -10 -5, 0 10 Z" fill="#F472B6" stroke="#FCE7F3" stroke-width="1.5"/>
+                                <path d="M0 10 C 55 5, 75 -35, 45 -55 C 25 -30, 10 -5, 0 10 Z" fill="#F472B6" stroke="#FCE7F3" stroke-width="1.5"/>
+                                <path d="M0 10 C -40 -10, -45 -65, -20 -80 C -5 -50, -2 -15, 0 10 Z" fill="#F9A8D4" stroke="#FFF1F2" stroke-width="1.5"/>
+                                <path d="M0 10 C 40 -10, 45 -65, 20 -80 C 5 -50, 2 -15, 0 10 Z" fill="#F9A8D4" stroke="#FFF1F2" stroke-width="1.5"/>
+                                <ellipse cx="0" cy="-35" rx="14" ry="9" fill="#FDE047"/>
+                                <path d="M0 10 C -25 -20, -18 -75, 0 -90 C 18 -75, 25 -20, 0 10 Z" fill="#FBCFE8" stroke="#F43F5E" stroke-width="1.5"/>
+                            </g>
+                            <!-- 水珠點綴 -->
+                            <circle cx="72" cy="118" r="3" fill="#FFFFFF" opacity="0.9"/>
+                            <circle cx="128" cy="118" r="3" fill="#FFFFFF" opacity="0.9"/>
+                        </svg>
+                    </div>
+                    <div class="text-center mt-4">
+                        <h3 class="font-serif text-2xl font-bold text-slate-900">蓮花（君子）</h3>
+                        <p class="text-pink-600 font-medium text-sm mt-1">代表人物：周敦頤</p>
+                        <p class="text-slate-600 text-sm mt-3 leading-relaxed">身處複雜環境，依然堅持做對的事，泥中挺立。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互動文言金句解析面板 -->
+            <div id="flower-detail-box" class="mt-8 rounded-2xl bg-amber-900 text-amber-50 p-6 sm:p-8 shadow-lg transition-all">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-amber-300 text-xs font-bold uppercase tracking-wider">原典金句與作者感嘆</span>
+                        <h4 id="flower-quote-title" class="font-serif text-xl sm:text-2xl font-bold mt-1">「蓮之愛，同予者何人？」</h4>
+                        <p id="flower-quote-desc" class="text-amber-100/90 text-sm sm:text-base mt-2">
+                            作者感嘆——堅守原則的人太少，追逐名利的人太多！周敦頤不僅是在讚美蓮花，更是在期許自己，向世人發出跨越時空的邀請：「誰願意和我一起，成為這樣的人？」
+                        </p>
+                    </div>
+                    <div class="shrink-0 bg-amber-800/80 px-4 py-3 rounded-xl border border-amber-600/50 text-center">
+                        <div class="text-xs text-amber-300">寫作手法</div>
+                        <div class="font-bold text-base mt-0.5">正襯（菊）＋ 反襯（牡丹）</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 君子的基因解析：互動式蓮花解剖圖 (對應簡報第 5-7 頁) -->
+    <section id="lotus-dna" class="py-16 bg-gradient-to-b from-emerald-950 to-slate-900 text-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-emerald-400 font-bold text-sm tracking-widest uppercase">深度文本解析</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold mt-1 mb-4">君子的基因解析：蓮花七大特質</h2>
+                <p class="text-slate-300">點擊圖上的<span class="text-pink-400 font-bold">「發光熱點」</span>或下方按鈕，逐步解碼蓮花的自然特徵如何對應君子的完美品德！</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- 左側：互動解剖 SVG 圖 -->
+                <div class="lg:col-span-6 relative bg-slate-800/60 rounded-3xl p-4 sm:p-6 border border-emerald-500/30 shadow-2xl">
+                    <svg viewBox="0 0 500 560" class="w-full h-auto">
+                        <!-- 天空與清香波紋 -->
+                        <circle cx="250" cy="140" r="110" fill="none" stroke="#F472B6" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+                        <circle cx="250" cy="140" r="145" fill="none" stroke="#F472B6" stroke-width="1" stroke-dasharray="6 6" opacity="0.3"/>
+                        
+                        <!-- 清漣水層 -->
+                        <rect x="20" y="340" width="460" height="110" rx="12" fill="#0D9488" opacity="0.45"/>
+                        <path d="M20 340 Q 135 330, 250 340 T 480 340" fill="none" stroke="#5EEAD4" stroke-width="3"/>
+                        <text x="35" y="365" fill="#99F6E4" font-size="13" font-weight="bold">💧 清漣（清水波紋）</text>
+
+                        <!-- 淤泥層 -->
+                        <rect x="20" y="450" width="460" height="90" rx="12" fill="#451A03" opacity="0.85"/>
+                        <path d="M20 450 Q 135 442, 250 450 T 480 450" fill="none" stroke="#92400E" stroke-width="3"/>
+                        <text x="35" y="480" fill="#FDE68A" font-size="13" font-weight="bold">🌑 淤泥（水底泥巴）</text>
+
+                        <!-- 蓮藕與根系 (在淤泥中) -->
+                        <ellipse cx="220" cy="495" rx="35" ry="12" fill="#D97706"/>
+                        <ellipse cx="285" cy="495" rx="30" ry="11" fill="#D97706"/>
+                        <path d="M250 495 L 250 180" stroke="#10B981" stroke-width="14" stroke-linecap="round"/>
+                        <!-- 顯示「中通」的剖面示意 -->
+                        <line x1="250" y1="240" x2="250" y2="320" stroke="#064E3B" stroke-width="5" stroke-dasharray="6 4"/>
+
+                        <!-- 荷葉 -->
+                        <ellipse cx="145" cy="285" rx="75" ry="24" fill="#059669"/>
+                        <ellipse cx="145" cy="282" rx="70" ry="20" fill="#34D399"/>
+
+                        <!-- 亭亭淨植的蓮花 -->
+                        <g transform="translate(250, 175)">
+                            <path d="M0 15 C -65 5, -85 -45, -45 -70 C -25 -35, -10 -5, 0 15 Z" fill="#F472B6" stroke="#FCE7F3" stroke-width="2"/>
+                            <path d="M0 15 C 65 5, 85 -45, 45 -70 C 25 -35, 10 -5, 0 15 Z" fill="#F472B6" stroke="#FCE7F3" stroke-width="2"/>
+                            <path d="M0 15 C -45 -15, -50 -85, -20 -100 C -5 -60, -2 -15, 0 15 Z" fill="#FBCFE8" stroke="#F43F5E" stroke-width="2"/>
+                            <path d="M0 15 C 45 -15, 50 -85, 20 -100 C 5 -60, 2 -15, 0 15 Z" fill="#FBCFE8" stroke="#F43F5E" stroke-width="2"/>
+                            <path d="M0 15 C -28 -25, -20 -95, 0 -115 C 20 -95, 28 -25, 0 15 Z" fill="#FFF1F2" stroke="#E11D48" stroke-width="2"/>
+                        </g>
+                    </svg>
+
+                    <!-- 互動熱點按鈕群 (絕對定位對應 SVG 位置) -->
+                    <button onclick="showTrait(0)" id="spot-0" class="hotspot-pulse absolute bottom-[12%] left-[48%] w-8 h-8 rounded-full bg-pink-600 text-white font-bold text-xs flex items-center justify-center shadow-lg hover:scale-110 transition">1</button>
+                    <button onclick="showTrait(1)" id="spot-1" class="hotspot-pulse absolute bottom-[31%] left-[32%] w-8 h-8 rounded-full bg-pink-600 text-white font-bold text-xs flex items-center justify-center shadow-lg hover:scale-110 transition">2</button>
+                    <button onclick="showTrait(2)" id="spot-2" class="hotspot-pulse absolute top-[50%] left-[48%] w-8 h-8 rounded-full bg-pink-600 text-white font-bold text-xs flex items-center justify-center shadow-lg hover:scale-110 transition">3</button>
+                    <button onclick="showTrait(3)" id="spot-3" class="hotspot-pulse absolute top-[40%] left-[55%] w-8 h-8 rounded-full bg-pink-600 text-white font-bold text-xs flex items-center justify-center shadow-lg hover:scale-110 transition">4</button>
+                    <button onclick="showTrait(4)" id="spot-4" class="hotspot-pulse absolute top-[18%] right-[24%] w-8 h-8 rounded-full bg-pink-600 text-white font-bold text-xs flex items-center justify-center shadow-lg hover:scale-110 transition">5</button>
+                    <button onclick="showTrait(5)" id="spot-5" class="hotspot-pulse absolute top-[22%] left-[26%] w-8 h-8 rounded-full bg-pink-600 text-white font-bold text-xs flex items-center justify-center shadow-lg hover:scale-110 transition">6</button>
+                </div>
+
+                <!-- 右側：基因解碼詳情卡片 -->
+                <div class="lg:col-span-6 space-y-6">
+                    <!-- 快速切換標籤列 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <button onclick="showTrait(0)" class="trait-btn active px-3 py-2.5 rounded-xl text-sm font-bold bg-pink-600 text-white transition text-left">1. 出淤泥而不染</button>
+                        <button onclick="showTrait(1)" class="trait-btn px-3 py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition text-left">2. 濯清漣而不妖</button>
+                        <button onclick="showTrait(2)" class="trait-btn px-3 py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition text-left">3. 中通外直</button>
+                        <button onclick="showTrait(3)" class="trait-btn px-3 py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition text-left">4. 不蔓不枝</button>
+                        <button onclick="showTrait(4)" class="trait-btn px-3 py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition text-left">5. 香遠益清</button>
+                        <button onclick="showTrait(5)" class="trait-btn px-3 py-2.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition text-left">6. 亭亭淨植...</button>
+                    </div>
+
+                    <!-- 詳細顯示框 -->
+                    <div class="bg-slate-800/90 border border-emerald-400/40 rounded-3xl p-6 sm:p-8 shadow-xl">
+                        <div class="flex items-center justify-between mb-4">
+                            <span id="trait-category" class="px-3 py-1 rounded-full bg-emerald-900/80 text-emerald-300 text-xs font-bold border border-emerald-500/40">
+                                基因維度：生長環境與視覺
+                            </span>
+                            <span id="trait-step" class="text-slate-400 text-sm font-mono">01 / 06</span>
+                        </div>
+                        <h3 id="trait-title" class="font-serif text-3xl sm:text-4xl font-black text-pink-400 mb-6">
+                            出淤泥而不染
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-700">
+                                <div class="flex items-center gap-1.5 text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">
+                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                                    <span>白話翻譯（自然特徵）</span>
+                                </div>
+                                <p id="trait-literal" class="text-slate-200 text-base leading-relaxed">
+                                    從混濁的泥巴裡長出來，卻不被泥巴弄髒。
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-emerald-950/70 border border-emerald-500/40">
+                                <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">
+                                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                    <span>君子品德（人格象徵）</span>
+                                </div>
+                                <p id="trait-virtue" class="text-white font-medium text-base sm:text-lg leading-relaxed">
+                                    處在混亂的環境中，依然保持清白，不受壞風氣影響。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. 實地探究任務：五感偵探大挑戰 (加入精緻圖文對照 SVG，完全消除 Emoji 方框問題) -->
+    <section id="detective-mission" class="py-16 bg-paper">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">實地探究任務：《尋找校園裡的君子》</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mt-3 mb-3">任務一：五感偵探大挑戰</h2>
+                <p class="text-slate-600">周敦頤的觀察真的準確嗎？請看圖對照文字，完成以下三大觀察紀錄，驗證蓮花的自然特質並配對正確課文。</p>
+            </div>
+
+            <div class="space-y-6">
+                <!-- 觀察站 1：環境觀察 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <span class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 font-black flex items-center justify-center text-lg">01</span>
+                        <div>
+                            <h3 class="font-bold text-xl text-slate-900">【環境觀察】找找「淤泥」與「清漣」</h3>
+                            <p class="text-xs text-slate-500">提示：請注意安全，用心觀察，切勿攀折花木！</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                        <div class="space-y-3">
+                            <label class="block font-bold text-slate-700 text-sm">1. 蓮花的根長在哪裡？（圖文對照選擇）</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="q1_root" value="mud" class="peer sr-only" onchange="checkDetective()">
+                                    <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-center transition flex flex-col items-center gap-2">
+                                        <!-- 水底淤泥蓮藕 SVG 插畫 -->
+                                        <svg class="w-16 h-12 rounded-lg bg-teal-50 border border-teal-100" viewBox="0 0 80 60">
+                                            <rect x="0" y="0" width="80" height="32" fill="#CCFBF1"/>
+                                            <rect x="0" y="32" width="80" height="28" fill="#78350F"/>
+                                            <path d="M40 5 L40 42" stroke="#10B981" stroke-width="3"/>
+                                            <ellipse cx="32" cy="45" rx="12" ry="5" fill="#FDE68A"/>
+                                            <ellipse cx="50" cy="45" rx="10" ry="4" fill="#FDE68A"/>
+                                        </svg>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-800">水底的泥巴裡</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="q1_root" value="stone" class="peer sr-only" onchange="checkDetective()">
+                                    <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50 text-center transition flex flex-col items-center gap-2">
+                                        <!-- 乾淨石頭 SVG 插畫 (取代會變方框的石頭 Emoji) -->
+                                        <svg class="w-16 h-12 rounded-lg bg-sky-50 border border-sky-100" viewBox="0 0 80 60">
+                                            <rect x="0" y="0" width="80" height="60" fill="#F0F9FF"/>
+                                            <ellipse cx="40" cy="45" rx="26" ry="10" fill="#94A3B8"/>
+                                            <ellipse cx="34" cy="41" rx="16" ry="8" fill="#CBD5E1"/>
+                                            <ellipse cx="50" cy="43" rx="12" ry="6" fill="#E2E8F0"/>
+                                            <path d="M35 28 L37 31 L42 26" stroke="#38BDF8" stroke-width="2" fill="none"/>
+                                        </svg>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-800">乾淨的石頭上</span>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="pt-2">
+                                <label class="block font-bold text-slate-700 text-sm mb-1">2. 水滴掉在荷葉上會怎樣？（觀察水珠滾動）</label>
+                                <input type="text" id="q1_water" placeholder="例如：凝結成晶瑩水珠滾動，不沾濕葉面..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col justify-center">
+                            <label class="block font-bold text-slate-700 text-sm mb-2">【對應課文金句】</label>
+                            <select id="q1_quote" onchange="checkDetective()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-serif font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500">
+                                <option value="">-- 請選擇對應的課文 --</option>
+                                <option value="correct">出淤泥而不染，濯清漣而不妖</option>
+                                <option value="wrong1">中通外直，不蔓不枝</option>
+                                <option value="wrong2">香遠益清，亭亭淨植</option>
+                            </select>
+                            <p id="q1_feedback" class="text-xs font-bold mt-2 hidden"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 觀察站 2：構造與線條 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <span class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 font-black flex items-center justify-center text-lg">02</span>
+                        <div>
+                            <h3 class="font-bold text-xl text-slate-900">【構造與線條】看看花莖與植株</h3>
+                            <p class="text-xs text-slate-500">觀察蓮花梗的外型與切開後的內部構造</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                        <div class="space-y-3">
+                            <label class="block font-bold text-slate-700 text-sm">1. 花梗長什麼樣？切開是實心還是空心？</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="q2_stem" value="straight_hollow" class="peer sr-only" onchange="checkDetective()">
+                                    <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-center transition flex flex-col items-center gap-2">
+                                        <!-- 筆直空心蓮梗 SVG 插畫 -->
+                                        <svg class="w-16 h-12 rounded-lg bg-emerald-50 border border-emerald-100" viewBox="0 0 80 60">
+                                            <line x1="25" y1="8" x2="25" y2="52" stroke="#059669" stroke-width="6" stroke-linecap="round"/>
+                                            <circle cx="55" cy="30" r="14" fill="#A7F3D0" stroke="#059669" stroke-width="2"/>
+                                            <circle cx="55" cy="23" r="2.5" fill="#064E3B"/>
+                                            <circle cx="49" cy="32" r="2.5" fill="#064E3B"/>
+                                            <circle cx="61" cy="32" r="2.5" fill="#064E3B"/>
+                                            <circle cx="55" cy="37" r="2.5" fill="#064E3B"/>
+                                        </svg>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-800">筆直的、內部空心</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="q2_stem" value="curved_solid" class="peer sr-only" onchange="checkDetective()">
+                                    <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50 text-center transition flex flex-col items-center gap-2">
+                                        <!-- 彎曲藤蔓 SVG 插畫 -->
+                                        <svg class="w-16 h-12 rounded-lg bg-amber-50 border border-amber-100" viewBox="0 0 80 60">
+                                            <path d="M20 50 Q 45 38, 25 25 T 50 10" fill="none" stroke="#65A30D" stroke-width="4" stroke-linecap="round"/>
+                                            <path d="M32 33 Q 50 35, 58 25" fill="none" stroke="#84CC16" stroke-width="2.5"/>
+                                            <circle cx="58" cy="25" r="4" fill="#84CC16"/>
+                                            <circle cx="22" cy="22" r="4" fill="#84CC16"/>
+                                        </svg>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-800">彎曲的、有藤蔓實心</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col justify-center">
+                            <label class="block font-bold text-slate-700 text-sm mb-2">【對應課文金句】</label>
+                            <select id="q2_quote" onchange="checkDetective()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-serif font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500">
+                                <option value="">-- 請選擇對應的課文 --</option>
+                                <option value="wrong1">出淤泥而不染，濯清漣而不妖</option>
+                                <option value="correct">中通外直，不蔓不枝</option>
+                                <option value="wrong2">可遠觀而不可褻玩焉</option>
+                            </select>
+                            <p id="q2_feedback" class="text-xs font-bold mt-2 hidden"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 觀察站 3：距離與氣味 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <span class="w-10 h-10 rounded-2xl bg-pink-100 text-pink-700 font-black flex items-center justify-center text-lg">03</span>
+                        <div>
+                            <h3 class="font-bold text-xl text-slate-900">【距離與氣味】聞聞看、退後看</h3>
+                            <p class="text-xs text-slate-500">遠看整朵蓮花有什麼感覺？氣味是清香還是刺鼻？</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                        <div class="space-y-3">
+                            <label class="block font-bold text-slate-700 text-sm">1. 氣味與遠觀感受是？</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="q3_scent" value="pure" class="peer sr-only" onchange="checkDetective()">
+                                    <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-center transition flex flex-col items-center gap-2">
+                                        <!-- 清香蓮花與微風波紋 SVG 插畫 -->
+                                        <svg class="w-16 h-12 rounded-lg bg-pink-50 border border-pink-100" viewBox="0 0 80 60">
+                                            <path d="M40 42 C26 38 22 24 30 18 C35 24 38 32 40 42Z" fill="#F472B6"/>
+                                            <path d="M40 42 C54 38 58 24 50 18 C45 24 42 32 40 42Z" fill="#F472B6"/>
+                                            <path d="M40 42 C33 28 35 14 40 10 C45 14 47 28 40 42Z" fill="#FB7185"/>
+                                            <path d="M12 20 Q 18 16 22 20" stroke="#F472B6" stroke-width="1.5" fill="none"/>
+                                            <path d="M58 20 Q 64 16 68 20" stroke="#F472B6" stroke-width="1.5" fill="none"/>
+                                        </svg>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-800">淡雅清香、莊重挺立</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="q3_scent" value="strong" class="peer sr-only" onchange="checkDetective()">
+                                    <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50 text-center transition flex flex-col items-center gap-2">
+                                        <!-- 濃烈香水瓶 SVG 插畫 -->
+                                        <svg class="w-16 h-12 rounded-lg bg-purple-50 border border-purple-100" viewBox="0 0 80 60">
+                                            <rect x="30" y="22" width="20" height="26" rx="4" fill="#C084FC"/>
+                                            <rect x="36" y="15" width="8" height="7" fill="#6B21A8"/>
+                                            <circle cx="54" cy="14" r="2" fill="#A855F7"/>
+                                            <circle cx="60" cy="18" r="2.5" fill="#A855F7"/>
+                                            <circle cx="56" cy="22" r="1.5" fill="#A855F7"/>
+                                        </svg>
+                                        <span class="text-xs sm:text-sm font-bold text-slate-800">濃烈刺鼻、隨意把玩</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col justify-center">
+                            <label class="block font-bold text-slate-700 text-sm mb-2">【對應課文金句】</label>
+                            <select id="q3_quote" onchange="checkDetective()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-serif font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500">
+                                <option value="">-- 請選擇對應的課文 --</option>
+                                <option value="wrong1">中通外直，不蔓不枝</option>
+                                <option value="wrong2">出淤泥而不染</option>
+                                <option value="correct">香遠益清，亭亭淨植，可遠觀而不可褻玩焉</option>
+                            </select>
+                            <p id="q3_feedback" class="text-xs font-bold mt-2 hidden"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. 任務二：超級比一比（情境思考與現代角色配對，完整重現簡報第 11 頁插畫！） -->
+    <section id="matching-game" class="py-16 bg-amber-50/80 border-y border-amber-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="px-3 py-1 rounded-full bg-pink-100 text-pink-800 text-xs font-bold">情境思考大挑戰</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mt-3 mb-3">任務二：超級比一比（現代角色配對）</h2>
+                <p class="text-slate-600">如果菊花、牡丹、蓮花穿越到現代，它們分別對應哪一種現代人？請為下方三張角色情境插畫選擇正確的花卉代表！</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- 現代情境 1：窗邊戴耳機的避世少女 (對應簡報第11頁右上圖) -->
+                <div class="bg-white rounded-3xl p-5 shadow-lg border-2 border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="rounded-2xl overflow-hidden bg-amber-100 aspect-square mb-4 border border-amber-200">
+                            <svg viewBox="0 0 300 300" class="w-full h-full">
+                                <defs>
+                                    <linearGradient id="windowSun" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#FEF3C7"/>
+                                        <stop offset="100%" stop-color="#D97706" stop-opacity="0.3"/>
+                                    </linearGradient>
+                                </defs>
+                                <!-- 溫暖窗景背景 -->
+                                <rect width="300" height="300" fill="url(#windowSun)"/>
+                                <!-- 窗框 -->
+                                <rect x="25" y="20" width="250" height="220" fill="#FFFBEB" stroke="#92400E" stroke-width="6"/>
+                                <line x1="110" y1="20" x2="110" y2="240" stroke="#92400E" stroke-width="5"/>
+                                <line x1="25" y1="140" x2="275" y2="140" stroke="#92400E" stroke-width="5"/>
+                                <!-- 窗台 -->
+                                <rect x="10" y="235" width="280" height="25" fill="#78350F"/>
+                                <!-- 抱膝坐在窗邊戴耳機的少女剪影 -->
+                                <g transform="translate(135, 70)">
+                                    <!-- 身體與抱膝姿勢 -->
+                                    <path d="M55 75 C 85 75, 95 120, 85 165 L 15 165 C 5 140, 25 110, 45 110 Z" fill="#475569"/>
+                                    <path d="M25 120 L -35 162 L 20 165 Z" fill="#334155"/>
+                                    <!-- 頭部與長髮 -->
+                                    <circle cx="52" cy="45" r="24" fill="#1E293B"/>
+                                    <path d="M35 35 C 65 20, 85 50, 78 95 C 65 90, 58 65, 55 55 Z" fill="#0F172A"/>
+                                    <!-- 白色頭戴式耳機 -->
+                                    <path d="M48 20 C 65 20, 68 45, 62 52" fill="none" stroke="#E2E8F0" stroke-width="5" stroke-linecap="round"/>
+                                    <rect x="52" y="38" width="14" height="20" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl mb-4">
+                            <p class="text-sm text-slate-700 font-medium leading-relaxed">
+                                「戴上耳機、靜靜坐在窗邊，喜歡安靜、不愛跟風搶鋒頭，只想過好自己的小日子、不想管世俗煩惱。」
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">選擇對應的花卉人格：</label>
+                        <select id="match-1" onchange="checkMatch(1, 'chrysanthemum')" class="w-full p-3 rounded-xl border-2 border-slate-200 font-bold text-slate-800 focus:border-amber-500 focus:outline-none">
+                            <option value="">-- 請配對花卉 --</option>
+                            <option value="chrysanthemum">【菊花】隱士（秋天開花不爭春）</option>
+                            <option value="peony">【牡丹】富貴者（華麗惹人愛）</option>
+                            <option value="lotus">【蓮花】君子（泥中挺立）</option>
+                        </select>
+                        <div id="match-res-1" class="mt-2 text-xs font-bold hidden"></div>
+                    </div>
+                </div>
+
+                <!-- 現代情境 2：繁華街頭自拍購物的潮流達人 (對應簡報第11頁右中圖) -->
+                <div class="bg-white rounded-3xl p-5 shadow-lg border-2 border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="rounded-2xl overflow-hidden bg-rose-100 aspect-square mb-4 border border-rose-200">
+                            <svg viewBox="0 0 300 300" class="w-full h-full">
+                                <!-- 繁華都市街道背景 -->
+                                <rect width="300" height="300" fill="#FFE4E6"/>
+                                <rect x="15" y="40" width="65" height="220" fill="#FDA4AF" opacity="0.5"/>
+                                <rect x="220" y="30" width="65" height="230" fill="#F43F5E" opacity="0.3"/>
+                                <rect x="30" y="70" width="35" height="20" fill="#FB7185"/>
+                                <rect x="230" y="85" width="40" height="22" fill="#E11D48"/>
+                                <!-- 時尚人物剪影 -->
+                                <g transform="translate(150, 50)">
+                                    <!-- 頭髮與頭 -->
+                                    <circle cx="0" cy="32" r="22" fill="#0F172A"/>
+                                    <path d="M-24 35 Q -26 55 -15 58 L 15 58 Q 26 55 24 35 Z" fill="#1E293B"/>
+                                    <!-- 身體與外套 -->
+                                    <path d="M-25 60 L 25 60 L 32 145 L -32 145 Z" fill="#1E293B"/>
+                                    <path d="M-12 60 L 0 110 L 12 60 Z" fill="#FFFFFF"/>
+                                    <!-- 牛仔褲 -->
+                                    <rect x="-26" y="145" width="23" height="105" fill="#475569"/>
+                                    <rect x="3" y="145" width="23" height="105" fill="#475569"/>
+                                    <!-- 舉起手機自拍的手臂 -->
+                                    <path d="M22 68 L 58 45 L 65 25" fill="none" stroke="#1E293B" stroke-width="11" stroke-linecap="round"/>
+                                    <rect x="58" y="8" width="14" height="24" rx="3" fill="#0284C7" stroke="#F8FAFC" stroke-width="1.5"/>
+                                    <!-- 提滿名牌購物袋的手臂 -->
+                                    <path d="M-22 68 L -48 95 L -42 75" fill="none" stroke="#1E293B" stroke-width="11" stroke-linecap="round"/>
+                                    <polygon points="-65,105 -30,105 -25,165 -72,165" fill="#3B82F6"/>
+                                    <polygon points="-55,112 -20,112 -15,172 -62,172" fill="#F59E0B"/>
+                                    <polygon points="28,110 62,110 68,175 24,175" fill="#F43F5E"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl mb-4">
+                            <p class="text-sm text-slate-700 font-medium leading-relaxed">
+                                「走在繁華街頭拿著手機自拍、提滿名牌購物袋，追求名利地位與眾人目光、喜歡華麗炫耀。」
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">選擇對應的花卉人格：</label>
+                        <select id="match-2" onchange="checkMatch(2, 'peony')" class="w-full p-3 rounded-xl border-2 border-slate-200 font-bold text-slate-800 focus:border-rose-500 focus:outline-none">
+                            <option value="">-- 請配對花卉 --</option>
+                            <option value="chrysanthemum">【菊花】隱士（秋天開花不爭春）</option>
+                            <option value="peony">【牡丹】富貴者（華麗惹人愛）</option>
+                            <option value="lotus">【蓮花】君子（泥中挺立）</option>
+                        </select>
+                        <div id="match-res-2" class="mt-2 text-xs font-bold hidden"></div>
+                    </div>
+                </div>
+
+                <!-- 現代情境 3：混亂教室中散發金色光芒的正直學生 (對應簡報第11頁右下圖) -->
+                <div class="bg-white rounded-3xl p-5 shadow-lg border-2 border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="rounded-2xl overflow-hidden bg-sky-100 aspect-square mb-4 border border-sky-200">
+                            <svg viewBox="0 0 300 300" class="w-full h-full">
+                                <!-- 教室背景 -->
+                                <rect width="300" height="300" fill="#E0F2FE"/>
+                                <rect x="40" y="35" width="220" height="90" fill="#334155" stroke="#94A3B8" stroke-width="4"/>
+                                <!-- 兩旁喧鬧同學剪影 -->
+                                <g fill="#64748B" opacity="0.75">
+                                    <circle cx="45" cy="145" r="14"/>
+                                    <path d="M25 162 L 65 162 L 70 230 L 20 230 Z"/>
+                                    <path d="M60 175 L 82 140" stroke="#64748B" stroke-width="7" stroke-linecap="round"/>
+                                    <circle cx="255" cy="145" r="14"/>
+                                    <path d="M235 162 L 275 162 L 280 230 L 230 230 Z"/>
+                                    <path d="M240 175 L 218 140" stroke="#64748B" stroke-width="7" stroke-linecap="round"/>
+                                </g>
+                                <!-- 中央學生背後的神聖金色光芒 -->
+                                <g transform="translate(150, 145)" class="animate-glow">
+                                    <polygon points="0,-110 22,-30 95,-55 35,0 95,55 22,30 0,110 -22,30 -95,55 -35,0 -95,-55 -22,-30" fill="#FDE047" opacity="0.85"/>
+                                    <circle cx="0" cy="0" r="55" fill="#FEF9C3"/>
+                                </g>
+                                <!-- 筆直站立、背著書包的學生 -->
+                                <g transform="translate(150, 75)">
+                                    <circle cx="0" cy="30" r="18" fill="#1E293B"/>
+                                    <!-- 白色制服與領結 -->
+                                    <path d="M-20 50 L 20 50 L 24 105 L -24 105 Z" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                                    <polygon points="0,52 -5,72 0,78 5,72" fill="#BE123C"/>
+                                    <!-- 百褶裙 -->
+                                    <polygon points="-24,105 24,105 32,155 -32,155" fill="#1E3A8A"/>
+                                    <!-- 雙腿與白襪 -->
+                                    <rect x="-15" y="155" width="10" height="55" fill="#FDE68A"/>
+                                    <rect x="5" y="155" width="10" height="55" fill="#FDE68A"/>
+                                    <rect x="-15" y="185" width="10" height="25" fill="#FFFFFF"/>
+                                    <rect x="5" y="185" width="10" height="25" fill="#FFFFFF"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl mb-4">
+                            <p class="text-sm text-slate-700 font-medium leading-relaxed">
+                                「即使周遭同學起鬨作弊或霸凌，依然背挺得筆直、散發正直光芒，在複雜環境裡堅持做對的事。」
+                            </p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">選擇對應的花卉人格：</label>
+                        <select id="match-3" onchange="checkMatch(3, 'lotus')" class="w-full p-3 rounded-xl border-2 border-slate-200 font-bold text-slate-800 focus:border-pink-500 focus:outline-none">
+                            <option value="">-- 請配對花卉 --</option>
+                            <option value="chrysanthemum">【菊花】隱士（秋天開花不爭春）</option>
+                            <option value="peony">【牡丹】富貴者（華麗惹人愛）</option>
+                            <option value="lotus">【蓮花】君子（泥中挺立）</option>
+                        </select>
+                        <div id="match-res-3" class="mt-2 text-xs font-bold hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. 任務三：我的觀察小結＆君子明信片生成器 (對應簡報第 12 頁) -->
+    <section id="reflection" class="py-16 bg-paper">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">跨時空的靈魂回應</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 mt-3 mb-3">任務三：我的觀察小結</h2>
+                <p class="text-slate-600">如果你是周敦頤，今天在池塘邊看到這朵蓮花，你最喜歡它的哪一個特點？為什麼？填寫下方表單，即時生成你的專屬「君子觀察卡」！</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- 左側表單輸入區 -->
+                <div class="lg:col-span-6 bg-white p-6 sm:p-8 rounded-3xl shadow-lg border border-slate-200 space-y-5">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">你的署名（例如：濂溪小偵探）</label>
+                        <input type="text" id="card-name" oninput="updateCard()" placeholder="輸入你的名字..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pink-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">「我最喜歡蓮花的＿＿＿」</label>
+                        <select id="card-trait" onchange="updateCard()" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white font-serif font-bold text-slate-800 focus:ring-2 focus:ring-pink-500">
+                            <option value="出淤泥而不染">出淤泥而不染（身處混亂仍保持清白）</option>
+                            <option value="濯清漣而不妖">濯清漣而不妖（端莊自然不刻意炫耀）</option>
+                            <option value="中通外直">中通外直（內心通達、行為正直）</option>
+                            <option value="不蔓不枝">不蔓不枝（處事專一、不攀附權貴）</option>
+                            <option value="香遠益清">香遠益清（品德美名遠播）</option>
+                            <option value="亭亭淨植，可遠觀而不可褻玩焉">亭亭淨植，可遠觀而不可褻玩焉（獨立莊重讓人敬佩）</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">「因為＿＿＿」</label>
+                        <textarea id="card-reason" rows="3" oninput="updateCard()" placeholder="寫下你的理由，例如：在同儕壓力下，我也希望自己能堅持做正確的事，不被壞習慣影響..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-pink-500 focus:outline-none text-sm"></textarea>
+                    </div>
+                    <button onclick="copyReflection()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-pink-600 to-amber-600 text-white font-bold shadow-md hover:opacity-95 transition flex items-center justify-center space-x-2">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>複製我的君子宣言</span>
+                    </button>
+                    <div id="copy-toast" class="hidden text-center text-xs font-bold text-emerald-700 bg-emerald-100 py-2 rounded-lg">
+                        已成功複製到剪貼簿！可以貼到學習單或與同學分享囉！
+                    </div>
+                </div>
+
+                <!-- 右側即時預覽古風書籤卡片 -->
+                <div class="lg:col-span-6">
+                    <div class="relative rounded-3xl p-8 bg-gradient-to-br from-amber-50 via-white to-pink-50 border-4 border-amber-400/60 shadow-2xl overflow-hidden">
+                        <!-- 背景蓮花 SVG 浮水印 (完全不會變方框) -->
+                        <div class="absolute -right-6 -bottom-6 opacity-15 pointer-events-none w-48 h-48">
+                            <svg viewBox="0 0 100 100" fill="#EC4899">
+                                <path d="M50 85 C20 78 10 50 26 35 C38 48 44 65 50 85Z"/>
+                                <path d="M50 85 C80 78 90 50 74 35 C62 48 56 65 50 85Z"/>
+                                <path d="M50 85 C30 62 28 30 42 18 C47 35 48 60 50 85Z"/>
+                                <path d="M50 85 C70 62 72 30 58 18 C53 35 52 60 50 85Z"/>
+                                <path d="M50 85 C38 55 40 22 50 10 C60 22 62 55 50 85Z"/>
+                            </svg>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-amber-200 pb-4 mb-6">
+                            <span class="font-serif font-bold text-amber-800 tracking-widest text-sm">濂溪書堂・觀察手札</span>
+                            <span class="px-2.5 py-0.5 rounded bg-pink-100 text-pink-800 text-xs font-bold">君子認證</span>
+                        </div>
+
+                        <div class="space-y-4 font-serif">
+                            <p class="text-slate-600 text-sm">如果我是周敦頤，今天在池塘邊看到這朵蓮花：</p>
+                            <div class="text-xl sm:text-2xl font-bold text-slate-900 leading-relaxed">
+                                「我最喜歡蓮花的<span id="preview-trait" class="text-pink-600 underline decoration-amber-400 decoration-2 underline-offset-4">出淤泥而不染</span>，
+                            </div>
+                            <div class="text-base sm:text-lg text-slate-700 leading-relaxed min-h-[72px] bg-white/70 p-4 rounded-2xl border border-amber-100">
+                                因為<span id="preview-reason" class="text-slate-800 font-sans">在充滿誘惑與同儕壓力的環境中，我也能像蓮花一樣堅持做對的事，不被壞風氣影響。</span>」
+                            </div>
+                        </div>
+
+                        <div class="mt-8 pt-4 border-t border-amber-200/60 flex justify-between items-end">
+                            <div>
+                                <p class="text-xs text-amber-800 font-bold">願我們都能在世俗中，保有內心的一方淨水。</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">《愛蓮說：尋找心中的君子》數位探究</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-500">觀察員：</span>
+                                <span id="preview-name" class="font-serif font-bold text-base text-slate-900 border-b border-slate-400 px-2">濂溪小偵探</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="bg-slate-900 text-slate-400 py-10 text-center text-sm">
+        <div class="max-w-6xl mx-auto px-4 space-y-2">
+            <p class="font-serif text-base text-slate-200">「予獨愛蓮之出淤泥而不染，濯清漣而不妖。」—— 宋・周敦頤</p>
+            <p class="text-xs text-slate-500">改編自《尋找心中的君子》教學簡報・數位互動學習網</p>
+        </div>
+    </footer>
+
+    <!-- 互動邏輯腳本 -->
+    <script>
+        // 手機版漢堡選單切換
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 1. 三花人生選擇互動資料
+        const flowerQuotes = {
+            chrysanthemum: {
+                title: '「菊之愛，陶後鮮有聞。」',
+                desc: '【隱士的選擇】晉朝陶淵明獨愛菊花，象徵為了保持清高而選擇避世隱居、不問世事。雖然值得敬佩，但周敦頤認為這是一種逃避現實的消極做法。'
+            },
+            peony: {
+                title: '「牡丹之愛，宜乎眾矣！」',
+                desc: '【世俗的盲從】自唐代以來，世人都非常喜愛雍容華貴的牡丹，象徵大家都在盲目追逐金錢、名利與地位。這正是周敦頤最感嘆的社會風氣！'
+            },
+            lotus: {
+                title: '「蓮之愛，同予者何人？」',
+                desc: '【君子的堅持】既不像菊花那樣消極避世，也不像牡丹那樣同流合污。蓮花身處混濁環境卻依然正直清白，周敦頤藉此發出跨越時空的邀請：「誰願意和我一起，成為這樣的人？」'
+            }
+        };
+
+        function selectFlower(type) {
+            const data = flowerQuotes[type];
+            document.getElementById('flower-quote-title').textContent = data.title;
+            document.getElementById('flower-quote-desc').textContent = data.desc;
+        }
+
+        // 2. 蓮花七大特質（君子基因解析）資料
+        const lotusTraits = [
+            {
+                category: '基因維度：生長環境與視覺',
+                step: '01 / 06',
+                title: '出淤泥而不染',
+                literal: '從混濁的泥巴裡長出來，卻不被泥巴弄髒。',
+                virtue: '處在混亂的環境中，依然保持清白，不受壞風氣影響。'
+            },
+            {
+                category: '基因維度：生長環境與視覺',
+                step: '02 / 06',
+                title: '濯清漣而不妖',
+                literal: '經過清水洗滌後，顯得美麗而不妖艷媚俗。',
+                virtue: '端莊自然、樸實大方，不刻意討好或炫耀自己。'
+            },
+            {
+                category: '基因維度：內心與行為',
+                step: '03 / 06',
+                title: '中通外直',
+                literal: '花莖內部是空心的，外部筆直挺立。',
+                virtue: '內心通達事理、沒有私心，外在行為正直不偏頗。'
+            },
+            {
+                category: '基因維度：內心與行為',
+                step: '04 / 06',
+                title: '不蔓不枝',
+                literal: '不橫生藤蔓，也不旁生多餘的枝節。',
+                virtue: '處事專一，不攀附權貴，也不隨意拉幫結派。'
+            },
+            {
+                category: '基因維度：影響力與氣場',
+                step: '05 / 06',
+                title: '香遠益清',
+                literal: '香氣傳得越遠，越發顯得清雅芬芳。',
+                virtue: '良好的品德名聲遠播，讓人越了解越打從心底敬佩。'
+            },
+            {
+                category: '基因維度：影響力與氣場',
+                step: '06 / 06',
+                title: '亭亭淨植，可遠觀而不可褻玩焉',
+                literal: '筆直潔淨地挺立在水中，只能遠遠觀賞而不可隨意玩弄。',
+                virtue: '獨立高潔、莊重威嚴，讓人打從心底尊敬，不敢隨便冒犯。'
+            }
+        ];
+
+        function showTrait(index) {
+            const trait = lotusTraits[index];
+            document.getElementById('trait-category').textContent = trait.category;
+            document.getElementById('trait-step').textContent = trait.step;
+            document.getElementById('trait-title').textContent = trait.title;
+            document.getElementById('trait-literal').textContent = trait.literal;
+            document.getElementById('trait-virtue').textContent = trait.virtue;
+
+            // 更新按鈕樣式
+            const btns = document.querySelectorAll('.trait-btn');
+            btns.forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.remove('bg-slate-800', 'text-slate-300');
+                    btn.classList.add('bg-pink-600', 'text-white');
+                } else {
+                    btn.classList.add('bg-slate-800', 'text-slate-300');
+                    btn.classList.remove('bg-pink-600', 'text-white');
+                }
+            });
+        }
+
+        // 3. 任務一：五感偵探即時驗證
+        function checkDetective() {
+            // 第一題檢查
+            const q1Root = document.querySelector('input[name="q1_root"]:checked')?.value;
+            const q1Quote = document.getElementById('q1_quote').value;
+            const q1Fb = document.getElementById('q1_feedback');
+            if (q1Root || q1Quote) {
+                q1Fb.classList.remove('hidden');
+                if (q1Root === 'mud' && q1Quote === 'correct') {
+                    q1Fb.textContent = '🎉 完全正確！蓮藕深埋水底淤泥，荷葉具有奈米疏水結構能讓水珠滾動不沾濕！';
+                    q1Fb.className = 'text-xs font-bold mt-2 text-emerald-700';
+                } else {
+                    q1Fb.textContent = '💡 再想想看：蓮花長在水底泥巴裡，對應到「淤泥」與「清漣」喔！';
+                    q1Fb.className = 'text-xs font-bold mt-2 text-amber-700';
+                }
+            }
+
+            // 第二題檢查
+            const q2Stem = document.querySelector('input[name="q2_stem"]:checked')?.value;
+            const q2Quote = document.getElementById('q2_quote').value;
+            const q2Fb = document.getElementById('q2_feedback');
+            if (q2Stem || q2Quote) {
+                q2Fb.classList.remove('hidden');
+                if (q2Stem === 'straight_hollow' && q2Quote === 'correct') {
+                    q2Fb.textContent = '🎉 觀察入微！蓮梗筆直且內部有許多孔洞（中通），也沒有攀附的藤蔓！';
+                    q2Fb.className = 'text-xs font-bold mt-2 text-emerald-700';
+                } else {
+                    q2Fb.textContent = '💡 再觀察一下花梗的線條與內部構造（提示：蓮藕切開有孔洞喔）！';
+                    q2Fb.className = 'text-xs font-bold mt-2 text-amber-700';
+                }
+            }
+
+            // 第三題檢查
+            const q3Scent = document.querySelector('input[name="q3_scent"]:checked')?.value;
+            const q3Quote = document.getElementById('q3_quote').value;
+            const q3Fb = document.getElementById('q3_feedback');
+            if (q3Scent || q3Quote) {
+                q3Fb.classList.remove('hidden');
+                if (q3Scent === 'pure' && q3Quote === 'correct') {
+                    q3Fb.textContent = '🎉 太棒了！蓮花散發淡雅清香，高潔挺立讓人肅然起敬！';
+                    q3Fb.className = 'text-xs font-bold mt-2 text-emerald-700';
+                } else {
+                    q3Fb.textContent = '💡 提示：蓮花的香氣是清雅的，姿態莊重不可隨便玩弄喔！';
+                    q3Fb.className = 'text-xs font-bold mt-2 text-amber-700';
+                }
+            }
+        }
+
+        // 4. 任務二：現代角色配對驗證
+        function checkMatch(cardNum, correctAnswer) {
+            const selectEl = document.getElementById(`match-${cardNum}`);
+            const resEl = document.getElementById(`match-res-${cardNum}`);
+            const val = selectEl.value;
+
+            if (!val) {
+                resEl.classList.add('hidden');
+                return;
+            }
+
+            resEl.classList.remove('hidden');
+            if (val === correctAnswer) {
+                resEl.textContent = '✅ 配對成功！你精準抓住了這朵花的人格特質！';
+                resEl.className = 'mt-2 text-xs font-bold text-emerald-700 bg-emerald-50 p-2 rounded-lg';
+            } else {
+                resEl.textContent = '❌ 再想一想喔！看看角色的行為是「避世」、「炫耀」還是「堅守原則」？';
+                resEl.className = 'mt-2 text-xs font-bold text-rose-700 bg-rose-50 p-2 rounded-lg';
+            }
+        }
+
+        // 5. 任務三：觀察小結明信片即時更新與複製
+        function updateCard() {
+            const name = document.getElementById('card-name').value.trim() || '濂溪小偵探';
+            const trait = document.getElementById('card-trait').value;
+            const reason = document.getElementById('card-reason').value.trim() || '在充滿誘惑與同儕壓力的環境中，我也能像蓮花一樣堅持做對的事，不被壞風氣影響。';
+
+            document.getElementById('preview-name').textContent = name;
+            document.getElementById('preview-trait').textContent = trait;
+            document.getElementById('preview-reason').textContent = reason;
+        }
+
+        function copyReflection() {
+            const name = document.getElementById('preview-name').textContent;
+            const trait = document.getElementById('preview-trait').textContent;
+            const reason = document.getElementById('preview-reason').textContent;
+
+            const textToCopy = `【濂溪書堂・我的君子觀察小結】\n如果我是周敦頤，今天在池塘邊看到這朵蓮花：\n「我最喜歡蓮花的『${trait}』，因為${reason}。」\n—— 觀察員：${name}\n願我們都能在世俗中，保有內心的一方淨水。`;
+
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = textToCopy;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            const toast = document.getElementById('copy-toast');
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
