@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>火燒連環船｜《三國演義》互動式精讀指南</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: 思源宋體 (Noto Serif TC) 與 思源黑體 (Noto Sans TC) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        paper: '#F7F3E8',
+                        ink: '#1E1B18',
+                        crimson: '#B91C1C',
+                        gold: '#D97706',
+                        wei: '#374151',
+                        wu: '#991B1B',
+                        shu: '#065F46',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂古風捲軸與動畫效果 */
+        body {
+            background-color: #F7F3E8;
+            color: #1E1B18;
+            background-image: radial-gradient(#E5DEC9 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .font-serif-title {
+            font-family: 'Noto Serif TC', serif;
+        }
+        /* 齒輪旋轉動畫 */
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spin-reverse-slow {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        .gear-spin {
+            animation: spin-slow 12s linear infinite;
+        }
+        .gear-spin-reverse {
+            animation: spin-reverse-slow 12s linear infinite;
+        }
+        /* 火焰閃爍動畫 */
+        @keyframes flicker {
+            0%, 100% { transform: scale(1) opacity(0.9); }
+            50% { transform: scale(1.08) opacity(1); }
+        }
+        .fire-flicker {
+            animation: flicker 1.5s ease-in-out infinite;
+        }
+        /* 隱藏捲軸但保留功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-crimson selection:text-white">
+
+    <!-- 頂部導覽列 -->
+    <nav class="sticky top-0 z-50 bg-ink/95 text-paper backdrop-blur-md shadow-lg border-b border-gold/30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-crimson text-white px-2.5 py-1 rounded text-sm font-bold tracking-wider">三國演義</span>
+                <h1 class="font-serif-title text-xl md:text-2xl font-bold tracking-wide text-amber-100">火燒連環船</h1>
+            </div>
+            
+            <!-- 導覽選單 (桌面與手機自適應) -->
+            <div class="flex space-x-1 sm:space-x-4 mt-2 sm:mt-0 overflow-x-auto no-scrollbar w-full sm:w-auto pb-1 sm:pb-0">
+                <a href="#background" class="px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-white/10 transition whitespace-nowrap">戰前局勢</a>
+                <a href="#characters" class="px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-white/10 transition whitespace-nowrap">風雲人物</a>
+                <a href="#story" class="px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-white/10 transition whitespace-nowrap">劇情推演</a>
+                <a href="#blueprints" class="px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-white/10 transition whitespace-nowrap">計中計藍圖</a>
+                <a href="#lab" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-600/30 text-amber-300 border border-amber-500/40 hover:bg-amber-600/50 transition whitespace-nowrap"><i class="fa-solid fa-compass mr-1"></i>風向模擬</a>
+                <a href="#quiz" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-crimson text-white hover:bg-red-700 transition whitespace-nowrap"><i class="fa-solid fa-scroll mr-1"></i>課文考驗</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero 主視覺區塊 -->
+    <header class="relative overflow-hidden bg-gradient-to-b from-stone-900 via-stone-800 to-ink text-paper py-16 md:py-24 px-4 border-b-4 border-crimson">
+        <!-- 背景裝飾紋理 -->
+        <div class="absolute inset-0 opacity-20 pointer-events-none flex justify-center items-center">
+            <svg class="w-full max-w-4xl h-auto text-amber-500" viewBox="0 0 200 200" fill="none">
+                <circle cx="100" cy="100" r="80" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/>
+                <circle cx="100" cy="100" r="60" stroke="currentColor" stroke-width="0.5"/>
+                <path d="M100 10 L100 190 M10 100 L190 100" stroke="currentColor" stroke-width="0.5"/>
+            </svg>
+        </div>
+
+        <div class="max-w-5xl mx-auto relative z-10 text-center">
+            <div class="inline-flex flex-wrap justify-center gap-2 mb-4">
+                <span class="px-3 py-1 rounded-full bg-red-900/60 border border-red-500/50 text-red-200 text-xs sm:text-sm font-medium">#計中計</span>
+                <span class="px-3 py-1 rounded-full bg-amber-900/60 border border-amber-500/50 text-amber-200 text-xs sm:text-sm font-medium">#赤壁之戰</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-900/60 border border-emerald-500/50 text-emerald-200 text-xs sm:text-sm font-medium">#三分天下</span>
+            </div>
+            
+            <h2 class="font-serif-title text-4xl sm:text-6xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-orange-400 to-red-500 mb-4 drop-shadow">
+                火燒連環船
+            </h2>
+            <p class="text-lg sm:text-xl text-stone-300 font-serif-title mb-6">
+                羅貫中《三國演義》・最華麗的智力巔峰對決
+            </p>
+            <p class="max-w-2xl mx-auto text-stone-400 text-sm sm:text-base leading-relaxed mb-8">
+                漢獻帝建安十三年（西元208年），曹操率二十多萬大軍南下，兵力懸殊的孫劉聯軍面臨存亡危機。看周瑜、黃蓋、龐統與諸葛亮如何聯手佈下「計中計」，以火攻大破曹軍，奠定三足鼎立之局！
+            </p>
+            
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#story" class="px-6 py-3 rounded-xl bg-crimson hover:bg-red-700 text-white font-bold shadow-lg shadow-red-900/50 transition transform hover:-translate-y-0.5 flex items-center">
+                    <span>開始精讀劇情</span>
+                    <i class="fa-solid fa-arrow-down ml-2"></i>
+                </a>
+                <a href="#lab" class="px-6 py-3 rounded-xl bg-stone-700 hover:bg-stone-600 text-amber-200 border border-amber-500/30 font-bold shadow-lg transition transform hover:-translate-y-0.5 flex items-center">
+                    <i class="fa-solid fa-fire mr-2 text-orange-400"></i>
+                    <span>進入火攻模擬器</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-12 space-y-20">
+
+        <!-- 區塊一：戰前局勢與敵我對比 -->
+        <section id="background" class="scroll-mt-20">
+            <div class="text-center mb-10">
+                <span class="text-crimson font-bold tracking-widest text-sm uppercase">Chapter 01</span>
+                <h3 class="font-serif-title text-3xl font-bold text-ink mt-1">隔江對峙：以寡擊眾的存亡危機</h3>
+                <div class="w-16 h-1 bg-crimson mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+                <!-- 曹魏陣營卡片 -->
+                <div class="bg-white rounded-2xl shadow-md border-2 border-slate-700 overflow-hidden flex flex-col">
+                    <div class="bg-slate-800 text-white p-5 flex justify-between items-center">
+                        <div>
+                            <span class="text-xs font-bold tracking-wider uppercase text-slate-400">Northern Overlord</span>
+                            <h4 class="font-serif-title text-2xl font-bold">【魏】曹操大軍（江北）</h4>
+                        </div>
+                        <span class="px-3 py-1 bg-slate-700 rounded-lg text-sm font-bold text-amber-400">兵力：20多萬</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm font-bold mb-1">
+                                    <span>軍隊規模（壓倒性優勢）</span>
+                                    <span class="text-slate-700">MAX</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-3">
+                                    <div class="bg-slate-800 h-3 rounded-full" style="width: 95%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm font-bold mb-1">
+                                    <span>長江水戰能力（北方陸軍）</span>
+                                    <span class="text-crimson">極弱 (WEAK)</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-3">
+                                    <div class="bg-crimson h-3 rounded-full" style="width: 20%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 負面狀態 Debuff 展示 -->
+                        <div class="bg-slate-100 rounded-xl p-4 border border-slate-300 space-y-3">
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">曹軍當前狀態 (Debuff)</p>
+                            <div class="flex items-center space-x-3 bg-white p-2.5 rounded-lg shadow-sm border-l-4 border-emerald-600">
+                                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-skull-crossbones"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-slate-800">暈船（HP 持續下降）</div>
+                                    <div class="text-xs text-slate-500">北方士兵不習慣船上顛簸，紛紛生病</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 bg-white p-2.5 rounded-lg shadow-sm border-l-4 border-crimson">
+                                <div class="w-8 h-8 rounded-full bg-red-100 text-crimson flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-arrow-trend-down"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-slate-800">士氣低落（戰鬥力 -50%）</div>
+                                    <div class="text-xs text-slate-500">水土不服，退守江北暫緩進攻</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 孫劉聯軍卡片 -->
+                <div class="bg-white rounded-2xl shadow-md border-2 border-crimson overflow-hidden flex flex-col">
+                    <div class="bg-crimson text-white p-5 flex justify-between items-center">
+                        <div>
+                            <span class="text-xs font-bold tracking-wider uppercase text-red-200">Sun-Liu Alliance</span>
+                            <h4 class="font-serif-title text-2xl font-bold">【吳・蜀】孫劉聯軍（江南）</h4>
+                        </div>
+                        <span class="px-3 py-1 bg-red-900 rounded-lg text-sm font-bold text-amber-200">兵力：寡軍</span>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-6">
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm font-bold mb-1">
+                                    <span>軍隊規模（兵力懸殊）</span>
+                                    <span class="text-crimson">劣勢</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-3">
+                                    <div class="bg-crimson h-3 rounded-full" style="width: 30%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm font-bold mb-1">
+                                    <span>長江水戰與智謀（地利＋人和）</span>
+                                    <span class="text-emerald-700">極強 (MAX)</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-3">
+                                    <div class="bg-emerald-600 h-3 rounded-full" style="width: 95%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 戰略定調 -->
+                        <div class="bg-amber-50 rounded-xl p-4 border border-amber-200 space-y-3">
+                            <p class="text-xs font-bold text-amber-800 uppercase tracking-wider">聯軍戰略推演</p>
+                            <div class="text-sm text-stone-700 space-y-2">
+                                <p><span class="font-bold text-crimson">● 危機：</span>正面交戰如同「以卵擊石」。</p>
+                                <p><span class="font-bold text-amber-700">● 唯一解法：</span>必須採取「火攻」！</p>
+                                <p><span class="font-bold text-emerald-700">● 關鍵阻礙：</span>需要有人進入曹營「詐降」並伺機放火，且必須解決「敵船分散」與「冬季無東南風」兩大難題。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊二：風雲人物誌 (互動角色卡) -->
+        <section id="characters" class="scroll-mt-20">
+            <div class="text-center mb-10">
+                <span class="text-crimson font-bold tracking-widest text-sm uppercase">Chapter 02</span>
+                <h3 class="font-serif-title text-3xl font-bold text-ink mt-1">赤壁風雲人物誌</h3>
+                <p class="text-stone-600 text-sm mt-2">點擊下方人物卡片，查看角色在戰役中的核心定位與性格特質</p>
+                <div class="w-16 h-1 bg-crimson mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="character-grid">
+                <!-- 角色卡片將由 JS 動態生成以保持程式碼整潔並支援互動 -->
+            </div>
+
+            <!-- 角色詳細資訊展示面板 -->
+            <div id="character-detail" class="mt-6 bg-white rounded-2xl p-6 shadow-md border border-stone-200 transition-all">
+                <!-- 預設顯示曹操資訊 -->
+            </div>
+        </section>
+
+        <!-- 區塊三：劇情漫畫式互動推演 (Step-by-Step Storyboard) -->
+        <section id="story" class="scroll-mt-20">
+            <div class="text-center mb-10">
+                <span class="text-crimson font-bold tracking-widest text-sm uppercase">Chapter 03</span>
+                <h3 class="font-serif-title text-3xl font-bold text-ink mt-1">課文劇情互動推演</h3>
+                <p class="text-stone-600 text-sm mt-2">透過六大關鍵幕次，逐步拆解《火燒連環船》的精彩情節與成語注釋</p>
+                <div class="w-16 h-1 bg-crimson mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg border border-stone-200 overflow-hidden">
+                <!-- 幕次選擇標籤列 -->
+                <div class="flex overflow-x-auto bg-stone-100 border-b border-stone-200 p-2 gap-2 no-scrollbar" id="story-tabs">
+                    <!-- 動態生成按鈕 -->
+                </div>
+
+                <!-- 劇情內容主舞台 -->
+                <div class="p-6 md:p-10">
+                    <div id="story-content" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <!-- 動態填充劇情 -->
+                    </div>
+
+                    <!-- 上一幕 / 下一幕 控制按鈕 -->
+                    <div class="flex justify-between items-center mt-8 pt-6 border-t border-stone-200">
+                        <button id="prev-scene-btn" class="px-4 py-2 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center">
+                            <i class="fa-solid fa-chevron-left mr-2"></i> 上一幕
+                        </button>
+                        <span id="scene-indicator" class="text-sm font-bold text-stone-500">1 / 6</span>
+                        <button id="next-scene-btn" class="px-4 py-2 rounded-lg bg-crimson hover:bg-red-700 text-white font-bold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center">
+                            下一幕 <i class="fa-solid fa-chevron-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊四：完美火攻的「計中計」齒輪藍圖 -->
+        <section id="blueprints" class="scroll-mt-20">
+            <div class="text-center mb-10">
+                <span class="text-crimson font-bold tracking-widest text-sm uppercase">Chapter 04</span>
+                <h3 class="font-serif-title text-3xl font-bold text-ink mt-1">完美火攻的「計中計」齒輪藍圖</h3>
+                <p class="text-stone-600 text-sm mt-2">三環相扣的絕妙計策，點擊各個齒輪檢視如何破解火攻難題！</p>
+                <div class="w-16 h-1 bg-crimson mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="bg-amber-50/80 rounded-2xl p-6 md:p-10 border-2 border-amber-900/20 shadow-inner">
+                <!-- 黃金公式橫幅 -->
+                <div class="bg-white rounded-xl p-4 mb-8 shadow-sm border border-amber-200 flex flex-wrap items-center justify-center gap-3 text-center">
+                    <span class="px-3 py-1.5 rounded-lg bg-red-100 text-crimson font-bold text-sm sm:text-base">苦肉計（黃蓋詐降）</span>
+                    <i class="fa-solid fa-plus text-amber-600"></i>
+                    <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 font-bold text-sm sm:text-base">連環計（龐統鎖船）</span>
+                    <i class="fa-solid fa-plus text-amber-600"></i>
+                    <span class="px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-sm sm:text-base">借東風（孔明預判）</span>
+                    <i class="fa-solid fa-equals text-amber-600"></i>
+                    <span class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-crimson text-white font-bold text-sm sm:text-base shadow">火攻大勝！</span>
+                </div>
+
+                <!-- 齒輪互動區 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- 齒輪 1 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-crimson hover:shadow-xl transition relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-8 h-8 rounded-full bg-crimson text-white font-bold flex items-center justify-center">1</span>
+                            <i class="fa-solid fa-gear text-4xl text-amber-700/30 group-hover:text-crimson/40 gear-spin transition"></i>
+                        </div>
+                        <h4 class="font-serif-title text-xl font-bold text-ink mb-2">【苦肉計】執行者：黃蓋</h4>
+                        <div class="space-y-3 text-sm">
+                            <div class="bg-red-50 p-3 rounded-lg">
+                                <span class="font-bold text-crimson block mb-1">解決難題：</span>
+                                <p class="text-stone-700">如何靠近戒備森嚴的曹軍水寨而不被懷疑？</p>
+                            </div>
+                            <div class="bg-stone-50 p-3 rounded-lg">
+                                <span class="font-bold text-stone-800 block mb-1">計謀作法：</span>
+                                <p class="text-stone-700">與周瑜演雙簧，甘願挨打五十軍棍並暗中送信詐降，成功取得曹操信任，負責運送火種。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 齒輪 2 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-slate-700 hover:shadow-xl transition relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-8 h-8 rounded-full bg-slate-700 text-white font-bold flex items-center justify-center">2</span>
+                            <i class="fa-solid fa-gear text-4xl text-amber-700/30 group-hover:text-slate-700/40 gear-spin-reverse transition"></i>
+                        </div>
+                        <h4 class="font-serif-title text-xl font-bold text-ink mb-2">【連環計】獻策者：龐統</h4>
+                        <div class="space-y-3 text-sm">
+                            <div class="bg-slate-100 p-3 rounded-lg">
+                                <span class="font-bold text-slate-800 block mb-1">解決難題：</span>
+                                <p class="text-stone-700">長江江面寬廣，敵船分散，一著火就各自逃跑怎麼辦？</p>
+                            </div>
+                            <div class="bg-stone-50 p-3 rounded-lg">
+                                <span class="font-bold text-stone-800 block mb-1">計謀作法：</span>
+                                <p class="text-stone-700">利用曹軍暈船痛點，獻計以鐵鍊鎖死戰船並鋪寬木板，讓戰船連成一體，確保火攻時一網打盡。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 齒輪 3 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-md border-t-4 border-emerald-600 hover:shadow-xl transition relative overflow-hidden group">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center">3</span>
+                            <i class="fa-solid fa-gear text-4xl text-amber-700/30 group-hover:text-emerald-600/40 gear-spin transition"></i>
+                        </div>
+                        <h4 class="font-serif-title text-xl font-bold text-ink mb-2">【借東風】預判者：諸葛亮</h4>
+                        <div class="space-y-3 text-sm">
+                            <div class="bg-emerald-50 p-3 rounded-lg">
+                                <span class="font-bold text-emerald-800 block mb-1">解決難題：</span>
+                                <p class="text-stone-700">冬天通常吹西北風，若從江南放火，火勢反而會燒到自己？</p>
+                            </div>
+                            <div class="bg-stone-50 p-3 rounded-lg">
+                                <span class="font-bold text-stone-800 block mb-1">計謀作法：</span>
+                                <p class="text-stone-700">精通天文氣象，精準預測冬天裡短暫颳起的「東南風」，順風引火直撲江北曹營。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊五：赤壁風向與連環船模擬實驗室 (互動體驗) -->
+        <section id="lab" class="scroll-mt-20">
+            <div class="text-center mb-10">
+                <span class="text-crimson font-bold tracking-widest text-sm uppercase">Chapter 05</span>
+                <h3 class="font-serif-title text-3xl font-bold text-ink mt-1">赤壁戰場模擬實驗室</h3>
+                <p class="text-stone-600 text-sm mt-2">親自調整「風向」與「曹軍船陣狀態」，測試為什麼必須同時具備『東南風』與『連環船』才能大獲全勝！</p>
+                <div class="w-16 h-1 bg-crimson mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="bg-stone-900 text-paper rounded-2xl shadow-xl overflow-hidden border-2 border-stone-700">
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <!-- 控制面板 -->
+                    <div class="lg:col-span-5 p-6 md:p-8 bg-stone-800/80 border-b lg:border-b-0 lg:border-r border-stone-700 flex flex-col justify-between space-y-6">
+                        <div class="space-y-6">
+                            <h4 class="font-serif-title text-xl font-bold text-amber-300 flex items-center">
+                                <i class="fa-solid fa-sliders mr-2"></i> 戰術參數設定
+                            </h4>
+
+                            <!-- 控制項 1：風向選擇 -->
+                            <div>
+                                <label class="block text-sm font-bold text-stone-300 mb-2">1. 選擇長江風向：</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button id="btn-wind-nw" onclick="setSimWind('NW')" class="p-3 rounded-xl border-2 border-blue-500 bg-blue-950/60 text-blue-200 font-bold text-sm flex flex-col items-center transition">
+                                        <i class="fa-solid fa-wind text-xl mb-1"></i>
+                                        <span>冬季西北風</span>
+                                        <span class="text-xs font-normal opacity-75">(吹向江南聯軍)</span>
+                                    </button>
+                                    <button id="btn-wind-se" onclick="setSimWind('SE')" class="p-3 rounded-xl border-2 border-stone-600 bg-stone-800 text-stone-400 font-bold text-sm flex flex-col items-center transition hover:border-amber-500">
+                                        <i class="fa-solid fa-fire-flame-curved text-xl mb-1 text-orange-400"></i>
+                                        <span>奇蹟東南風</span>
+                                        <span class="text-xs font-normal opacity-75">(吹向江北曹營)</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 控制項 2：船陣狀態 -->
+                            <div>
+                                <label class="block text-sm font-bold text-stone-300 mb-2">2. 曹軍戰船狀態：</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button id="btn-ship-free" onclick="setSimShip('FREE')" class="p-3 rounded-xl border-2 border-stone-600 bg-stone-800 text-stone-400 font-bold text-sm flex flex-col items-center transition hover:border-amber-500">
+                                        <i class="fa-solid fa-ship text-xl mb-1"></i>
+                                        <span>分散停泊</span>
+                                        <span class="text-xs font-normal opacity-75">(可各自划船逃生)</span>
+                                    </button>
+                                    <button id="btn-ship-chained" onclick="setSimShip('CHAINED')" class="p-3 rounded-xl border-2 border-amber-500 bg-amber-950/60 text-amber-200 font-bold text-sm flex flex-col items-center transition">
+                                        <i class="fa-solid fa-link text-xl mb-1 text-amber-400"></i>
+                                        <span>鐵鍊連環船</span>
+                                        <span class="text-xs font-normal opacity-75">(龐統獻計鎖死)</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 發動火攻按鈕 -->
+                        <button onclick="launchFireAttack()" class="w-full py-4 rounded-xl bg-gradient-to-r from-orange-600 to-crimson hover:from-orange-500 hover:to-red-600 text-white font-black text-lg shadow-lg shadow-red-900/50 transition transform active:scale-95 flex items-center justify-center">
+                            <i class="fa-solid fa-fire mr-2"></i> 黃蓋點火衝鋒！
+                        </button>
+                    </div>
+
+                    <!-- 視覺模擬畫面 -->
+                    <div class="lg:col-span-7 p-6 md:p-8 flex flex-col justify-between relative min-h-[360px] bg-gradient-to-b from-slate-900 via-blue-950 to-stone-900">
+                        <!-- 江北曹營 -->
+                        <div class="bg-slate-800/80 border border-slate-600 rounded-xl p-4 text-center relative z-10">
+                            <span class="text-xs font-bold text-slate-400 block">【江北】曹操水寨</span>
+                            <div id="sim-cao-ships" class="flex justify-center items-center gap-2 mt-2 text-2xl transition-all duration-500">
+                                <!-- 船隻圖示動態渲染 -->
+                            </div>
+                        </div>
+
+                        <!-- 長江江面與風向指示 -->
+                        <div class="my-4 flex flex-col items-center justify-center relative z-10">
+                            <div id="sim-wind-banner" class="px-4 py-1.5 rounded-full bg-blue-900/80 border border-blue-400 text-blue-200 text-sm font-bold flex items-center gap-2 shadow-lg">
+                                <i id="sim-wind-icon" class="fa-solid fa-arrow-down-left"></i>
+                                <span id="sim-wind-text">目前風向：西北風（由江北吹向江南）</span>
+                            </div>
+                            
+                            <!-- 戰果即時回饋框 -->
+                            <div id="sim-result-box" class="mt-4 p-4 rounded-xl bg-black/60 border border-stone-600 text-center max-w-md w-full backdrop-blur-sm">
+                                <p class="text-stone-300 text-sm">請設定上方參數後，點擊「黃蓋點火衝鋒！」觀察戰局變化。</p>
+                            </div>
+                        </div>
+
+                        <!-- 江南孫劉聯軍 -->
+                        <div class="bg-red-950/80 border border-red-700 rounded-xl p-4 text-center relative z-10">
+                            <span class="text-xs font-bold text-red-300 block">【江南】孫劉聯軍大營</span>
+                            <div id="sim-sun-ships" class="flex justify-center items-center gap-3 mt-2 text-xl text-amber-400">
+                                <span><i class="fa-solid fa-sailboat"></i> 黃蓋火船隊</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊六：勝敗關鍵總結與素養啟示 -->
+        <section class="scroll-mt-20">
+            <div class="text-center mb-10">
+                <span class="text-crimson font-bold tracking-widest text-sm uppercase">Chapter 06</span>
+                <h3 class="font-serif-title text-3xl font-bold text-ink mt-1">赤壁交鋒：勝敗關鍵矩陣與啟示</h3>
+                <div class="w-16 h-1 bg-crimson mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <!-- 天時地利人和對比表 -->
+            <div class="bg-white rounded-2xl shadow-md border border-stone-200 overflow-hidden mb-10">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-stone-800 text-paper font-serif-title text-base sm:text-lg">
+                                <th class="p-4 w-1/4 text-center">關鍵要素</th>
+                                <th class="p-4 w-3/8 bg-slate-800 text-slate-200">曹操（曹魏陣營）</th>
+                                <th class="p-4 w-3/8 bg-crimson text-white">孫劉聯軍（吳蜀聯盟）</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-200 text-sm sm:text-base">
+                            <tr class="hover:bg-stone-50">
+                                <td class="p-4 font-bold text-center bg-amber-50/50 text-amber-900">
+                                    <i class="fa-solid fa-cloud-sun-rain block text-xl mb-1 text-amber-600"></i>天時
+                                </td>
+                                <td class="p-4 text-slate-700">
+                                    <span class="inline-block px-2 py-0.5 bg-slate-200 text-slate-700 rounded text-xs font-bold mr-1">敗</span>
+                                    迷信冬季只吹西北風的定律，忽略氣候變化。
+                                </td>
+                                <td class="p-4 text-stone-800 font-medium">
+                                    <span class="inline-block px-2 py-0.5 bg-red-100 text-crimson rounded text-xs font-bold mr-1">勝</span>
+                                    諸葛亮精通天文氣象，精準掌握東南風時機。
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-stone-50">
+                                <td class="p-4 font-bold text-center bg-amber-50/50 text-amber-900">
+                                    <i class="fa-solid fa-water block text-xl mb-1 text-blue-600"></i>地利
+                                </td>
+                                <td class="p-4 text-slate-700">
+                                    <span class="inline-block px-2 py-0.5 bg-slate-200 text-slate-700 rounded text-xs font-bold mr-1">敗</span>
+                                    北方士兵不諳水性、暈船顛簸，誤用連環船反成致命傷。
+                                </td>
+                                <td class="p-4 text-stone-800 font-medium">
+                                    <span class="inline-block px-2 py-0.5 bg-red-100 text-crimson rounded text-xs font-bold mr-1">勝</span>
+                                    熟悉長江水戰環境，操舟如魚得水。
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-stone-50">
+                                <td class="p-4 font-bold text-center bg-amber-50/50 text-amber-900">
+                                    <i class="fa-solid fa-people-group block text-xl mb-1 text-emerald-600"></i>人和
+                                </td>
+                                <td class="p-4 text-slate-700">
+                                    <span class="inline-block px-2 py-0.5 bg-slate-200 text-slate-700 rounded text-xs font-bold mr-1">敗</span>
+                                    驕傲輕敵、偏聽偏信，輕易中了詐降與連環計。
+                                </td>
+                                <td class="p-4 text-stone-800 font-medium">
+                                    <span class="inline-block px-2 py-0.5 bg-red-100 text-crimson rounded text-xs font-bold mr-1">勝</span>
+                                    孫劉成功結盟、上下同心，老將黃蓋不畏犧牲行苦肉計。
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 歷史結果與三大素養啟示 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 三足鼎立結果 -->
+                <div class="bg-gradient-to-br from-stone-800 to-ink text-paper rounded-2xl p-6 shadow-md flex flex-col justify-center">
+                    <h4 class="font-serif-title text-2xl font-bold text-amber-300 mb-4 flex items-center">
+                        <i class="fa-solid fa-chess-rook mr-2"></i> 歷史影響：三足鼎立
+                    </h4>
+                    <p class="text-stone-300 text-sm leading-relaxed mb-4">
+                        赤壁一戰後，天下局勢底定，正式開啟了魏、蜀、吳「三足鼎立」的時代：
+                    </p>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-start space-x-2">
+                            <span class="px-2 py-0.5 rounded bg-slate-700 text-slate-200 font-bold shrink-0">曹操</span>
+                            <span class="text-stone-300">倉皇北逃，失去一舉統一南方的機會。</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="px-2 py-0.5 rounded bg-crimson text-white font-bold shrink-0">孫權</span>
+                            <span class="text-stone-300">成功保衛家園，鞏固江東六郡的統治。</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="px-2 py-0.5 rounded bg-emerald-700 text-white font-bold shrink-0">劉備</span>
+                            <span class="text-stone-300">趁勢擴張占領荊州，獲得發展根據地，實力大增。</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 素養啟示卡片 -->
+                <div class="bg-amber-50 rounded-2xl p-6 border border-amber-200 shadow-md flex flex-col justify-center space-y-4">
+                    <h4 class="font-serif-title text-2xl font-bold text-ink flex items-center">
+                        <i class="fa-solid fa-lightbulb text-amber-500 mr-2"></i> 課文素養啟示
+                    </h4>
+                    <div class="space-y-3 text-sm text-stone-700">
+                        <div class="bg-white p-3 rounded-xl shadow-sm">
+                            <span class="font-bold text-crimson">1. 智謀勝於匹夫之勇：</span>
+                            在軍力懸殊（20萬對寡軍）的劣勢下，冷靜分析並「以智取勝」是唯一解方。
+                        </div>
+                        <div class="bg-white p-3 rounded-xl shadow-sm">
+                            <span class="font-bold text-amber-700">2. 驕兵必敗：</span>
+                            曹操因兵力優勢產生過度自信與自滿，忽略了隱藏的氣象與計謀風險。
+                        </div>
+                        <div class="bg-white p-3 rounded-xl shadow-sm">
+                            <span class="font-bold text-emerald-700">3. 團隊合作的力量：</span>
+                            這場史詩勝利，缺不了周瑜的決斷、諸葛亮的天文、龐統的獻計與黃蓋的犧牲。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊七：赤壁智謀大考驗 (互動測驗) -->
+        <section id="quiz" class="scroll-mt-20">
+            <div class="text-center mb-10">
+                <span class="text-crimson font-bold tracking-widest text-sm uppercase">Chapter 07</span>
+                <h3 class="font-serif-title text-3xl font-bold text-ink mt-1">赤壁智謀大考驗</h3>
+                <p class="text-stone-600 text-sm mt-2">測試看看你對《火燒連環船》的課文內容與成語掌握了多少！</p>
+                <div class="w-16 h-1 bg-crimson mx-auto mt-3 rounded-full"></div>
+            </div>
+
+            <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-lg border border-stone-200 p-6 md:p-8">
+                <div id="quiz-container">
+                    <!-- 測驗內容由 JS 動態生成 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-ink text-stone-400 py-8 px-4 text-center text-sm border-t border-stone-800 mt-16">
+        <p class="font-serif-title text-stone-300 text-base mb-1">《三國演義》精讀數位教材 — 火燒連環船</p>
+        <p>依據教學講義與漫畫指南設計製作・適合國語文與歷史跨領域互動學習</p>
+    </footer>
+
+    <!-- JavaScript 互動邏輯 -->
+    <script>
+        // ==========================================
+        // 1. 人物誌資料與互動邏輯
+        // ==========================================
+        const charactersData = [
+            {
+                id: 'caocao',
+                name: '曹操',
+                courtesy: '字孟德',
+                faction: '魏・北方霸主',
+                badgeColor: 'bg-slate-800 text-white',
+                borderColor: 'border-slate-800',
+                icon: 'fa-crown',
+                tags: ['野心勃勃', '不擅水戰', '驕兵必敗'],
+                summary: '親率二十多萬大軍南下，企圖吞併孫權與劉備。雖擁有壓倒性兵力，但北方士兵不諳水性、嚴重暈船。因過度自信迷信「冬天只吹西北風」，輕信黃蓋詐降並採用龐統連環計，最終慘敗北逃。',
+                quote: '「現在是冬天，只吹西北風，若他們要用火攻，必須藉助東南風，否則會燒到他們自己，不必擔心！」'
+            },
+            {
+                id: 'zhouyu',
+                name: '周瑜',
+                courtesy: '字公瑾',
+                faction: '吳・東吳大都督',
+                badgeColor: 'bg-crimson text-white',
+                borderColor: 'border-crimson',
+                icon: 'fa-fire',
+                tags: ['智才出眾', '運籌帷幄', '決斷果敢'],
+                summary: '孫劉聯軍前線最高統帥。面對曹軍大軍壓境，冷靜看出唯有「火攻」能以寡擊眾。與老將黃蓋合演苦肉計欺騙曹操，一度因缺乏東南風而「憂心如焚」。',
+                quote: '「若是正面交戰，將如同以卵擊石，唯有採取『火攻』！……萬事俱備，只欠東風啊！」'
+            },
+            {
+                id: 'huanggai',
+                name: '黃蓋',
+                courtesy: '字公覆',
+                faction: '吳・三代老將',
+                badgeColor: 'bg-red-800 text-white',
+                borderColor: 'border-red-800',
+                icon: 'fa-shield-halved',
+                tags: ['老謀深算', '願行苦肉計', '忠勇不畏死'],
+                summary: '侍奉孫家三代的忠勇老將。主動向周瑜獻計並親身執行「苦肉計」，在眾將面前假意主張投降，甘願受罰五十軍棍，以此取信曹操，率領裝滿乾柴與油的火船衝入曹營。',
+                quote: '「都督，老臣有一計……我願奪下一批軍糧，投奔丞相……」'
+            },
+            {
+                id: 'zhuge',
+                name: '諸葛亮',
+                courtesy: '字孔明',
+                faction: '蜀・臥龍先生',
+                badgeColor: 'bg-emerald-700 text-white',
+                borderColor: 'border-emerald-700',
+                icon: 'fa-feather',
+                tags: ['胸懷治世之策', '精通天文', '氣定神閒'],
+                summary: '劉備軍師，促成孫劉聯盟共同抗曹。當周瑜為無東南風而焦慮時，精通天文氣象的諸葛亮早已觀測出近日將颳起東南風，一副「氣定神閒」的模樣，助聯軍完成火攻最後一塊拼圖。',
+                quote: '（搖著羽扇，氣定神閒地觀測天象，預知東南風即將到來。）'
+            },
+            {
+                id: 'pangtong',
+                name: '龐統',
+                courtesy: '字士元',
+                faction: '蜀・鳳雛先生',
+                badgeColor: 'bg-teal-700 text-white',
+                borderColor: 'border-teal-700',
+                icon: 'fa-link',
+                tags: ['足智多謀', '獻連環計', '錦囊名士'],
+                summary: '與臥龍齊名的名士「鳳雛」。看準曹軍北方士兵嚴重暈船的痛點，前往曹營獻上「連環計」，建議用鐵鍊鎖死戰船並鋪上寬木板，表面解決顛簸，實則斷絕曹軍火攻時的逃生之路。',
+                quote: '「若能將戰船以數十艘排成一列，頭尾都以鐵鍊鎖起來，釘上寬木板，如此一來，士兵如履平地！」'
+            }
+        ];
+
+        function initCharacters() {
+            const grid = document.getElementById('character-grid');
+            grid.innerHTML = charactersData.map((char, index) => `
+                <button onclick="selectCharacter(${index})" id="char-card-${index}" 
+                    class="p-4 rounded-xl bg-white border-2 ${index === 0 ? char.borderColor + ' ring-2 ring-amber-400 shadow-md' : 'border-stone-200 hover:border-stone-400'} text-center transition flex flex-col items-center">
+                    <div class="w-12 h-12 rounded-full ${char.badgeColor} flex items-center justify-center text-xl mb-2 shadow-sm">
+                        <i class="fa-solid ${char.icon}"></i>
+                    </div>
+                    <div class="font-serif-title font-bold text-lg text-ink">${char.name}</div>
+                    <div class="text-xs text-stone-500 mb-2">${char.courtesy}</div>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-bold ${char.badgeColor}">${char.faction.split('・')[0]}</span>
+                </button>
+            `).join('');
+            selectCharacter(0);
+        }
+
+        function selectCharacter(index) {
+            // 更新卡片選取狀態樣式
+            charactersData.forEach((c, idx) => {
+                const card = document.getElementById(`char-card-${idx}`);
+                if (idx === index) {
+                    card.className = `p-4 rounded-xl bg-white border-2 ${c.borderColor} ring-2 ring-amber-400 shadow-md text-center transition flex flex-col items-center transform -translate-y-1`;
+                } else {
+                    card.className = `p-4 rounded-xl bg-white border-2 border-stone-200 hover:border-stone-400 text-center transition flex flex-col items-center opacity-80 hover:opacity-100`;
+                }
+            });
+
+            const char = charactersData[index];
+            const detailBox = document.getElementById('character-detail');
+            detailBox.innerHTML = `
+                <div class="flex flex-col md:flex-row gap-6 items-start md:items-center">
+                    <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl ${char.badgeColor} flex items-center justify-center text-3xl md:text-4xl shrink-0 shadow-md">
+                        <i class="fa-solid ${char.icon}"></i>
+                    </div>
+                    <div class="flex-1 space-y-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h4 class="font-serif-title text-2xl font-bold text-ink">${char.name} <span class="text-base font-normal text-stone-500">(${char.courtesy})</span></h4>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${char.badgeColor}">${char.faction}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${char.tags.map(tag => `<span class="px-2.5 py-0.5 bg-amber-100 text-amber-900 rounded-md text-xs font-bold"># ${tag}</span>`).join('')}
+                        </div>
+                        <p class="text-stone-700 text-sm sm:text-base leading-relaxed">${char.summary}</p>
+                        <div class="bg-stone-100 p-3 rounded-xl border-l-4 ${char.borderColor} italic text-stone-600 text-sm">
+                            ${char.quote}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 2. 劇情推演 Storyboard 資料與互動邏輯
+        // ==========================================
+        const storyScenes = [
+            {
+                step: '第一幕',
+                title: '兵力懸殊，定計火攻',
+                icon: 'fa-chess-board',
+                color: 'bg-stone-800',
+                narrative: '建安十三年，曹操率領二十多萬大軍南下，因北方士兵不擅水戰，暫時退守江北，與孫劉聯軍隔江對峙。周瑜分析敵我情勢：正面交戰如同「以卵擊石」，唯有採取『火攻』才能以少勝多。但要完成火攻，必須派人前往曹營「詐降」作為內應。',
+                dialogue: '周瑜：「若是正面交戰，將如同以卵擊石，唯有採取『火攻』！」',
+                vocab: [
+                    { word: '以卵擊石', desc: '比喻以弱攻強，自取滅亡。' },
+                    { word: '詐降', desc: '假裝投降以欺騙敵人。' }
+                ]
+            },
+            {
+                step: '第二幕',
+                title: '周瑜打黃蓋（苦肉計）',
+                icon: 'fa-hand-fist',
+                color: 'bg-crimson',
+                narrative: '老將黃蓋主動與周瑜密談，決定上演「苦肉計」。隔日議事時，黃蓋故意主張敵我懸殊不如投降，周瑜勃然大怒下令處斬，經眾將求情後改罰打五十下軍棍，打得皮開肉綻。當夜，黃蓋暗中派人送信給曹操，承諾奪取軍糧投奔，曹操確認責打屬實後高興地接受了。',
+                dialogue: '周瑜：「推出去斬了！」 ／ 黃蓋：「我願奪下一批軍糧，投奔丞相……」',
+                vocab: [
+                    { word: '苦肉計', desc: '故意傷害自己身體以騙取敵人信任的計策。' },
+                    { word: '勃然大怒', desc: '突然變臉大發脾氣的樣子。' }
+                ]
+            },
+            {
+                step: '第三幕',
+                title: '龐統獻計連環船',
+                icon: 'fa-link',
+                color: 'bg-slate-700',
+                narrative: '曹營中，北方士兵因不習慣船上顛簸，紛紛暈船生病、士氣低落。名士龐統前來投效，建議曹操將戰船數十艘排成一列，頭尾用鐵鍊鎖起，船間釘上寬木板。如此一來士兵在船上如履平地，曹操大喜並連夜趕工，卻不知已落入火攻陷阱。',
+                dialogue: '龐統：「如此一來，士兵如履平地，風大浪高都不怕了！」',
+                vocab: [
+                    { word: '如履平地', desc: '像走在平坦的地上一樣，形容非常平穩安全。' },
+                    { word: '連環船', desc: '以鐵鍊和木板將船隻固定相連，解決顛簸卻無法分開逃生。' }
+                ]
+            },
+            {
+                step: '第四幕',
+                title: '曹操自滿與孔明借東風',
+                icon: 'fa-wind',
+                color: 'bg-emerald-700',
+                narrative: '有策士擔憂連環船遇到火攻無法脫逃，曹操卻得意地認為冬天只吹西北風，聯軍若用火攻只會燒到自己。與此同時，周瑜卻因為「萬事俱備，只欠東風」而憂心如焚；精通天文的諸葛亮早已觀測到近日將颳起東南風，一副氣定神閒的樣子。',
+                dialogue: '曹操：「現在是冬天，只吹西北風，不足為懼！」',
+                vocab: [
+                    { word: '憂心如焚', desc: '形容心中非常焦慮，像火燒一樣。' },
+                    { word: '氣定神閒', desc: '心情平靜，神態安詳閒適。' }
+                ]
+            },
+            {
+                step: '第五幕',
+                title: '火燒連環船，曹軍大敗',
+                icon: 'fa-fire-flame-curved',
+                color: 'bg-orange-600',
+                narrative: '幾天後的傍晚，東南風果然颳起！黃蓋依約領著二十幾艘裝滿乾柴和油的小船前來詐降。接近曹營時，黃蓋一招手點燃火船，順著東南風猛烈衝入曹軍水寨。連環戰船互相鎖死無法逃脫，火勢一發不可收拾，煙霧瀰漫江面十餘里。',
+                dialogue: '曹軍：「轟隆！劈啪！快撤退！船被鎖住分不開了！」',
+                vocab: [
+                    { word: '一發不可收拾', desc: '情勢發展到無法控制的地步。' },
+                    { word: '煙霧瀰漫', desc: '濃煙充滿整個江面空間。' }
+                ]
+            },
+            {
+                step: '第六幕',
+                title: '曹操北逃，三足鼎立',
+                icon: 'fa-chess-king',
+                color: 'bg-amber-700',
+                narrative: '大火燒得曹軍驚慌不已、四處逃竄。曹操眼看大勢已去，倉皇上岸率領殘軍向北方逃去。赤壁一戰後，孫權鞏固了江南統治，劉備趁勢占領荊州，正式開啟了曹操、孫權、劉備「三足鼎立」的歷史局面。',
+                dialogue: '曹操：「大勢已去，撤退！快往北方撤！」',
+                vocab: [
+                    { word: '倉皇', desc: '匆忙而驚慌失措的樣子。' },
+                    { word: '三足鼎立', desc: '比喻三方面勢力均衡對立（魏、蜀、吳）。' }
+                ]
+            }
+        ];
+
+        let currentScene = 0;
+
+        function initStory() {
+            const tabs = document.getElementById('story-tabs');
+            tabs.innerHTML = storyScenes.map((s, idx) => `
+                <button onclick="renderScene(${idx})" id="scene-tab-${idx}" 
+                    class="px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition ${idx === 0 ? 'bg-crimson text-white shadow' : 'text-stone-600 hover:bg-stone-200'}">
+                    ${s.step}：${s.title.substring(0, 4)}...
+                </button>
+            `).join('');
+            renderScene(0);
+        }
+
+        function renderScene(idx) {
+            currentScene = idx;
+            const scene = storyScenes[idx];
+
+            // 更新標籤樣式
+            storyScenes.forEach((_, i) => {
+                const tab = document.getElementById(`scene-tab-${i}`);
+                if (i === idx) {
+                    tab.className = 'px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition bg-crimson text-white shadow';
+                } else {
+                    tab.className = 'px-4 py-2 rounded-lg text-sm font-bold whitespace-nowrap transition text-stone-600 hover:bg-stone-200';
+                }
+            });
+
+            // 渲染內容
+            const content = document.getElementById('story-content');
+            content.innerHTML = `
+                <div class="lg:col-span-5 flex flex-col items-center justify-center bg-amber-50/70 rounded-2xl p-8 border border-amber-200 text-center">
+                    <div class="w-20 h-20 rounded-2xl ${scene.color} text-white flex items-center justify-center text-4xl shadow-lg mb-4">
+                        <i class="fa-solid ${scene.icon}"></i>
+                    </div>
+                    <span class="text-xs font-bold tracking-widest text-crimson uppercase">${scene.step}</span>
+                    <h4 class="font-serif-title text-2xl font-bold text-ink mt-1 mb-4">${scene.title}</h4>
+                    <div class="bg-white p-3.5 rounded-xl border border-stone-200 shadow-sm text-sm font-serif-title text-stone-800 w-full">
+                        ${scene.dialogue}
+                    </div>
+                </div>
+                <div class="lg:col-span-7 space-y-6">
+                    <div>
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">課文情節精讀</h5>
+                        <p class="text-stone-800 text-base sm:text-lg leading-relaxed">${scene.narrative}</p>
+                    </div>
+                    <div class="bg-stone-100 rounded-xl p-4 border border-stone-200">
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-3 flex items-center">
+                            <i class="fa-solid fa-book-open mr-1.5"></i> 重點語詞與成語注釋
+                        </h5>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${scene.vocab.map(v => `
+                                <div class="bg-white p-3 rounded-lg shadow-sm border-l-4 border-amber-500">
+                                    <div class="font-bold text-ink text-sm mb-1">${v.word}</div>
+                                    <div class="text-xs text-stone-600">${v.desc}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 更新按鈕狀態
+            document.getElementById('scene-indicator').innerText = `${idx + 1} / ${storyScenes.length}`;
+            document.getElementById('prev-scene-btn').disabled = idx === 0;
+            document.getElementById('next-scene-btn').disabled = idx === storyScenes.length - 1;
+        }
+
+        document.getElementById('prev-scene-btn').addEventListener('click', () => {
+            if (currentScene > 0) renderScene(currentScene - 1);
+        });
+        document.getElementById('next-scene-btn').addEventListener('click', () => {
+            if (currentScene < storyScenes.length - 1) renderScene(currentScene + 1);
+        });
+
+        // ==========================================
+        // 3. 赤壁戰場模擬實驗室邏輯
+        // ==========================================
+        let simWind = 'NW'; // 'NW' (西北風) 或 'SE' (東南風)
+        let simShip = 'CHAINED'; // 'FREE' (分散) 或 'CHAINED' (連環船)
+
+        function updateSimUI() {
+            const btnNW = document.getElementById('btn-wind-nw');
+            const btnSE = document.getElementById('btn-wind-se');
+            const btnFree = document.getElementById('btn-ship-free');
+            const btnChained = document.getElementById('btn-ship-chained');
+
+            // 更新風向按鈕樣式
+            if (simWind === 'NW') {
+                btnNW.className = 'p-3 rounded-xl border-2 border-blue-500 bg-blue-950/60 text-blue-200 font-bold text-sm flex flex-col items-center transition';
+                btnSE.className = 'p-3 rounded-xl border-2 border-stone-600 bg-stone-800 text-stone-400 font-bold text-sm flex flex-col items-center transition hover:border-amber-500';
+                
+                document.getElementById('sim-wind-banner').className = 'px-4 py-1.5 rounded-full bg-blue-900/80 border border-blue-400 text-blue-200 text-sm font-bold flex items-center gap-2 shadow-lg';
+                document.getElementById('sim-wind-icon').className = 'fa-solid fa-arrow-down';
+                document.getElementById('sim-wind-text').innerText = '目前風向：冬季西北風（由江北吹向江南）';
+            } else {
+                btnSE.className = 'p-3 rounded-xl border-2 border-orange-500 bg-orange-950/60 text-orange-200 font-bold text-sm flex flex-col items-center transition';
+                btnNW.className = 'p-3 rounded-xl border-2 border-stone-600 bg-stone-800 text-stone-400 font-bold text-sm flex flex-col items-center transition hover:border-amber-500';
+                
+                document.getElementById('sim-wind-banner').className = 'px-4 py-1.5 rounded-full bg-orange-900/80 border border-orange-400 text-orange-200 text-sm font-bold flex items-center gap-2 shadow-lg';
+                document.getElementById('sim-wind-icon').className = 'fa-solid fa-arrow-up';
+                document.getElementById('sim-wind-text').innerText = '目前風向：奇蹟東南風（由江南吹向江北）';
+            }
+
+            // 更新船陣按鈕與視覺
+            const caoShipsDiv = document.getElementById('sim-cao-ships');
+            if (simShip === 'FREE') {
+                btnFree.className = 'p-3 rounded-xl border-2 border-emerald-500 bg-emerald-950/60 text-emerald-200 font-bold text-sm flex flex-col items-center transition';
+                btnChained.className = 'p-3 rounded-xl border-2 border-stone-600 bg-stone-800 text-stone-400 font-bold text-sm flex flex-col items-center transition hover:border-amber-500';
+                caoShipsDiv.innerHTML = `
+                    <span class="px-2 py-1 bg-slate-700 rounded text-sm"><i class="fa-solid fa-ship text-slate-300"></i> 戰船</span>
+                    <span class="px-2 py-1 bg-slate-700 rounded text-sm ml-4"><i class="fa-solid fa-ship text-slate-300"></i> 戰船</span>
+                    <span class="px-2 py-1 bg-slate-700 rounded text-sm ml-4"><i class="fa-solid fa-ship text-slate-300"></i> 戰船</span>
+                `;
+            } else {
+                btnChained.className = 'p-3 rounded-xl border-2 border-amber-500 bg-amber-950/60 text-amber-200 font-bold text-sm flex flex-col items-center transition';
+                btnFree.className = 'p-3 rounded-xl border-2 border-stone-600 bg-stone-800 text-stone-400 font-bold text-sm flex flex-col items-center transition hover:border-amber-500';
+                caoShipsDiv.innerHTML = `
+                    <span class="px-2 py-1 bg-amber-900/60 border border-amber-500/50 rounded text-sm text-amber-200"><i class="fa-solid fa-ship"></i></span>
+                    <i class="fa-solid fa-link text-amber-400 text-sm"></i>
+                    <span class="px-2 py-1 bg-amber-900/60 border border-amber-500/50 rounded text-sm text-amber-200"><i class="fa-solid fa-ship"></i></span>
+                    <i class="fa-solid fa-link text-amber-400 text-sm"></i>
+                    <span class="px-2 py-1 bg-amber-900/60 border border-amber-500/50 rounded text-sm text-amber-200"><i class="fa-solid fa-ship"></i></span>
+                `;
+            }
+        }
+
+        function setSimWind(w) {
+            simWind = w;
+            updateSimUI();
+        }
+
+        function setSimShip(s) {
+            simShip = s;
+            updateSimUI();
+        }
+
+        function launchFireAttack() {
+            const resultBox = document.getElementById('sim-result-box');
+            const caoShipsDiv = document.getElementById('sim-cao-ships');
+
+            if (simWind === 'NW') {
+                // 西北風：火燒回自己
+                resultBox.className = 'mt-4 p-4 rounded-xl bg-red-950/90 border-2 border-crimson text-center max-w-md w-full shadow-lg';
+                resultBox.innerHTML = `
+                    <div class="text-crimson font-black text-lg mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> 火攻失敗！反燒聯軍！</div>
+                    <p class="text-red-200 text-xs sm:text-sm">因為吹的是「西北風」，火船無法順風推進，火勢反而吹向江南，燒毀孫劉聯軍自己的大營！這正是曹操有恃無恐的原因。</p>
+                `;
+            } else if (simWind === 'SE' && simShip === 'FREE') {
+                // 東南風 + 分散船隻：戰果有限
+                caoShipsDiv.innerHTML = `
+                    <span class="px-2 py-1 bg-slate-700 rounded text-sm opacity-50"><i class="fa-solid fa-ship"></i> 逃離</span>
+                    <span class="px-2 py-1 bg-orange-900 border border-orange-500 rounded text-sm text-orange-300"><i class="fa-solid fa-fire"></i> 著火</span>
+                    <span class="px-2 py-1 bg-slate-700 rounded text-sm opacity-50"><i class="fa-solid fa-ship"></i> 逃離</span>
+                `;
+                resultBox.className = 'mt-4 p-4 rounded-xl bg-amber-950/90 border-2 border-amber-500 text-center max-w-md w-full shadow-lg';
+                resultBox.innerHTML = `
+                    <div class="text-amber-400 font-black text-lg mb-1"><i class="fa-solid fa-circle-exclamation mr-1"></i> 戰果有限！敵船分散逃脫！</div>
+                    <p class="text-amber-100 text-xs sm:text-sm">雖然借到了「東南風」，但曹軍戰船沒有鎖在一起，一看到起火就各自划船四散逃跑，無法徹底擊潰曹操大軍！</p>
+                `;
+            } else if (simWind === 'SE' && simShip === 'CHAINED') {
+                // 東南風 + 連環船：完美火攻大勝！
+                caoShipsDiv.innerHTML = `
+                    <div class="flex items-center gap-1 text-orange-400 fire-flicker font-bold text-base">
+                        <i class="fa-solid fa-fire"></i>
+                        <span>轟隆！連環船全面燃燒，無法脫逃！</span>
+                        <i class="fa-solid fa-fire"></i>
+                    </div>
+                `;
+                resultBox.className = 'mt-4 p-4 rounded-xl bg-gradient-to-r from-orange-900/95 to-red-900/95 border-2 border-amber-400 text-center max-w-md w-full shadow-xl';
+                resultBox.innerHTML = `
+                    <div class="text-amber-300 font-black text-lg mb-1"><i class="fa-solid fa-trophy mr-1"></i> 完美火攻大勝！赤壁奇蹟！</div>
+                    <p class="text-white text-xs sm:text-sm">黃蓋詐降接近 ＋ 龐統連環船鎖死敵艦 ＋ 諸葛亮預判東南風！三大計策完美結合，火燒連環船十餘里，曹操倉皇北逃！</p>
+                `;
+            }
+        }
+
+        // ==========================================
+        // 4. 課文互動測驗邏輯
+        // ==========================================
+        const quizQuestions = [
+            {
+                q: '1. 在《火燒連環船》中，面對曹操二十多萬大軍，孫劉聯軍若正面交戰會如何？為何決定採取火攻？',
+                options: [
+                    '勢均力敵，但火攻比較節省兵器',
+                    '如同「以卵擊石」，因兵力懸殊且曹軍不擅水戰，唯有智取火攻',
+                    '聯軍兵力較多，想快速結束戰爭',
+                    '因為江南缺乏木材造船'
+                ],
+                answer: 1,
+                explanation: '曹軍有二十多萬人，孫劉聯軍兵力懸殊，正面交戰如同「以卵擊石」；加上北方曹軍不擅水戰、退守江北，因此定計採取火攻。'
+            },
+            {
+                q: '2. 為了讓火攻順利執行，老將黃蓋與周瑜合演了哪一項計策，成功取得曹操信任？',
+                options: [
+                    '空城計',
+                    '美人計',
+                    '苦肉計（甘受五十軍棍並寫信詐降）',
+                    '調虎離山計'
+                ],
+                answer: 2,
+                explanation: '黃蓋與周瑜密談後，故意在議事時主張投降，被周瑜重打五十軍棍，再暗中送信給曹操詐降，這就是著名的「苦肉計」。'
+            },
+            {
+                q: '3. 名士龐統向曹操獻上「連環計」，表面上是為了解決曹軍的什麼問題？',
+                options: [
+                    '北方士兵不習慣船上顛簸，紛紛暈船生病、士氣低落',
+                    '曹軍戰船數量太少，需要綁在一起比較壯觀',
+                    '為了方便在船上舉辦慶功宴',
+                    '防止士兵偷偷划船逃跑'
+                ],
+                answer: 0,
+                explanation: '北方士兵不習慣船上搖晃顛簸而暈船生病，龐統建議用鐵鍊鎖船並釘上寬木板，讓士兵「如履平地」，實則讓戰船在火攻時無法分開逃生。'
+            },
+            {
+                q: '4. 曹操得知策士擔憂連環船怕火攻時，為何有恃無恐地認為「不足為懼」？',
+                options: [
+                    '因為曹軍戰船都塗了防火漆',
+                    '因為當時是冬天，通常只吹西北風，聯軍用火攻會燒到自己',
+                    '因為曹操已經派人抓走了黃蓋',
+                    '因為長江冬天會結冰，船開不過來'
+                ],
+                answer: 1,
+                explanation: '曹操迷信冬季氣候定律，認為冬天只吹西北風（從江北吹向江南），聯軍若放火反而會燒向自己，卻忽略了天氣變化與諸葛亮對東南風的精準預判。'
+            },
+            {
+                q: '5. 「赤壁之戰」的最終結果對當時天下局勢產生了什麼重大影響？',
+                options: [
+                    '曹操統一全中國，結束亂世',
+                    '孫權消滅了曹操與劉備',
+                    '奠定了曹操、孫權、劉備「三足鼎立」的局面',
+                    '漢獻帝重新掌握實權'
+                ],
+                answer: 2,
+                explanation: '赤壁一戰後，曹操倉皇北逃失去統一南方機會，孫權鞏固江南，劉備占領荊州，正式開啟魏、蜀、吳「三足鼎立」的局面。'
+            }
+        ];
+
+        let currentQuizIndex = 0;
+        let userScore = 0;
+        let answeredCurrent = false;
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            
+            if (currentQuizIndex >= quizQuestions.length) {
+                // 顯示總結成績畫面
+                const percentage = Math.round((userScore / quizQuestions.length) * 100);
+                let title = '赤壁小書僮';
+                let msg = '再複習一下上面的劇情推演，你也能成為神機妙算的軍師喔！';
+                if (percentage === 100) {
+                    title = '臥龍鳳雛級大軍師！';
+                    msg = '太厲害了！你完全掌握了「計中計」的精髓與課文重點！';
+                } else if (percentage >= 60) {
+                    title = '東吳智謀都督！';
+                    msg = '表現相當不錯，已經掌握大部分赤壁之戰的關鍵了！';
+                }
+
+                container.innerHTML = `
+                    <div class="text-center py-6 space-y-4">
+                        <div class="w-20 h-20 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-4xl mx-auto shadow-inner">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-crimson">測驗完成</span>
+                        <h4 class="font-serif-title text-3xl font-bold text-ink">${title}</h4>
+                        <div class="text-4xl font-black text-crimson my-2">${userScore} / ${quizQuestions.length} 題</div>
+                        <p class="text-stone-600 max-w-md mx-auto text-sm sm:text-base">${msg}</p>
+                        <div class="pt-4">
+                            <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-ink hover:bg-stone-800 text-white font-bold text-sm transition shadow">
+                                <i class="fa-solid fa-rotate-right mr-2"></i> 重新挑戰測驗
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const qData = quizQuestions[currentQuizIndex];
+            answeredCurrent = false;
+
+            container.innerHTML = `
+                <div class="flex justify-between items-center mb-4 pb-3 border-b border-stone-200">
+                    <span class="text-xs font-bold text-crimson uppercase tracking-wider">Question ${currentQuizIndex + 1} of ${quizQuestions.length}</span>
+                    <span class="text-xs font-bold text-stone-500">目前得分：${userScore}</span>
+                </div>
+                <h4 class="font-serif-title text-lg sm:text-xl font-bold text-ink mb-6 leading-relaxed">${qData.q}</h4>
+                <div class="space-y-3" id="quiz-options">
+                    ${qData.options.map((opt, idx) => `
+                        <button onclick="checkAnswer(${idx})" id="opt-btn-${idx}"
+                            class="w-full text-left p-4 rounded-xl border-2 border-stone-200 hover:border-amber-500 hover:bg-amber-50/50 transition font-medium text-stone-800 text-sm sm:text-base flex items-center justify-between">
+                            <span>${opt}</span>
+                            <span id="opt-icon-${idx}"></span>
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-xl bg-stone-100 border-l-4 border-amber-500 text-sm text-stone-700">
+                </div>
+                <div class="mt-6 text-right">
+                    <button id="next-quiz-btn" onclick="nextQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-crimson hover:bg-red-700 text-white font-bold text-sm transition shadow">
+                        ${currentQuizIndex === quizQuestions.length - 1 ? '查看測驗結果' : '下一題'} <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function checkAnswer(selectedIdx) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+
+            const qData = quizQuestions[currentQuizIndex];
+            const isCorrect = selectedIdx === qData.answer;
+            if (isCorrect) userScore++;
+
+            // 鎖定所有按鈕並標示正確與錯誤
+            qData.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                const icon = document.getElementById(`opt-icon-${idx}`);
+                btn.disabled = true;
+
+                if (idx === qData.answer) {
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-emerald-600 bg-emerald-50 font-bold text-emerald-900 text-sm sm:text-base flex items-center justify-between';
+                    icon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-crimson bg-red-50 font-bold text-crimson text-sm sm:text-base flex items-center justify-between';
+                    icon.innerHTML = '<i class="fa-solid fa-circle-xmark text-crimson text-lg"></i>';
+                } else {
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-stone-200 opacity-50 text-stone-500 text-sm sm:text-base flex items-center justify-between';
+                }
+            });
+
+            // 顯示解析
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden');
+            feedback.className = `mt-6 p-4 rounded-xl ${isCorrect ? 'bg-emerald-50 border-l-4 border-emerald-600 text-emerald-900' : 'bg-red-50 border-l-4 border-crimson text-red-900'} text-sm`;
+            feedback.innerHTML = `
+                <div class="font-bold mb-1">${isCorrect ? '🎉 答對了！' : '💡 再想一想！'}</div>
+                <p>${qData.explanation}</p>
+            `;
+
+            document.getElementById('next-quiz-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuizIndex++;
+            renderQuiz();
+        }
+
+        function restartQuiz() {
+            currentQuizIndex = 0;
+            userScore = 0;
+            renderQuiz();
+        }
+
+        // ==========================================
+        // 頁面載入初始化
+        // ==========================================
+        window.onload = function() {
+            initCharacters();
+            initStory();
+            updateSimUI();
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
