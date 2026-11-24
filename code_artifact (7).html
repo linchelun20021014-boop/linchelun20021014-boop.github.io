@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國小數學四上｜第7單元：三角形與全等 互動學習網</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f0f9ff;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0f2fe;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 4px;
+        }
+        /* 卡片懸浮與選取特效 */
+        .tab-btn.active {
+            background-color: #0284c7;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.3);
+        }
+        /* 百點卡網格點特效 */
+        .peg-dot {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .peg-dot:hover {
+            r: 7;
+            fill: #f59e0b;
+        }
+        /* 漸入動畫 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        /* 禁止文字選取，優化拖曳體驗 */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-sky-600 w-10 h-10 rounded-xl flex items-center justify-center font-black text-xl shadow-inner">
+                    7
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black tracking-wide">三角形與全等</h1>
+                    <p class="text-xs text-sky-100">國小四年級上學期 數學互動實驗室</p>
+                </div>
+            </div>
+            
+            <!-- 導覽分頁按鈕 -->
+            <nav class="flex flex-wrap justify-center gap-1.5 md:gap-2 bg-sky-800/40 p-1.5 rounded-2xl">
+                <button onclick="switchTab('intro')" id="btn-intro" class="tab-btn active px-3 py-1.5 rounded-xl text-sm font-bold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-stamp"></i> 單元探索
+                </button>
+                <button onclick="switchTab('classify')" id="btn-classify" class="tab-btn px-3 py-1.5 rounded-xl text-sm font-bold text-sky-100 hover:bg-white/10 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-shapes"></i> 7-1 分類實驗室
+                </button>
+                <button onclick="switchTab('draw')" id="btn-draw" class="tab-btn px-3 py-1.5 rounded-xl text-sm font-bold text-sky-100 hover:bg-white/10 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-compass-drafting"></i> 7-2 百點卡畫板
+                </button>
+                <button onclick="switchTab('congruent')" id="btn-congruent" class="tab-btn px-3 py-1.5 rounded-xl text-sm font-bold text-sky-100 hover:bg-white/10 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-clone"></i> 7-3 全等疊疊樂
+                </button>
+                <button onclick="switchTab('quiz')" id="btn-quiz" class="tab-btn px-3 py-1.5 rounded-xl text-sm font-bold text-sky-100 hover:bg-white/10 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-award"></i> 練習園地
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 自訂提示訊息框 (取代 alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-sky-400 text-xl"></i>
+            <span id="toast-msg" class="font-medium text-sm md:text-base">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 md:py-8">
+
+        <!-- ==========================================
+             模組 0：單元探索 (情境導入與學習地圖)
+             ========================================== -->
+        <section id="sec-intro" class="animate-fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border border-sky-100">
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <div class="flex-1 space-y-4">
+                        <span class="inline-block bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-lightbulb mr-1"></i> 生活中的幾何
+                        </span>
+                        <h2 class="text-2xl md:text-3xl font-black text-slate-800">你看過三角形的郵票嗎？</h2>
+                        <p class="text-slate-600 leading-relaxed">
+                            郵票最常見的形狀是長方形，其次就是三角形！非洲好望角於 1853 年發行了世界第一張三角形郵票「希望女神」；我國也在民國 87 年發行過紀念亞太區童子軍露營的三角形郵票。
+                        </p>
+                        <div class="bg-sky-50 border-l-4 border-sky-500 p-4 rounded-r-xl">
+                            <p class="font-bold text-sky-900 text-sm">
+                                <i class="fa-solid fa-magnifying-glass mr-1"></i> 觀察任務：
+                            </p>
+                            <p class="text-sky-800 text-sm mt-1">
+                                雖然它們都是三角形，但「角的大小」和「邊的長短」不太一樣喔！點擊下方郵票，看看它們藏著什麼幾何秘密吧！
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 互動郵票展示卡片 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full md:w-1/2">
+                        <!-- 郵票 1：正三角形 -->
+                        <div onclick="showStampInfo('equilateral')" class="cursor-pointer group bg-gradient-to-br from-rose-50 to-orange-50 border-2 border-dashed border-rose-300 rounded-2xl p-4 flex flex-col items-center justify-center hover:shadow-lg transition">
+                            <svg viewBox="0 0 120 110" class="w-28 h-28 group-hover:scale-105 transition">
+                                <polygon points="60,10 10,96 110,96" fill="#fda4af" stroke="#e11d48" stroke-width="3" stroke-dasharray="4,2"/>
+                                <text x="60" y="65" text-anchor="middle" fill="#881337" font-size="11" font-weight="bold">三邊一樣長</text>
+                                <text x="60" y="80" text-anchor="middle" fill="#881337" font-size="10">1853 希望女神</text>
+                            </svg>
+                            <span class="mt-2 text-xs font-bold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-full">點我檢查特徵</span>
+                        </div>
+
+                        <!-- 郵票 2：鈍角等腰三角形 -->
+                        <div onclick="showStampInfo('obtuse')" class="cursor-pointer group bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-dashed border-emerald-300 rounded-2xl p-4 flex flex-col items-center justify-center hover:shadow-lg transition">
+                            <svg viewBox="0 0 140 100" class="w-32 h-28 group-hover:scale-105 transition">
+                                <polygon points="70,35 10,85 130,85" fill="#6ee7b7" stroke="#059669" stroke-width="3" stroke-dasharray="4,2"/>
+                                <text x="70" y="68" text-anchor="middle" fill="#064e3b" font-size="11" font-weight="bold">有個大鈍角</text>
+                                <text x="70" y="80" text-anchor="middle" fill="#064e3b" font-size="10">童子軍紀念郵票</text>
+                            </svg>
+                            <span class="mt-2 text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">點我檢查特徵</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 單元學習地圖 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div onclick="switchTab('classify')" class="cursor-pointer bg-white rounded-3xl p-6 shadow-sm hover:shadow-md border border-slate-100 transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mb-4 group-hover:bg-sky-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-ruler-combined"></i>
+                    </div>
+                    <h3 class="text-lg font-black text-slate-800 mb-2">7-1 三角形的分類</h3>
+                    <p class="text-sm text-slate-600">用「角的大小」認識銳角、直角、鈍角三角形；用「邊的長短」認識等腰、正三角形與等腰直角三角形。</p>
+                </div>
+
+                <div onclick="switchTab('draw')" class="cursor-pointer bg-white rounded-3xl p-6 shadow-sm hover:shadow-md border border-slate-100 transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-4 group-hover:bg-amber-500 group-hover:text-white transition">
+                        <i class="fa-solid fa-pen-ruler"></i>
+                    </div>
+                    <h3 class="text-lg font-black text-slate-800 mb-2">7-2 畫三角形</h3>
+                    <p class="text-sm text-slate-600">在百點卡上動手連接頂點，依據指定的邊長與角度條件，畫出專屬的直角與等腰三角形。</p>
+                </div>
+
+                <div onclick="switchTab('congruent')" class="cursor-pointer bg-white rounded-3xl p-6 shadow-sm hover:shadow-md border border-slate-100 transition group">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-2xl mb-4 group-hover:bg-purple-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-object-group"></i>
+                    </div>
+                    <h3 class="text-lg font-black text-slate-800 mb-2">7-3 認識全等</h3>
+                    <p class="text-sm text-slate-600">透過旋轉與翻轉操作讓兩個圖形完全疊合，找出對應點、對應邊與對應角！</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             模組 1：7-1 三角形的分類實驗室
+             ========================================== -->
+        <section id="sec-classify" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-sky-100">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800">7-1 三角形的分類實驗室</h2>
+                        <p class="text-sm text-slate-500 mt-1">請不要只用眼睛「猜」，點擊工具按鈕來測量三角形的角與邊！</p>
+                    </div>
+                    <!-- 檢測工具切換列 -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="toggleMeasureTool('angles')" id="tool-angles" class="px-4 py-2 rounded-xl text-sm font-bold bg-sky-100 text-sky-700 hover:bg-sky-200 transition flex items-center gap-2">
+                            <i class="fa-solid fa-protractor"></i> 顯示角度與角名稱
+                        </button>
+                        <button onclick="toggleMeasureTool('sides')" id="tool-sides" class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-100 text-amber-700 hover:bg-amber-200 transition flex items-center gap-2">
+                            <i class="fa-solid fa-ruler"></i> 顯示邊長 (公分)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 互動分類任務區 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- 左側：待檢測三角形選擇區 -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="bg-sky-600 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center">1</span>
+                            選擇一個三角形進行檢驗：
+                        </h3>
+                        <div id="triangle-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3">
+                            <!-- 由 JS 動態生成 6 個代表性三角形 -->
+                        </div>
+                    </div>
+
+                    <!-- 右側：放大檢驗台與分類歸納 -->
+                    <div class="lg:col-span-7 bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">幾何檢驗台</span>
+                                <span id="inspect-title" class="font-black text-lg text-sky-700">三角形 A</span>
+                            </div>
+                            
+                            <!-- SVG 檢驗畫布 -->
+                            <div class="bg-white rounded-xl border border-slate-200 h-64 flex items-center justify-center relative overflow-hidden">
+                                <svg id="inspect-svg" viewBox="0 0 300 220" class="w-full h-full max-w-md"></svg>
+                            </div>
+                        </div>
+
+                        <!-- 互動分類問答 -->
+                        <div class="mt-4 space-y-3 bg-white p-4 rounded-xl border border-slate-200">
+                            <p class="font-bold text-slate-800 text-sm">
+                                <span class="bg-amber-500 text-white w-5 h-5 rounded-full text-xs inline-flex items-center justify-center mr-1">2</span>
+                                根據檢驗結果，這個三角形屬於哪一類？（可複選特徵）
+                            </p>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                                <!-- 依角分類 -->
+                                <div class="space-y-1.5">
+                                    <span class="text-xs font-bold text-sky-600 block">【依角的大小分類】</span>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button onclick="checkClassify('angle', 'acute')" class="classify-opt px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-sky-50 font-medium">銳角三角形</button>
+                                        <button onclick="checkClassify('angle', 'right')" class="classify-opt px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-sky-50 font-medium">直角三角形</button>
+                                        <button onclick="checkClassify('angle', 'obtuse')" class="classify-opt px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-sky-50 font-medium">鈍角三角形</button>
+                                    </div>
+                                </div>
+                                <!-- 依邊分類 -->
+                                <div class="space-y-1.5">
+                                    <span class="text-xs font-bold text-amber-600 block">【依邊的長短分類】</span>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button onclick="checkClassify('side', 'scalene')" class="classify-opt px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-amber-50 font-medium">三邊不等長</button>
+                                        <button onclick="checkClassify('side', 'isosceles')" class="classify-opt px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-amber-50 font-medium">等腰三角形</button>
+                                        <button onclick="checkClassify('side', 'equilateral')" class="classify-opt px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-amber-50 font-medium">正三角形</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 診斷回饋區 -->
+                            <div id="classify-feedback" class="hidden mt-3 p-3 rounded-xl text-sm font-medium"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 思考帽：破除視覺迷思 -->
+            <div class="bg-amber-50 rounded-3xl p-6 border-2 border-amber-200 shadow-sm">
+                <div class="flex items-start gap-4">
+                    <div class="bg-amber-500 text-white w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-lg font-black text-amber-900">思考帽時間：看起來像正三角形，就是正三角形嗎？</h3>
+                        <p class="text-sm text-amber-800">
+                            課本第 103 頁中，皮皮說：「這個三角形看起來很像正三角形！」但妮妮拿直尺量了三條邊，發現分別是 4 cm、4 cm、3.8 cm。請問誰說得有道理？
+                        </p>
+                        <div class="flex gap-3 pt-1">
+                            <button onclick="showToast('正確！幾何圖形必須用工具測量特徵，不能只靠眼睛「看起來像」喔！', 'success')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-sm font-bold transition">
+                                妮妮說得對（要實際測量邊長）
+                            </button>
+                            <button onclick="showToast('再想想看！4 cm、4 cm、3.8 cm 三條邊沒有一樣長，所以不是正三角形喔！', 'warning')" class="bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 px-4 py-2 rounded-xl text-sm font-bold transition">
+                                皮皮說得對（看起來像就是）
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             模組 2：7-2 百點卡畫板 (作圖任務)
+             ========================================== -->
+        <section id="sec-draw" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-sky-100">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800">7-2 百點卡畫三角形</h2>
+                        <p class="text-sm text-slate-500 mt-1">請依序點擊百點卡上的 3 個黑點，連成一個符合任務要求的三角形！</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="resetPegboard()" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> 清除重畫
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- 左側：任務選擇與即時分析 -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200 space-y-3">
+                            <label class="text-xs font-black text-sky-700 uppercase">選擇作圖挑戰任務：</label>
+                            <select id="draw-task-select" onchange="changeDrawTask()" class="w-full p-2.5 rounded-xl border border-sky-300 bg-white font-bold text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                <option value="right">任務 1：畫出一個「直角三角形」</option>
+                                <option value="iso-right">任務 2：畫出一個「等腰直角三角形」</option>
+                                <option value="obtuse">任務 3：畫出一個「鈍角三角形」</option>
+                                <option value="iso-acute">任務 4：畫出一個「銳角等腰三角形」</option>
+                            </select>
+                            <p id="draw-task-desc" class="text-sm text-sky-900 bg-white/80 p-3 rounded-xl">
+                                提示：先做出一個直角（兩邊垂直），再把第三條邊連起來！
+                            </p>
+                        </div>
+
+                        <!-- 畫板即時測量儀表板 -->
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+                            <h4 class="font-bold text-slate-700 text-sm"><i class="fa-solid fa-microscope text-indigo-500 mr-1"></i> 即時圖形分析：</h4>
+                            <div id="peg-analysis" class="text-sm text-slate-600 space-y-1">
+                                <p>已選取頂點數：<span id="peg-count" class="font-bold text-sky-600">0</span> / 3</p>
+                                <p id="peg-angles-info" class="hidden"></p>
+                                <p id="peg-sides-info" class="hidden"></p>
+                                <div id="peg-result-badge" class="mt-2 pt-2 border-t border-slate-200 font-bold text-slate-800"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右側：互動百點卡畫布 -->
+                    <div class="lg:col-span-7 flex flex-col items-center justify-center bg-amber-50/50 p-4 rounded-2xl border-2 border-dashed border-amber-200">
+                        <svg id="pegboard-svg" viewBox="0 0 360 360" class="w-full max-w-[360px] aspect-square bg-white rounded-2xl shadow-inner border border-slate-200"></svg>
+                        <p class="text-xs text-slate-400 mt-2">相鄰兩點間距為 1 單位（點選 3 個點自動連線）</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             模組 3：7-3 全等疊疊樂 (旋轉與翻轉操作)
+             ========================================== -->
+        <section id="sec-congruent" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-sky-100">
+                <div class="border-b border-slate-100 pb-4 mb-6">
+                    <h2 class="text-2xl font-black text-slate-800">7-3 全等圖形疊疊樂</h2>
+                    <p class="text-sm text-slate-500 mt-1">透過「移動」、「旋轉」或「翻轉」，看看藍色三角形能不能和綠色目標三角形完全疊合！</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- 左側：關卡與操作控制器 -->
+                    <div class="lg:col-span-4 space-y-4">
+                        <div class="bg-purple-50 p-4 rounded-2xl border border-purple-200 space-y-2">
+                            <span class="text-xs font-black text-purple-700">選擇操作題型：</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="loadCongruentLevel(1)" id="cong-lvl-1" class="py-2 px-3 rounded-xl text-xs font-bold bg-purple-600 text-white shadow">關卡 1：旋轉疊合</button>
+                                <button onclick="loadCongruentLevel(2)" id="cong-lvl-2" class="py-2 px-3 rounded-xl text-xs font-bold bg-white text-purple-700 border border-purple-300">關卡 2：翻轉疊合</button>
+                            </div>
+                            <p id="cong-hint" class="text-xs text-purple-900 pt-1 leading-relaxed">
+                                提示：試著用「旋轉」按鈕調整方向，再用方向鍵或拖曳把藍色三角形移到綠色三角形上！
+                            </p>
+                        </div>
+
+                        <!-- 幾何變換控制面板 -->
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+                            <p class="text-xs font-bold text-slate-500 uppercase">操作藍色三角形：</p>
+                            
+                            <!-- 旋轉與翻轉按鈕 -->
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="transformShape('rotateLeft')" class="bg-white hover:bg-sky-50 border border-slate-300 p-2.5 rounded-xl flex flex-col items-center gap-1 text-xs font-bold text-slate-700 shadow-sm active:scale-95 transition">
+                                    <i class="fa-solid fa-rotate-left text-sky-600 text-base"></i> 左轉 30°
+                                </button>
+                                <button onclick="transformShape('rotateRight')" class="bg-white hover:bg-sky-50 border border-slate-300 p-2.5 rounded-xl flex flex-col items-center gap-1 text-xs font-bold text-slate-700 shadow-sm active:scale-95 transition">
+                                    <i class="fa-solid fa-rotate-right text-sky-600 text-base"></i> 右轉 30°
+                                </button>
+                                <button onclick="transformShape('flip')" class="bg-amber-50 hover:bg-amber-100 border border-amber-300 p-2.5 rounded-xl flex flex-col items-center gap-1 text-xs font-bold text-amber-800 shadow-sm active:scale-95 transition">
+                                    <i class="fa-solid fa-left-right text-amber-600 text-base"></i> 左右翻轉
+                                </button>
+                            </div>
+
+                            <!-- 方向微調鍵 -->
+                            <div class="pt-2">
+                                <p class="text-xs font-bold text-slate-500 mb-2">位置微調（也可直接滑鼠拖曳圖形）：</p>
+                                <div class="grid grid-cols-3 gap-1.5 max-w-[160px] mx-auto">
+                                    <div></div>
+                                    <button onclick="moveShape(0, -10)" class="bg-white border border-slate-300 p-2 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-arrow-up"></i></button>
+                                    <div></div>
+                                    <button onclick="moveShape(-10, 0)" class="bg-white border border-slate-300 p-2 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-arrow-left"></i></button>
+                                    <button onclick="checkCongruentMatch()" class="bg-emerald-500 text-white font-bold text-xs rounded-lg hover:bg-emerald-600">檢查</button>
+                                    <button onclick="moveShape(10, 0)" class="bg-white border border-slate-300 p-2 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-arrow-right"></i></button>
+                                    <div></div>
+                                    <button onclick="moveShape(0, 10)" class="bg-white border border-slate-300 p-2 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-arrow-down"></i></button>
+                                    <div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右側：全等操作舞台 -->
+                    <div class="lg:col-span-8 flex flex-col">
+                        <div class="relative bg-slate-100 rounded-2xl border-2 border-slate-200 h-80 md:h-96 overflow-hidden no-select" id="congruent-stage">
+                            <svg id="congruent-svg" viewBox="0 0 500 350" class="w-full h-full cursor-grab active:cursor-grabbing">
+                                <!-- 背景格線 -->
+                                <defs>
+                                    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+                                        <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                                    </pattern>
+                                </defs>
+                                <rect width="100%" height="100%" fill="url(#grid)" />
+                                
+                                <!-- 目標圖形 (固定) -->
+                                <g id="target-group"></g>
+                                
+                                <!-- 可操作圖形 (可拖曳、旋轉、翻轉) -->
+                                <g id="player-group"></g>
+                            </svg>
+
+                            <!-- 疊合成功慶祝橫幅 -->
+                            <div id="congruent-success" class="hidden absolute inset-0 bg-emerald-900/85 backdrop-blur-sm flex flex-col items-center justify-center text-white p-6 text-center animate-fade-in">
+                                <div class="w-16 h-16 bg-emerald-400 text-emerald-950 rounded-full flex items-center justify-center text-3xl mb-3 shadow-lg">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                                <h3 class="text-2xl font-black mb-1">完全疊合！兩圖形全等！</h3>
+                                <p id="congruent-correspondence" class="text-emerald-100 text-sm max-w-md mb-4">
+                                    對應點完全重合：點 A 對應點 D、點 B 對應點 E、點 C 對應點 F。對應邊一樣長，對應角一樣大！
+                                </p>
+                                <button onclick="loadCongruentLevel(currentCongLevel === 1 ? 2 : 1)" class="bg-white text-emerald-900 font-black px-5 py-2 rounded-xl hover:bg-emerald-50 transition">
+                                    挑戰下一關 <i class="fa-solid fa-arrow-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             模組 4：練習園地 (綜合闖關測驗)
+             ========================================== -->
+        <section id="sec-quiz" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-md border border-sky-100 max-w-3xl mx-auto">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-black text-slate-800">練習園地（七）隨堂挑戰</h2>
+                        <p class="text-sm text-slate-500">檢驗看看你對三角形分類與全等性質的掌握程度吧！</p>
+                    </div>
+                    <div class="bg-sky-100 text-sky-800 px-4 py-1.5 rounded-full font-black text-sm">
+                        得分：<span id="quiz-score">0</span> / 100
+                    </div>
+                </div>
+
+                <!-- 題目容器 -->
+                <div id="quiz-container" class="space-y-6">
+                    <!-- 由 JS 動態載入題目 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-slate-800 text-slate-400 text-center py-4 text-xs mt-auto">
+        <p>國小數學四年級上學期 第七單元「三角形與全等」互動教學輔助網頁</p>
+    </footer>
+
+    <!-- ==========================================
+         JavaScript 互動邏輯區
+         ========================================== -->
+    <script>
+        // --- 通用提示框功能 (取代 alert) ---
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+            
+            msgEl.textContent = message;
+            iconEl.className = 'fa-solid text-xl ' + (
+                type === 'success' ? 'fa-circle-check text-emerald-400' :
+                type === 'warning' ? 'fa-triangle-exclamation text-amber-400' :
+                'fa-circle-info text-sky-400'
+            );
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // --- 分頁切換功能 ---
+        function switchTab(tabId) {
+            const sections = ['intro', 'classify', 'draw', 'congruent', 'quiz'];
+            sections.forEach(id => {
+                document.getElementById(`sec-${id}`).classList.add('hidden');
+                const btn = document.getElementById(`btn-${id}`);
+                btn.classList.remove('active');
+                btn.classList.add('text-sky-100');
+            });
+
+            document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.add('active');
+            activeBtn.classList.remove('text-sky-100');
+
+            // 初始化對應模組
+            if (tabId === 'classify') initClassifyLab();
+            if (tabId === 'draw') initPegboard();
+            if (tabId === 'congruent') loadCongruentLevel(currentCongLevel);
+            if (tabId === 'quiz') initQuiz();
+        }
+
+        // --- 模組 0：郵票互動 ---
+        function showStampInfo(type) {
+            if (type === 'equilateral') {
+                showToast('希望女神郵票：三條邊一樣長（正三角形），三個角都是 60 度！', 'success');
+            } else {
+                showToast('童子軍郵票：有一個大於 90 度的鈍角，且兩腰等長（鈍角等腰三角形）！', 'success');
+            }
+        }
+
+        // ==========================================
+        // 模組 1：7-1 三角形的分類實驗室邏輯
+        // ==========================================
+        const trianglesData = [
+            {
+                id: 'A', name: '三角形 A',
+                points: '150,30 70,180 230,180',
+                angles: [
+                    { x: 150, y: 55, deg: 50, type: '銳角' },
+                    { x: 92, y: 170, deg: 65, type: '銳角' },
+                    { x: 208, y: 170, deg: 65, type: '銳角' }
+                ],
+                sides: [
+                    { x: 95, y: 105, len: '5 cm' },
+                    { x: 205, y: 105, len: '5 cm' },
+                    { x: 150, y: 198, len: '4.2 cm' }
+                ],
+                angleType: 'acute', sideType: 'isosceles',
+                desc: '三個角都是銳角（銳角三角形），且有兩條邊都是 5 cm（等腰三角形）！'
+            },
+            {
+                id: 'B', name: '三角形 B',
+                points: '80,40 80,180 220,180',
+                angles: [
+                    { x: 95, y: 70, deg: 45, type: '銳角' },
+                    { x: 98, y: 165, deg: 90, type: '直角' },
+                    { x: 192, y: 170, deg: 45, type: '銳角' }
+                ],
+                sides: [
+                    { x: 55, y: 110, len: '4 cm' },
+                    { x: 150, y: 198, len: '4 cm' },
+                    { x: 165, y: 100, len: '5.7 cm' }
+                ],
+                angleType: 'right', sideType: 'isosceles',
+                desc: '有 1 個直角和 2 個銳角，而且兩條邊都是 4 cm，這就是「等腰直角三角形」！兩個底角都是 45° 喔！'
+            },
+            {
+                id: 'C', name: '三角形 C',
+                points: '150,35 72,170 228,170',
+                angles: [
+                    { x: 150, y: 60, deg: 60, type: '銳角' },
+                    { x: 95, y: 160, deg: 60, type: '銳角' },
+                    { x: 205, y: 160, deg: 60, type: '銳角' }
+                ],
+                sides: [
+                    { x: 95, y: 100, len: '4.5 cm' },
+                    { x: 205, y: 100, len: '4.5 cm' },
+                    { x: 150, y: 188, len: '4.5 cm' }
+                ],
+                angleType: 'acute', sideType: 'equilateral',
+                desc: '三條邊都是 4.5 cm（正三角形），三個角都是 60 度，也是銳角三角形！'
+            },
+            {
+                id: 'D', name: '三角形 D',
+                points: '110,90 40,175 250,175',
+                angles: [
+                    { x: 115, y: 112, deg: 115, type: '鈍角' },
+                    { x: 70, y: 166, deg: 38, type: '銳角' },
+                    { x: 210, y: 166, deg: 27, type: '銳角' }
+                ],
+                sides: [
+                    { x: 60, y: 125, len: '3.2 cm' },
+                    { x: 190, y: 125, len: '4.8 cm' },
+                    { x: 145, y: 193, len: '6.2 cm' }
+                ],
+                angleType: 'obtuse', sideType: 'scalene',
+                desc: '最大角是 115° 的鈍角（鈍角三角形），且三條邊都不一樣長。'
+            },
+            {
+                id: 'E', name: '三角形 E (倒置)',
+                points: '60,50 240,50 150,185',
+                angles: [
+                    { x: 88, y: 68, deg: 56, type: '銳角' },
+                    { x: 212, y: 68, deg: 56, type: '銳角' },
+                    { x: 150, y: 158, deg: 68, type: '銳角' }
+                ],
+                sides: [
+                    { x: 150, y: 38, len: '5.2 cm' },
+                    { x: 88, y: 125, len: '4.7 cm' },
+                    { x: 212, y: 125, len: '4.7 cm' }
+                ],
+                angleType: 'acute', sideType: 'isosceles',
+                desc: '注意看！雖然倒過來放，但兩條腰都是 4.7 cm，所以頂角在最下面（68°），一樣是等腰三角形！'
+            },
+            {
+                id: 'F', name: '三角形 F',
+                points: '70,45 70,175 245,175',
+                angles: [
+                    { x: 88, y: 78, deg: 53, type: '銳角' },
+                    { x: 88, y: 160, deg: 90, type: '直角' },
+                    { x: 210, y: 165, deg: 37, type: '銳角' }
+                ],
+                sides: [
+                    { x: 45, y: 110, len: '3 cm' },
+                    { x: 155, y: 193, len: '4 cm' },
+                    { x: 170, y: 100, len: '5 cm' }
+                ],
+                angleType: 'right', sideType: 'scalene',
+                desc: '有 1 個直角（直角三角形），三條邊分別是 3、4、5 公分（三邊不等長）。'
+            }
+        ];
+
+        let currentTriIndex = 0;
+        let showAngles = true;
+        let showSides = true;
+
+        function initClassifyLab() {
+            const container = document.getElementById('triangle-cards');
+            container.innerHTML = '';
+            trianglesData.forEach((tri, idx) => {
+                const card = document.createElement('div');
+                card.className = `cursor-pointer p-3 rounded-2xl border-2 transition flex flex-col items-center ${idx === currentTriIndex ? 'border-sky-500 bg-sky-50 shadow-sm' : 'border-slate-200 bg-white hover:border-sky-300'}`;
+                card.onclick = () => selectTriangle(idx);
+                card.innerHTML = `
+                    <svg viewBox="0 0 300 220" class="w-24 h-20">
+                        <polygon points="${tri.points}" fill="#bae6fd" stroke="#0284c7" stroke-width="6" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="text-xs font-bold text-slate-700 mt-1">${tri.name}</span>
+                `;
+                container.appendChild(card);
+            });
+            renderInspectTriangle();
+        }
+
+        function selectTriangle(idx) {
+            currentTriIndex = idx;
+            document.getElementById('classify-feedback').classList.add('hidden');
+            initClassifyLab();
+        }
+
+        function toggleMeasureTool(tool) {
+            if (tool === 'angles') {
+                showAngles = !showAngles;
+                document.getElementById('tool-angles').classList.toggle('ring-2', showAngles);
+            } else {
+                showSides = !showSides;
+                document.getElementById('tool-sides').classList.toggle('ring-2', showSides);
+            }
+            renderInspectTriangle();
+        }
+
+        function renderInspectTriangle() {
+            const tri = trianglesData[currentTriIndex];
+            document.getElementById('inspect-title').textContent = tri.name;
+            const svg = document.getElementById('inspect-svg');
+            
+            let html = `<polygon points="${tri.points}" fill="#e0f2fe" stroke="#0284c7" stroke-width="4" stroke-linejoin="round"/>`;
+            
+            // 繪製直角記號 (若為直角三角形)
+            if (tri.id === 'B') {
+                html += `<polyline points="80,162 98,162 98,180" fill="none" stroke="#e11d48" stroke-width="2.5"/>`;
+            } else if (tri.id === 'F') {
+                html += `<polyline points="70,157 88,157 88,175" fill="none" stroke="#e11d48" stroke-width="2.5"/>`;
+            }
+
+            // 顯示角度標記
+            if (showAngles) {
+                tri.angles.forEach(a => {
+                    const color = a.type === '直角' ? '#e11d48' : (a.type === '鈍角' ? '#d97706' : '#0369a1');
+                    html += `
+                        <circle cx="${a.x}" cy="${a.y}" r="3" fill="${color}"/>
+                        <text x="${a.x}" y="${a.y - 6}" text-anchor="middle" fill="${color}" font-size="11" font-weight="bold">${a.deg}°(${a.type})</text>
+                    `;
+                });
+            }
+
+            // 顯示邊長標記
+            if (showSides) {
+                tri.sides.forEach(s => {
+                    html += `
+                        <rect x="${s.x - 22}" y="${s.y - 10}" width="44" height="16" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+                        <text x="${s.x}" y="${s.y + 2}" text-anchor="middle" fill="#92400e" font-size="11" font-weight="bold">${s.len}</text>
+                    `;
+                });
+            }
+
+            svg.innerHTML = html;
+        }
+
+        function checkClassify(category, value) {
+            const tri = trianglesData[currentTriIndex];
+            const fb = document.getElementById('classify-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+
+            const isCorrect = (category === 'angle' && tri.angleType === value) || (category === 'side' && tri.sideType === value);
+
+            if (isCorrect) {
+                fb.classList.add('bg-emerald-100', 'text-emerald-900');
+                fb.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> 答對了！${tri.desc}`;
+            } else {
+                fb.classList.add('bg-rose-100', 'text-rose-900');
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> 再檢查看看上方畫布的角度或邊長數據喔！`;
+            }
+        }
+
+        // ==========================================
+        // 模組 2：7-2 百點卡畫板邏輯
+        // ==========================================
+        let selectedPegs = [];
+        const gridSize = 6; // 6x6 點陣
+        const spacing = 55;
+        const offset = 42;
+
+        function initPegboard() {
+            const svg = document.getElementById('pegboard-svg');
+            svg.innerHTML = '';
+
+            // 繪製連線多邊形層
+            const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+            poly.setAttribute('id', 'peg-polygon');
+            poly.setAttribute('fill', 'rgba(14, 165, 233, 0.25)');
+            poly.setAttribute('stroke', '#0284c7');
+            poly.setAttribute('stroke-width', '3.5');
+            poly.setAttribute('stroke-linejoin', 'round');
+            svg.appendChild(poly);
+
+            // 繪製點陣
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    const cx = offset + c * spacing;
+                    const cy = offset + r * spacing;
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', cx);
+                    circle.setAttribute('cy', cy);
+                    circle.setAttribute('r', 5);
+                    circle.setAttribute('fill', '#334155');
+                    circle.setAttribute('class', 'peg-dot');
+                    circle.dataset.r = r;
+                    circle.dataset.c = c;
+                    circle.onclick = () => togglePeg(r, c, cx, cy);
+                    svg.appendChild(circle);
+                }
+            }
+            updatePegboardUI();
+        }
+
+        function togglePeg(r, c, cx, cy) {
+            const existingIdx = selectedPegs.findIndex(p => p.r === r && p.c === c);
+            if (existingIdx > -1) {
+                selectedPegs.splice(existingIdx, 1);
+            } else {
+                if (selectedPegs.length >= 3) {
+                    showToast('已經選滿 3 個頂點囉！若要重畫請點擊「清除重畫」或取消其中一點。', 'warning');
+                    return;
+                }
+                selectedPegs.push({ r, c, cx, cy });
+            }
+            updatePegboardUI();
+        }
+
+        function resetPegboard() {
+            selectedPegs = [];
+            updatePegboardUI();
+        }
+
+        function changeDrawTask() {
+            const task = document.getElementById('draw-task-select').value;
+            const descEl = document.getElementById('draw-task-desc');
+            const tips = {
+                'right': '提示：先在水平與垂直方向各找一條線形成「直角」，再把第 3 個頂點連起來！',
+                'iso-right': '提示：直角的兩條邊要「一樣長」（例如各占 3 格），再連接斜邊！',
+                'obtuse': '提示：讓其中一個角張開得比直角還要大（大於 90°）！',
+                'iso-acute': '提示：讓左右兩條斜邊對稱且一樣長，且三個角都是小於 90° 的銳角！'
+            };
+            descEl.textContent = tips[task];
+            updatePegboardUI();
+        }
+
+        function updatePegboardUI() {
+            // 更新點顏色
+            document.querySelectorAll('.peg-dot').forEach(dot => {
+                const r = parseInt(dot.dataset.r);
+                const c = parseInt(dot.dataset.c);
+                const isSelected = selectedPegs.some(p => p.r === r && p.c === c);
+                dot.setAttribute('fill', isSelected ? '#e11d48' : '#334155');
+                dot.setAttribute('r', isSelected ? 7.5 : 5);
+            });
+
+            // 更新多邊形連線
+            const poly = document.getElementById('peg-polygon');
+            if (poly) {
+                poly.setAttribute('points', selectedPegs.map(p => `${p.cx},${p.cy}`).join(' '));
+            }
+
+            document.getElementById('peg-count').textContent = selectedPegs.length;
+            const anglesInfo = document.getElementById('peg-angles-info');
+            const sidesInfo = document.getElementById('peg-sides-info');
+            const badge = document.getElementById('peg-result-badge');
+
+            if (selectedPegs.length < 3) {
+                anglesInfo.classList.add('hidden');
+                sidesInfo.classList.add('hidden');
+                badge.textContent = '請繼續點選黑點完成三角形...';
+                badge.className = 'mt-2 pt-2 border-t border-slate-200 font-bold text-slate-500 text-xs';
+                return;
+            }
+
+            // 計算三邊長平方 (避免浮點誤差)
+            const [p1, p2, p3] = selectedPegs;
+            const d12 = Math.pow(p1.r - p2.r, 2) + Math.pow(p1.c - p2.c, 2);
+            const d23 = Math.pow(p2.r - p3.r, 2) + Math.pow(p2.c - p3.c, 2);
+            const d31 = Math.pow(p3.r - p1.r, 2) + Math.pow(p3.c - p1.c, 2);
+
+            // 檢查是否共線 (面積為 0)
+            const area = Math.abs(p1.c * (p2.r - p3.r) + p2.c * (p3.r - p1.r) + p3.c * (p1.r - p2.r));
+            if (area === 0) {
+                badge.textContent = '這三個點在同一條直線上，無法圍成三角形喔！';
+                badge.className = 'mt-2 pt-2 border-t border-slate-200 font-bold text-rose-600 text-sm';
+                return;
+            }
+
+            const sidesSq = [d12, d23, d31].sort((a, b) => a - b);
+            const isRight = (sidesSq[0] + sidesSq[1] === sidesSq[2]);
+            const isObtuse = (sidesSq[0] + sidesSq[1] < sidesSq[2]);
+            const isAcute = (sidesSq[0] + sidesSq[1] > sidesSq[2]);
+            const isIsosceles = (sidesSq[0] === sidesSq[1] || sidesSq[1] === sidesSq[2]);
+
+            const angleLabel = isRight ? '直角三角形' : (isObtuse ? '鈍角三角形' : '銳角三角形');
+            const sideLabel = isIsosceles ? '等腰三角形' : '三邊不等長';
+
+            anglesInfo.classList.remove('hidden');
+            sidesInfo.classList.remove('hidden');
+            anglesInfo.innerHTML = `角的特徵：<span class="font-bold text-sky-700">${angleLabel}</span>`;
+            sidesInfo.innerHTML = `邊的特徵：<span class="font-bold text-amber-700">${sideLabel}</span>`;
+
+            // 檢查是否符合當前任務
+            const task = document.getElementById('draw-task-select').value;
+            let pass = false;
+            if (task === 'right' && isRight) pass = true;
+            if (task === 'iso-right' && isRight && isIsosceles) pass = true;
+            if (task === 'obtuse' && isObtuse) pass = true;
+            if (task === 'iso-acute' && isAcute && isIsosceles) pass = true;
+
+            if (pass) {
+                badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> 恭喜！成功畫出符合任務的圖形！`;
+                badge.className = 'mt-2 pt-2 border-t border-slate-200 font-bold text-emerald-700 text-sm';
+            } else {
+                badge.innerHTML = `目前畫出的是「${isIsosceles && isRight ? '等腰直角三角形' : angleLabel + ' (' + sideLabel + ')'}」，與任務目標不同，再試試看！`;
+                badge.className = 'mt-2 pt-2 border-t border-slate-200 font-bold text-amber-700 text-xs';
+            }
+        }
+
+        // ==========================================
+        // 模組 3：7-3 全等疊疊樂邏輯
+        // ==========================================
+        let currentCongLevel = 1;
+        let playerState = { x: 140, y: 175, rot: 0, flipX: 1 };
+        let targetState = { x: 360, y: 175, rot: 90, flipX: 1 };
+        // 基準不等邊直角三角形頂點 (相對於中心)
+        const baseTriPts = [
+            { x: -40, y: -60, label: 'A', tLabel: 'D' },
+            { x: -40, y: 60,  label: 'B', tLabel: 'E' },
+            { x: 50,  y: 60,  label: 'C', tLabel: 'F' }
+        ];
+
+        function loadCongruentLevel(lvl) {
+            currentCongLevel = lvl;
+            document.getElementById('congruent-success').classList.add('hidden');
+            
+            // 更新按鈕樣式
+            document.getElementById('cong-lvl-1').className = lvl === 1 ? 'py-2 px-3 rounded-xl text-xs font-bold bg-purple-600 text-white shadow' : 'py-2 px-3 rounded-xl text-xs font-bold bg-white text-purple-700 border border-purple-300';
+            document.getElementById('cong-lvl-2').className = lvl === 2 ? 'py-2 px-3 rounded-xl text-xs font-bold bg-purple-600 text-white shadow' : 'py-2 px-3 rounded-xl text-xs font-bold bg-white text-purple-700 border border-purple-300';
+
+            if (lvl === 1) {
+                // 關卡1：只需旋轉 + 平移
+                playerState = { x: 130, y: 175, rot: 0, flipX: 1 };
+                targetState = { x: 350, y: 175, rot: 90, flipX: 1 };
+                document.getElementById('cong-hint').textContent = '關卡 1 提示：右邊的綠色三角形是轉了方向的全等圖形，試著旋轉藍色三角形再疊上去！';
+            } else {
+                // 關卡2：必須翻轉 + 平移
+                playerState = { x: 130, y: 175, rot: 0, flipX: 1 };
+                targetState = { x: 350, y: 175, rot: 0, flipX: -1 };
+                document.getElementById('cong-hint').textContent = '關卡 2 提示：不管怎麼旋轉都沒辦法疊合？試試看按下「左右翻轉」（翻面）吧！';
+            }
+            renderCongruentShapes();
+        }
+
+        function renderCongruentShapes() {
+            const targetGroup = document.getElementById('target-group');
+            const playerGroup = document.getElementById('player-group');
+            const ptsStr = baseTriPts.map(p => `${p.x},${p.y}`).join(' ');
+
+            // 繪製目標綠色三角形
+            targetGroup.setAttribute('transform', `translate(${targetState.x}, ${targetState.y}) scale(${targetState.flipX}, 1) rotate(${targetState.rot})`);
+            targetGroup.innerHTML = `
+                <polygon points="${ptsStr}" fill="rgba(16, 185, 129, 0.25)" stroke="#059669" stroke-width="3" stroke-dasharray="6,3"/>
+                ${baseTriPts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#059669"/>`).join('')}
+            `;
+
+            // 繪製玩家藍色三角形
+            playerGroup.setAttribute('transform', `translate(${playerState.x}, ${playerState.y}) scale(${playerState.flipX}, 1) rotate(${playerState.rot})`);
+            playerGroup.innerHTML = `
+                <polygon points="${ptsStr}" fill="rgba(14, 165, 233, 0.65)" stroke="#0284c7" stroke-width="3"/>
+                ${baseTriPts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#0369a1"/>`).join('')}
+            `;
+        }
+
+        function transformShape(action) {
+            if (action === 'rotateLeft') playerState.rot = (playerState.rot - 30 + 360) % 360;
+            if (action === 'rotateRight') playerState.rot = (playerState.rot + 30) % 360;
+            if (action === 'flip') playerState.flipX *= -1;
+            renderCongruentShapes();
+            checkCongruentMatch(true);
+        }
+
+        function moveShape(dx, dy) {
+            playerState.x += dx;
+            playerState.y += dy;
+            renderCongruentShapes();
+            checkCongruentMatch(true);
+        }
+
+        function checkCongruentMatch(silent = false) {
+            const dist = Math.hypot(playerState.x - targetState.x, playerState.y - targetState.y);
+            const rotMatch = (playerState.rot % 360) === (targetState.rot % 360);
+            const flipMatch = playerState.flipX === targetState.flipX;
+
+            if (dist < 18 && rotMatch && flipMatch) {
+                // 自動吸附對齊
+                playerState.x = targetState.x;
+                playerState.y = targetState.y;
+                renderCongruentShapes();
+                document.getElementById('congruent-success').classList.remove('hidden');
+            } else if (!silent) {
+                if (!flipMatch) {
+                    showToast('還沒對齊喔！提示：這個圖形需要「翻轉」才能疊合！', 'warning');
+                } else if (!rotMatch) {
+                    showToast('角度還差一點點，試著再旋轉調整一下方向！', 'warning');
+                } else {
+                    showToast('方向對了！把藍色三角形再往綠色三角形移動靠近一點！', 'info');
+                }
+            }
+        }
+
+        // 滑鼠與觸控拖曳支援
+        const congSvg = document.getElementById('congruent-svg');
+        let isDragging = false;
+        let dragStart = { x: 0, y: 0 };
+
+        function getSvgCoords(evt) {
+            const rect = congSvg.getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            return {
+                x: (clientX - rect.left) * (500 / rect.width),
+                y: (clientY - rect.top) * (350 / rect.height)
+            };
+        }
+
+        congSvg.addEventListener('mousedown', e => { isDragging = true; dragStart = getSvgCoords(e); });
+        congSvg.addEventListener('touchstart', e => { isDragging = true; dragStart = getSvgCoords(e); }, { passive: true });
+        
+        window.addEventListener('mousemove', e => {
+            if (!isDragging) return;
+            const pos = getSvgCoords(e);
+            playerState.x += pos.x - dragStart.x;
+            playerState.y += pos.y - dragStart.y;
+            dragStart = pos;
+            renderCongruentShapes();
+        });
+        window.addEventListener('touchmove', e => {
+            if (!isDragging) return;
+            const pos = getSvgCoords(e);
+            playerState.x += pos.x - dragStart.x;
+            playerState.y += pos.y - dragStart.y;
+            dragStart = pos;
+            renderCongruentShapes();
+        }, { passive: true });
+
+        window.addEventListener('mouseup', () => { if (isDragging) { isDragging = false; checkCongruentMatch(true); } });
+        window.addEventListener('touchend', () => { if (isDragging) { isDragging = false; checkCongruentMatch(true); } });
+
+        // ==========================================
+        // 模組 4：練習園地測驗邏輯
+        // ==========================================
+        const quizQuestions = [
+            {
+                q: '1. 一個三角形中，有 2 個銳角和 1 個鈍角，這個三角形叫作什麼？',
+                options: ['銳角三角形', '直角三角形', '鈍角三角形', '正三角形'],
+                ans: 2,
+                explain: '最大角是鈍角（有 2 個銳角和 1 個鈍角）的三角形，稱為「鈍角三角形」。'
+            },
+            {
+                q: '2. 關於「正三角形」的敘述，哪一個是正確的？',
+                options: ['只有兩條邊一樣長', '三個角都是 60 度', '有一個角是 90 度', '三個角都不一樣大'],
+                ans: 1,
+                explain: '正三角形的三條邊都一樣長，且三個角也一樣大，都是 60 度。'
+            },
+            {
+                q: '3. 等腰直角三角形的兩個「底角」各是幾度？',
+                options: ['30 度', '45 度', '60 度', '90 度'],
+                ans: 1,
+                explain: '透過量角器實測與對摺疊合可以發現，等腰直角三角形的兩個底角都是 45 度。'
+            },
+            {
+                q: '4. 丹丹從信封中抽出一張三角形卡片，露出的頂角剛好是一個「直角」，這張卡片可能是正三角形嗎？',
+                options: ['可能，因為看起來很像', '不可能，因為正三角形三個角都是 60 度（銳角）', '可能，只要三邊一樣長就可以', '無法判斷'],
+                ans: 1,
+                explain: '正三角形的三個角都是 60 度（銳角），不可能出現直角喔！'
+            },
+            {
+                q: '5. 甲、乙兩個三角形是全等圖形，已知 ∠A 的對應角是 ∠D，如果 ∠A 是 110 度，那麼 ∠D 是幾度？',
+                options: ['70 度', '90 度', '110 度', '180 度'],
+                ans: 2,
+                explain: '全等圖形的「對應角一樣大」，所以 ∠D 也等於 110 度！'
+            }
+        ];
+
+        let answeredSet = new Set();
+        let score = 0;
+
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            answeredSet.clear();
+            score = 0;
+            document.getElementById('quiz-score').textContent = score;
+
+            quizQuestions.forEach((item, qIdx) => {
+                const qCard = document.createElement('div');
+                qCard.className = 'p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3';
+                qCard.innerHTML = `
+                    <p class="font-bold text-slate-800 text-base">${item.q}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${item.options.map((opt, oIdx) => `
+                            <button onclick="answerQuiz(${qIdx}, ${oIdx}, this)" class="quiz-btn-${qIdx} text-left px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-sky-50 font-medium text-sm transition">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="quiz-exp-${qIdx}" class="hidden text-xs p-3 rounded-xl font-medium"></div>
+                `;
+                container.appendChild(qCard);
+            });
+        }
+
+        function answerQuiz(qIdx, oIdx, btnEl) {
+            if (answeredSet.has(qIdx)) return;
+            answeredSet.add(qIdx);
+
+            const item = quizQuestions[qIdx];
+            const expEl = document.getElementById(`quiz-exp-${qIdx}`);
+            const allBtns = document.querySelectorAll(`.quiz-btn-${qIdx}`);
+            
+            allBtns.forEach((b, idx) => {
+                b.disabled = true;
+                if (idx === item.ans) {
+                    b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+                }
+            });
+
+            expEl.classList.remove('hidden');
+            if (oIdx === item.ans) {
+                score += 20;
+                document.getElementById('quiz-score').textContent = score;
+                expEl.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+                expEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> 答對了！${item.explain}`;
+            } else {
+                btnEl.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900');
+                expEl.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+                expEl.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> 答錯囉！${item.explain}`;
+            }
+        }
+    </script>
+</body>
+</html>
