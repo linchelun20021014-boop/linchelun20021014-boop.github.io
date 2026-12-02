@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣手語 (TSL) 自我介紹生成器 | 手語初心者專屬</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        tsl: {
+                            teal: '#0D9488',
+                            tealLight: '#CCFBF1',
+                            tealDark: '#115E59',
+                            amber: '#F59E0B',
+                            amberLight: '#FEF3C7',
+                            warmBg: '#FAF8F5',
+                            ink: '#1E293B'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        /* 自訂捲軸美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* 卡片進場動畫 */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.4s ease-out forwards;
+        }
+        /* 播放模式高亮呼吸燈效果 */
+        @keyframes pulseBorder {
+            0%, 100% {
+                box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.3);
+                border-color: #0D9488;
+            }
+            50% {
+                box-shadow: 0 0 0 8px rgba(13, 148, 136, 0.1);
+                border-color: #F59E0B;
+            }
+        }
+        .active-card {
+            animation: pulseBorder 1.8s infinite;
+            transform: scale(1.03);
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-200 selection:text-teal-900">
+
+    <!-- 頂部導覽列 (Hero Header) -->
+    <header class="bg-gradient-to-r from-teal-800 via-teal-700 to-emerald-800 text-white shadow-lg relative overflow-hidden">
+        <!-- 裝飾背景幾何圓形 -->
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-white/5 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-16 left-10 w-56 h-56 bg-amber-400/10 rounded-full blur-xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4 text-center md:text-left">
+                <!-- 手語主題 SVG Logo -->
+                <div class="w-14 h-14 sm:w-16 sm:h-16 bg-white/15 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/25 shadow-inner shrink-0 mx-auto md:mx-0">
+                    <svg class="w-9 h-9 text-amber-300" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- 雙手交握/溝通意象圖示 -->
+                        <path d="M18 38V20a3 3 0 0 1 6 0v12" />
+                        <path d="M24 28V16a3 3 0 0 1 6 0v14" />
+                        <path d="M30 28V18a3 3 0 0 1 6 0v14" />
+                        <path d="M36 30v-8a3 3 0 0 1 6 0v16c0 9-6 15-15 15h-3c-7 0-12-5-12-12v-7a3 3 0 0 1 6 0v4" />
+                        <path d="M46 14c3 3 5 7 5 11" stroke="#FCD34D" stroke-dasharray="3 3"/>
+                        <path d="M12 18c-2 3-3 6-3 10" stroke="#FCD34D" stroke-dasharray="3 3"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-200 text-xs font-bold tracking-wider mb-1 border border-amber-300/30">
+                        <i class="fa-solid fa-hands-asl-interpreting"></i> 台灣手語 TSL 初心者友善工具
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight">手語自我介紹文字稿與打法生成器</h1>
+                    <p class="text-teal-100 text-sm sm:text-base mt-1">依照「台灣手語自然語序」編排，自動產出 20 個核心語詞與手勢教學</p>
+                </div>
+            </div>
+
+            <!-- 語法小百科按鈕 -->
+            <button onclick="toggleGrammarModal(true)" class="px-4 py-2.5 bg-white/15 hover:bg-white/25 active:scale-95 transition rounded-xl text-sm font-bold flex items-center gap-2 border border-white/25 shadow-sm shrink-0">
+                <i class="fa-solid fa-lightbulb text-amber-300"></i>
+                <span>台灣手語語序小秘密</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- 左側：個人資料互動問卷 (佔 4 欄) -->
+            <section class="lg:col-span-4 bg-white rounded-3xl shadow-sm border border-stone-200/80 p-6 sm:p-7 sticky top-6">
+                <div class="flex items-center justify-between mb-5 pb-4 border-b border-stone-100">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center font-bold">1</span>
+                        <h2 class="text-lg font-extrabold text-slate-800">填寫您的個人資訊</h2>
+                    </div>
+                    <button type="button" onclick="fillRandomDemo()" class="text-xs font-bold text-teal-600 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1" title="一鍵填入範例資料">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> 隨機範例
+                    </button>
+                </div>
+
+                <form id="tslForm" onsubmit="event.preventDefault(); generateTSLScript();" class="space-y-4">
+                    <!-- 問題 1：問候時段 -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">
+                            <i class="fa-regular fa-clock text-teal-600 mr-1"></i> 1. 預計在什麼時段自我介紹？
+                        </label>
+                        <select id="q_time" class="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm font-medium focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 transition">
+                            <option value="MORNING">早上 (早安)</option>
+                            <option value="AFTERNOON" selected>下午 (午安)</option>
+                            <option value="EVENING">晚上 (晚安)</option>
+                        </select>
+                    </div>
+
+                    <!-- 問題 2：稱呼 / 名字 -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">
+                            <i class="fa-regular fa-id-badge text-teal-600 mr-1"></i> 2. 您的名字或暱稱（建議2~3字）
+                        </label>
+                        <input type="text" id="q_name" value="林小宇" maxlength="6" placeholder="例如：王小明、阿華" required
+                            class="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm font-medium focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 transition">
+                        <p class="text-xs text-slate-400 mt-1">*手語介紹名字通常會搭配「手語名字」或「口型＋寫字示意」。</p>
+                    </div>
+
+                    <!-- 問題 3：居住城市 -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">
+                            <i class="fa-solid fa-location-dot text-teal-600 mr-1"></i> 3. 您目前居住在哪裡？
+                        </label>
+                        <select id="q_city" class="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm font-medium focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 transition">
+                            <option value="TAIPEI" selected>台北 (雙北地區)</option>
+                            <option value="TAOYUAN">桃園</option>
+                            <option value="TAICHUNG">台中</option>
+                            <option value="TAINAN">台南</option>
+                            <option value="KAOHSIUNG">高雄</option>
+                            <option value="HUALIEN">花蓮 / 台東</option>
+                        </select>
+                    </div>
+
+                    <!-- 問題 4：目前身分/職業 -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">
+                            <i class="fa-solid fa-briefcase text-teal-600 mr-1"></i> 4. 您目前的身分或職業？
+                        </label>
+                        <select id="q_role" class="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm font-medium focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 transition">
+                            <option value="STUDENT" selected>學生 (正在讀書)</option>
+                            <option value="OFFICE">上班族 / 公司職員</option>
+                            <option value="TEACHER">老師 / 教育人員</option>
+                            <option value="MEDICAL">醫護 / 社工人員</option>
+                            <option value="SERVICE">服務業 / 餐飲人員</option>
+                            <option value="FREELANCE">自由工作者 / 家庭主婦(夫)</option>
+                        </select>
+                    </div>
+
+                    <!-- 問題 5：平時的興趣 -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">
+                            <i class="fa-solid fa-heart text-rose-500 mr-1"></i> 5. 您最喜歡做什麼休閒活動？
+                        </label>
+                        <select id="q_hobby" class="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm font-medium focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 transition">
+                            <option value="TRAVEL" selected>旅遊 / 到處走走</option>
+                            <option value="FOOD">吃美食 / 煮飯</option>
+                            <option value="MOVIE">看電影 / 追劇</option>
+                            <option value="SPORT">運動 / 爬山</option>
+                            <option value="BOOK">看書 / 畫畫</option>
+                            <option value="PET">陪寵物 (貓/狗) 玩</option>
+                        </select>
+                    </div>
+
+                    <!-- 問題 6：學習手語的原因 -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">
+                            <i class="fa-solid fa-graduation-cap text-amber-600 mr-1"></i> 6. 為什麼想學台灣手語？
+                        </label>
+                        <select id="q_reason" class="w-full rounded-xl border border-stone-300 bg-stone-50/50 px-3.5 py-2.5 text-sm font-medium focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 transition">
+                            <option value="FRIENDS" selected>想交聾人朋友、無障礙溝通</option>
+                            <option value="INTEREST">覺得手語很美、很有興趣</option>
+                            <option value="WORK">工作服務上需要用到</option>
+                            <option value="FAMILY">家人或親友有聽覺障礙</option>
+                        </select>
+                    </div>
+
+                    <!-- 送出按鈕 -->
+                    <div class="pt-3">
+                        <button type="submit" class="w-full py-3.5 px-6 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 active:scale-[0.98] text-white font-extrabold rounded-2xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-base">
+                            <i class="fa-solid fa-hands-clapping text-amber-300 text-lg"></i>
+                            <span>生成 20 詞手語自我介紹</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 右側：手語講稿與 20 個語詞打法教學區 (佔 8 欄) -->
+            <section class="lg:col-span-8 space-y-6">
+                
+                <!-- 總覽橫幅：語序對照與操作工具列 -->
+                <div class="bg-white rounded-3xl shadow-sm border border-stone-200/80 p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-4 border-b border-stone-100">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold">2</span>
+                            <div>
+                                <h2 class="text-lg font-extrabold text-slate-800">台灣手語文字稿 (共 20 個手語語詞)</h2>
+                                <p class="text-xs text-slate-500">已自動排除「的、了、嗎」等虛詞，並調整為手語自然視覺語序</p>
+                            </div>
+                        </div>
+
+                        <!-- 互動控制按鈕群 -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btnToggleEdit" onclick="toggleManualEdit()" class="px-3.5 py-2 bg-teal-50 hover:bg-teal-100 border border-teal-200 active:scale-95 text-teal-800 font-bold rounded-xl text-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-pen-to-square"></i> <span>手動修改文字稿</span>
+                            </button>
+                            <button id="btnPlayGuide" onclick="toggleGuidedPractice()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold rounded-xl text-sm shadow-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-play"></i> <span>逐詞練習導覽</span>
+                            </button>
+                            <button onclick="copyScriptText()" class="px-3.5 py-2 bg-stone-100 hover:bg-stone-200 active:scale-95 text-slate-700 font-bold rounded-xl text-sm transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> <span>複製文字稿</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 手動編輯工作區 (預設隱藏，點擊「手動修改文字稿」後展開) -->
+                    <div id="manualEditPanel" class="hidden mb-5 bg-amber-50/70 border-2 border-amber-300/80 rounded-2xl p-4 sm:p-5 space-y-4 animate-fade-up">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200/80 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-sliders"></i>
+                                </span>
+                                <div>
+                                    <h3 class="text-sm font-black text-amber-950">自由微調最終文字稿 (維持 20 個手語語詞結構)</h3>
+                                    <p class="text-xs text-amber-800">可直接修改下方中文原意，或替換任意格子的手語語詞（例如改成「南投」、「工程師」、「彈吉他」）</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="resetToFormDefaults()" class="text-xs font-bold text-slate-600 hover:text-slate-900 bg-white px-2.5 py-1.5 rounded-lg border border-amber-200 transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i>還原問卷生成內容
+                            </button>
+                        </div>
+
+                        <!-- 1. 手動修改中文口語稿 -->
+                        <div>
+                            <label for="editSpokenInput" class="block text-xs font-bold text-amber-950 mb-1">
+                                <i class="fa-solid fa-comment-pen mr-1 text-amber-600"></i> 中文口語對照稿（自由編輯）：
+                            </label>
+                            <textarea id="editSpokenInput" rows="2" class="w-full rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-sm text-slate-800 font-medium focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"></textarea>
+                        </div>
+
+                        <!-- 2. 手動修改 20 個手語語詞格子 -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-bold text-amber-950">
+                                    <i class="fa-solid fa-hands mr-1 text-teal-600"></i> 20 個台灣手語語詞（點擊任意格子即可修改詞彙）：
+                                </label>
+                                <span class="text-[11px] text-amber-700 font-medium">* 保留「主題/地點在前、動詞在後」更道地喔！</span>
+                            </div>
+                            <div id="editWordsGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2">
+                                <!-- 20 個語詞輸入框由 JS 動態生成 -->
+                            </div>
+                        </div>
+
+                        <!-- 套用按鈕 -->
+                        <div class="flex justify-end gap-2 pt-1">
+                            <button type="button" onclick="toggleManualEdit(false)" class="px-4 py-2 bg-white hover:bg-stone-100 text-slate-600 font-bold rounded-xl text-xs border border-stone-200 transition">
+                                取消收合
+                            </button>
+                            <button type="button" onclick="applyManualEdits()" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-bold rounded-xl text-xs shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-check"></i> 套用修改並更新教學卡片
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 語序對照框 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 口語中文 -->
+                        <div class="bg-stone-50 rounded-2xl p-4 border border-stone-200/70">
+                            <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                                <i class="fa-solid fa-comment-dots text-slate-400"></i> 一般中文口語意思
+                            </div>
+                            <p id="spokenTextDisplay" class="text-sm text-slate-700 leading-relaxed font-medium">
+                                <!-- 動態填入 -->
+                            </p>
+                        </div>
+
+                        <!-- 台灣手語語序 (TSL Gloss) -->
+                        <div class="bg-teal-50/70 rounded-2xl p-4 border border-teal-200">
+                            <div class="text-xs font-bold text-teal-700 uppercase tracking-wider mb-1.5 flex items-center justify-between">
+                                <span><i class="fa-solid fa-hands text-teal-600 mr-1"></i> 台灣手語打法語序 (20詞)</span>
+                                <span class="bg-teal-600 text-white text-[10px] px-2 py-0.5 rounded-full">主題在前・動詞在後</span>
+                            </div>
+                            <div id="tslGlossDisplay" class="text-sm text-teal-950 leading-relaxed font-extrabold tracking-wide">
+                                <!-- 動態填入 -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 練習導覽進度條 (預設隱藏，點擊練習導覽時出現) -->
+                    <div id="practiceBar" class="hidden mt-4 pt-4 border-t border-stone-100 bg-amber-50/80 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-3 w-3 relative">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+                            </span>
+                            <span id="practiceStatusText" class="text-sm font-bold text-amber-900">準備開始第 1 / 20 詞...</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="stepPractice(-1)" class="px-3 py-1.5 bg-white border border-amber-200 rounded-lg text-xs font-bold text-amber-800 hover:bg-amber-100">
+                                <i class="fa-solid fa-backward-step"></i> 上一詞
+                            </button>
+                            <button onclick="stepPractice(1)" class="px-3 py-1.5 bg-white border border-amber-200 rounded-lg text-xs font-bold text-amber-800 hover:bg-amber-100">
+                                下一詞 <i class="fa-solid fa-forward-step"></i>
+                            </button>
+                            <button onclick="stopPractice()" class="px-3 py-1.5 bg-rose-100 text-rose-700 rounded-lg text-xs font-bold hover:bg-rose-200">
+                                結束練習
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 句子結構分類標籤說明 -->
+                <div class="flex flex-wrap items-center gap-2 px-1">
+                    <span class="text-xs font-bold text-slate-500 mr-1">段落結構：</span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> ① 開場問候 (3詞)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800">
+                        <span class="w-2 h-2 rounded-full bg-sky-500"></span> ② 姓名與背景 (6詞)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800">
+                        <span class="w-2 h-2 rounded-full bg-purple-500"></span> ③ 興趣與動機 (7詞)
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> ④ 禮貌結尾 (4詞)
+                    </span>
+                </div>
+
+                <!-- 20 個手語語詞卡片網格容器 -->
+                <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-2 gap-4">
+                    <!-- 卡片將透過 JS 動態渲染 -->
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-stone-200 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 space-y-1">
+            <p class="font-bold text-slate-600">台灣手語 (Taiwan Sign Language, TSL) 學習輔助工具</p>
+            <p>小提醒：打手語時，<strong>臉部表情（眉毛、眼神、嘴型）</strong>佔了 50% 的文法意義，請保持微笑與眼神交流喔！</p>
+        </div>
+    </footer>
+
+    <!-- 台灣手語語序知識 Modal -->
+    <div id="grammarModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-stone-100 relative animate-fade-up">
+            <button onclick="toggleGrammarModal(false)" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-slate-600 transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-black text-slate-800">為什麼手語跟中文順序不一樣？</h3>
+                    <p class="text-xs text-slate-500">掌握這 3 個原則，立刻打出道地台灣手語</p>
+                </div>
+            </div>
+            <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+                <div class="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-100">
+                    <h4 class="font-bold text-teal-900 mb-1">1. 主題－評論結構 (Topic-Comment)</h4>
+                    <p>就像畫畫先畫背景再畫主角！手語會先把<strong>「時間、地點、對象」</strong>擺在前面，最後才放<strong>「動作或感受」</strong>。例如中文說「我住在台北」，手語會打「<strong>台北 / 我 / 住</strong>」。</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-100">
+                    <h4 class="font-bold text-amber-900 mb-1">2. 省略連接詞與虛詞</h4>
+                    <p>台灣手語講求視覺效率，中文裡的「的、了、在、是、因為、所以」通常不打出來，而是用<strong>短暫停頓</strong>或<strong>點頭／表情</strong>來連接語意。</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100">
+                    <h4 class="font-bold text-sky-900 mb-1">3. 表情就是文法 (非手控成分)</h4>
+                    <p>打「喜歡」時要微笑點頭；打「新手/還不會」時可以稍微聳肩或微笑表示謙虛；打「謝謝」時要搭配微微點頭致意。</p>
+                </div>
+            </div>
+            <div class="mt-6 text-right">
+                <button onclick="toggleGrammarModal(false)" class="px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-sm transition">
+                    我瞭解了，開始練習！
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂 Toast 通知元件 (取代 alert) -->
+    <div id="toastBox" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-bold border border-slate-700">
+            <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+            <span id="toastMessage">已複製手語文字稿！</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 台灣手語 (TSL) 語詞資料庫與視覺 SVG 示意圖生成器
+         * 每個詞條包含：
+         * - word: 台灣手語詞彙標記 (Gloss)
+         * - section: 段落分類 (1:問候, 2:背景, 3:興趣動機, 4:結尾)
+         * - handshape: 手形說明
+         * - location: 位置說明
+         * - action: 動作方向說明
+         * - expression: 表情與口型提示
+         * - iconType: 對應 SVG 手勢動態示意圖類別
+         */
+        const TSL_LEXICON = {
+            // --- 1. 開場問候 ---
+            "大家好": {
+                handshape: "雙手五指併攏自然伸直（手掌心朝前）",
+                location: "胸前兩側與肩同高",
+                action: "雙手同時由內向外畫一個半圓弧，像在擁抱全場的人",
+                expression: "眼神掃視大家、面帶親切微笑",
+                iconType: "wave_both"
+            },
+            "早上": {
+                handshape: "一手五指微彎成太陽形狀（手背朝外）",
+                location: "另一手水平橫放胸前當作地平線",
+                action: "太陽手從水平線下方慢慢往上升起",
+                expression: "精神飽滿、微微點頭",
+                iconType: "sun_rise"
+            },
+            "下午": {
+                handshape: "一手五指微彎成太陽形狀",
+                location: "胸前偏上方位置",
+                action: "太陽手從高處稍微往斜下方移動，表示太陽西斜",
+                expression: "自然微笑",
+                iconType: "sun_down"
+            },
+            "晚上": {
+                handshape: "雙手五指併攏、掌心朝內",
+                location: "臉部前方",
+                action: "雙手從兩側向中間交叉合攏（像天黑關上窗簾）",
+                expression: "柔和微笑",
+                iconType: "close_in"
+            },
+            "好": {
+                handshape: "右手比出大拇指（其餘四指握拳）",
+                location: "胸前位置",
+                action: "大拇指朝上向前微推，同時搭配點頭",
+                expression: "肯定點頭、微笑",
+                iconType: "thumb_up"
+            },
+
+            // --- 2. 姓名與背景 ---
+            "我": {
+                handshape: "右手伸出食指（指尖朝向自己）",
+                location: "胸口正中央",
+                action: "食指輕輕點一下自己的胸口",
+                expression: "眼神專注自然",
+                iconType: "point_self"
+            },
+            "名字": {
+                handshape: "雙手比出「名」字意象（左手掌心朝上，右手食指與中指併攏）",
+                location: "胸前位置",
+                action: "右手兩指在左手掌心上輕點兩下（代表寫下名字）",
+                expression: "口型清楚唸出「名字」",
+                iconType: "tap_palm"
+            },
+            "介紹": {
+                handshape: "雙手五指伸直併攏、掌心相對（呈八字形）",
+                location: "胸前腰部上方",
+                action: "雙手同時從身側向正前方推出，呈現「奉上、展示」的動作",
+                expression: "大方微笑",
+                iconType: "push_forward"
+            },
+            "台北": {
+                handshape: "右手比出「台」字手形（拇指與食指捏成圓圈，其餘三指伸直，即OK手形）",
+                location: "下巴右側前方",
+                action: "保持「台」手形，在臉旁向上移動兩下（表示台灣北部）",
+                expression: "口型配合「台北」",
+                iconType: "move_up"
+            },
+            "桃園": {
+                handshape: "雙手五指併攏微彎成桃子形狀（掌心相對）",
+                location: "胸前位置",
+                action: "雙手合攏成尖頂圓底的桃子形狀，輕輕晃動一下",
+                expression: "口型配合「桃園」",
+                iconType: "shape_round"
+            },
+            "台中": {
+                handshape: "右手比出「台」（OK手形），左手食指直立",
+                location: "胸前中央",
+                action: "右手比「台」後，用食指指一下胸口正中央（代表中部）",
+                expression: "口型配合「台中」",
+                iconType: "point_center"
+            },
+            "台南": {
+                handshape: "右手比出「台」（OK手形）",
+                location: "胸前偏下方",
+                action: "比出「台」手形後，手部向下移動兩下（代表南部）",
+                expression: "口型配合「台南」",
+                iconType: "move_down"
+            },
+            "高雄": {
+                handshape: "右手五指張開如雄鷹爪狀（或比大拇指高舉）",
+                location: "額頭右側上方",
+                action: "手掌在高處向前方有力地揮動一下（象徵高大雄偉）",
+                expression: "口型配合「高雄」",
+                iconType: "move_up"
+            },
+            "花蓮": {
+                handshape: "雙手五指併攏如花苞（指尖朝上）",
+                location: "胸前兩側",
+                action: "雙手向上移動並同時像花朵一樣綻放張開",
+                expression: "口型配合「花蓮」",
+                iconType: "bloom"
+            },
+            "住": {
+                handshape: "雙手五指伸直併攏、指尖斜向上相碰（像屋頂）",
+                location: "胸前上方",
+                action: "雙手搭成三角形屋頂狀後，一起往下沉放定住",
+                expression: "點頭確認",
+                iconType: "roof"
+            },
+            "現在": {
+                handshape: "雙手五指自然張開、掌心朝下",
+                location: "胸前與腰部之間",
+                action: "雙手同時向下輕壓兩下（代表「此時此地」）",
+                expression: "自然平穩",
+                iconType: "press_down"
+            },
+            "學生": {
+                handshape: "雙手食指與拇指捏合（像拿書本邊緣）",
+                location: "胸前位置",
+                action: "雙手掌心朝上，做翻開書本閱讀的動作",
+                expression: "口型「學生」",
+                iconType: "book_open"
+            },
+            "上班族": {
+                handshape: "雙手握拳、大拇指朝上（代表人）",
+                location: "胸前兩側",
+                action: "雙手大拇指一前一後交替向前移動（像走路去公司）",
+                expression: "口型「上班」",
+                iconType: "alternate_move"
+            },
+            "老師": {
+                handshape: "右手食指與拇指捏合（像拿粉筆）",
+                location: "右肩前方（黑板高度）",
+                action: "在空中由上往下做寫黑板字的動作，接著比大拇指",
+                expression: "尊敬或親切微笑",
+                iconType: "write_air"
+            },
+            "醫護社工": {
+                handshape: "右手食指與中指併攏",
+                location: "左手手腕內側（把脈處）",
+                action: "用兩指輕按左手腕，再比出「愛心/幫助」手勢",
+                expression: "溫暖微笑",
+                iconType: "tap_wrist"
+            },
+            "服務業": {
+                handshape: "雙手五指併攏、掌心朝上",
+                location: "胸前位置",
+                action: "雙手交替向前方托出，像在熱情招待客人",
+                expression: "熱情微笑",
+                iconType: "push_forward"
+            },
+            "自由工作": {
+                handshape: "雙手五指張開、手腕放鬆",
+                location: "身體兩側",
+                action: "雙手向外自由揮動展翅，接著雙手敲鍵盤示意工作",
+                expression: "輕鬆愉快",
+                iconType: "wave_both"
+            },
+
+            // --- 3. 興趣與動機 ---
+            "平時": {
+                handshape: "雙手五指併攏、掌心朝下",
+                location: "胸前水平高度",
+                action: "雙手平穩地由內向外平推（表示平常、穩定）",
+                expression: "自然放鬆",
+                iconType: "flat_spread"
+            },
+            "旅遊": {
+                handshape: "右手食指與中指伸出（像兩條腿）",
+                location: "胸前空間",
+                action: "兩指朝下，在空中畫圓圈到處走跳",
+                expression: "開心雀躍的表情",
+                iconType: "walk_circle"
+            },
+            "美食": {
+                handshape: "右手五指併攏（手背朝外）",
+                location: "嘴唇前方",
+                action: "指尖輕碰嘴唇後，轉比出「好（大拇指）」",
+                expression: "雙眼發亮、享受的表情",
+                iconType: "taste_good"
+            },
+            "看電影": {
+                handshape: "左手掌心朝前當銀幕，右手五指張開",
+                location: "胸前位置",
+                action: "右手在左手後方左右搖晃（模擬放映機光影閃動）",
+                expression: "專注觀看",
+                iconType: "flicker"
+            },
+            "運動": {
+                handshape: "雙手握拳",
+                location: "身體兩側腰部高度",
+                action: "雙手前後快速擺動（像在跑步健身）",
+                expression: "充滿活力",
+                iconType: "run_arms"
+            },
+            "看書畫畫": {
+                handshape: "左手掌心朝上當書本，右手食指伸出",
+                location: "胸前位置",
+                action: "眼睛看著左手掌，右手在掌心上作畫",
+                expression: "文靜專注",
+                iconType: "book_open"
+            },
+            "陪寵物": {
+                handshape: "右手五指自然微彎（掌心朝下）",
+                location: "腰部前方高度",
+                action: "右手輕柔地前後撫摸（像在摸小狗或小貓的頭）",
+                expression: "充滿愛意的微笑",
+                iconType: "pet_head"
+            },
+            "喜歡": {
+                handshape: "右手五指微張、掌心朝內",
+                location: "胸口心臟位置",
+                action: "右手在胸口順時針輕輕畫圓撫摸",
+                expression: "一定要搭配真誠的微笑與點頭！",
+                iconType: "heart_circle"
+            },
+            "台灣手語": {
+                handshape: "先比「台」（OK手形），接著雙手五指張開",
+                location: "臉旁至胸前",
+                action: "比完「台」後，雙手在胸前交替畫圈打手語",
+                expression: "充滿熱情",
+                iconType: "sign_hands"
+            },
+            "交朋友": {
+                handshape: "雙手食指伸出（其餘握拳）",
+                location: "胸前中央",
+                action: "兩手食指互相勾在一起，上下輕晃兩下",
+                expression: "親切友善的笑容",
+                iconType: "hook_fingers"
+            },
+            "覺得美": {
+                handshape: "右手五指張開、掌心朝向臉部",
+                location: "臉部正前方",
+                action: "手掌由上往下繞臉部畫一圈，最後五指收攏捏合",
+                expression: "讚嘆欣賞的表情",
+                iconType: "face_circle"
+            },
+            "工作需要": {
+                handshape: "右手食指彎曲成勾狀",
+                location: "下巴前方",
+                action: "食指勾在嘴角旁點兩下（代表「需要、必須」）",
+                expression: "認真點頭",
+                iconType: "hook_chin"
+            },
+            "家人親友": {
+                handshape: "雙手大拇指與食指圍成圓圈（代表家）",
+                location: "胸前中央",
+                action: "雙手圍成一個大圓圈，再比出「愛」的手勢",
+                expression: "溫暖幸福",
+                iconType: "shape_round"
+            },
+            "學習": {
+                handshape: "右手五指併攏（手背朝前）",
+                location: "額頭右側",
+                action: "手指從前方抓向額頭（像把知識裝進腦袋裡）",
+                expression: "認真求知的眼神",
+                iconType: "to_head"
+            },
+            "正在": {
+                handshape: "雙手食指伸出、指尖朝下",
+                location: "胸前兩側",
+                action: "雙手食指同時往下點一下（強調「進行中」）",
+                expression: "自然點頭",
+                iconType: "press_down"
+            },
+
+            // --- 4. 禮貌結尾 ---
+            "我還": {
+                handshape: "右手食指指自己，接著掌心朝下左右輕搖",
+                location: "胸前位置",
+                action: "先點胸口「我」，再手掌微擺表示「還只是…」",
+                expression: "謙虛微笑",
+                iconType: "point_self"
+            },
+            "新手": {
+                handshape: "雙手五指張開、掌心朝上（像剛發芽）",
+                location: "胸前位置",
+                action: "一手托住另一手，手指向上微張（象徵剛起步的新芽）",
+                expression: "稍微聳肩、可愛謙虛的笑容",
+                iconType: "sprout"
+            },
+            "請多指教": {
+                handshape: "雙手五指併攏伸直、掌心相對合十",
+                location: "胸前正中央",
+                action: "雙手合十向前方微微點頭鞠躬致意",
+                expression: "誠懇微笑、點頭禮貌",
+                iconType: "bow_hands"
+            },
+            "謝謝": {
+                handshape: "右手伸出大拇指（其餘握拳）",
+                location: "胸前或下巴下方",
+                action: "大拇指關節向下彎曲兩下（像大拇指在鞠躬）",
+                expression: "真誠微笑、微微點頭",
+                iconType: "thumb_bow"
+            }
+        };
+
+        /**
+         * 根據 iconType 產生美觀的 SVG 手勢示意圖
+         */
+        function getGestureSVG(iconType, colorClass = "text-teal-600") {
+            const baseSvgStart = `<svg class="w-12 h-12 ${colorClass}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">`;
+            const baseSvgEnd = `</svg>`;
+
+            const icons = {
+                wave_both: `
+                    <path d="M16 42c-4-6-4-14 0-20" stroke="#F59E0B" stroke-dasharray="3 3"/>
+                    <path d="M48 42c4-6 4-14 0-20" stroke="#F59E0B" stroke-dasharray="3 3"/>
+                    <rect x="20" y="22" width="10" height="20" rx="5" />
+                    <rect x="34" y="22" width="10" height="20" rx="5" />
+                    <path d="M22 16v6M25 14v8M28 16v6M36 16v6M39 14v8M42 16v6" />
+                `,
+                sun_rise: `
+                    <line x1="12" y1="44" x2="52" y2="44" stroke-width="3"/>
+                    <path d="M20 44a12 12 0 0 1 24 0" fill="#FEF3C7" stroke="#F59E0B"/>
+                    <path d="M32 14v10M26 20l6-6 6 6" stroke="#F59E0B" stroke-width="3"/>
+                `,
+                sun_down: `
+                    <circle cx="32" cy="24" r="9" fill="#FEF3C7" stroke="#F59E0B"/>
+                    <path d="M32 38v12M26 44l6 6 6-6" stroke="#0D9488" stroke-width="3"/>
+                `,
+                close_in: `
+                    <path d="M12 20h14v24H12z" rx="4"/>
+                    <path d="M52 20H38v24h14z" rx="4"/>
+                    <path d="M28 32h8M31 29l3 3-3 3" stroke="#F59E0B"/>
+                `,
+                thumb_up: `
+                    <path d="M24 30V18a4 4 0 0 1 8 0v10h10a4 4 0 0 1 4 4l-2 14a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V34a4 4 0 0 1 4-4z" fill="#CCFBF1"/>
+                    <path d="M14 26l4-4M14 34h4" stroke="#F59E0B"/>
+                `,
+                point_self: `
+                    <circle cx="32" cy="16" r="6" />
+                    <path d="M20 48c0-8 5-14 12-14s12 6 12 14" />
+                    <path d="M46 28H32M37 23l-5 5 5 5" stroke="#F59E0B" stroke-width="3"/>
+                `,
+                tap_palm: `
+                    <ellipse cx="32" cy="42" rx="16" ry="7" fill="#CCFBF1"/>
+                    <path d="M29 16v18M35 16v18" stroke-width="3"/>
+                    <circle cx="32" cy="39" r="3" fill="#F59E0B" stroke="none"/>
+                `,
+                push_forward: `
+                    <path d="M20 38c0-8 4-14 12-14s12 6 12 14" />
+                    <path d="M24 14v12M19 19l5-5 5 5M40 14v12M35 19l5-5 5 5" stroke="#F59E0B" stroke-width="2.8"/>
+                `,
+                move_up: `
+                    <circle cx="28" cy="36" r="7" />
+                    <path d="M28 29V18M33 30l4-10M35 34l6-6" />
+                    <path d="M46 42V18M41 23l5-5 5 5" stroke="#F59E0B" stroke-width="3"/>
+                `,
+                move_down: `
+                    <circle cx="28" cy="24" r="7" />
+                    <path d="M46 18v24M41 37l5 5 5-5" stroke="#F59E0B" stroke-width="3"/>
+                `,
+                shape_round: `
+                    <path d="M32 14c12 0 18 10 18 20s-8 16-18 16-18-6-18-16 6-20 18-20z" fill="#FEF3C7" stroke="#F59E0B"/>
+                    <path d="M24 32c4 4 12 4 16 0" />
+                `,
+                point_center: `
+                    <circle cx="32" cy="32" r="14" stroke-dasharray="4 4"/>
+                    <circle cx="32" cy="32" r="4" fill="#F59E0B" stroke="none"/>
+                    <path d="M32 10v14M27 19l5 5 5-5" stroke-width="3"/>
+                `,
+                bloom: `
+                    <path d="M32 48V30" stroke-width="3"/>
+                    <path d="M32 32c-10-2-14-12-10-18 6 2 10 8 10 18z" fill="#CCFBF1"/>
+                    <path d="M32 32c10-2 14-12 10-18-6 2-10 8-10 18z" fill="#CCFBF1"/>
+                    <path d="M32 30c-4-10 0-18 0-18s4 8 0 18z" fill="#FEF3C7" stroke="#F59E0B"/>
+                `,
+                roof: `
+                    <path d="M14 34L32 18l18 16" stroke-width="3.5"/>
+                    <path d="M32 28v16M27 39l5 5 5-5" stroke="#F59E0B"/>
+                `,
+                press_down: `
+                    <path d="M16 28h12M36 28h12" stroke-width="3.5"/>
+                    <path d="M22 34v12M18 42l4 4 4-4M42 34v12M38 42l4 4 4-4" stroke="#F59E0B"/>
+                `,
+                book_open: `
+                    <path d="M12 22c8 0 16 2 20 6 4-4 12-6 20-6v24c-8 0-16 2-20 6-4-4-12-6-20-6V22z" fill="#CCFBF1"/>
+                    <line x1="32" y1="28" x2="32" y2="52"/>
+                `,
+                alternate_move: `
+                    <path d="M22 44V20M17 25l5-5 5 5" stroke-width="3"/>
+                    <path d="M42 20v24M37 39l5 5 5-5" stroke="#F59E0B" stroke-width="3"/>
+                `,
+                write_air: `
+                    <path d="M18 44L38 20l6 6-20 24H18v-6z" fill="#FEF3C7"/>
+                    <path d="M16 48h32" stroke="#F59E0B" stroke-dasharray="3 3"/>
+                `,
+                tap_wrist: `
+                    <rect x="16" y="34" width="32" height="12" rx="6" fill="#CCFBF1"/>
+                    <path d="M29 16v18M35 16v18" stroke="#F59E0B" stroke-width="3"/>
+                `,
+                flat_spread: `
+                    <path d="M26 32H12M17 27l-5 5 5 5" stroke-width="3"/>
+                    <path d="M38 32h14M47 27l5 5-5 5" stroke-width="3"/>
+                `,
+                walk_circle: `
+                    <path d="M28 16v16l-6 12M32 32l8 12" stroke-width="3"/>
+                    <path d="M16 46a18 8 0 1 0 32 0" stroke="#F59E0B" stroke-dasharray="3 3"/>
+                `,
+                taste_good: `
+                    <path d="M22 22c4 4 16 4 20 0" stroke-width="3"/>
+                    <path d="M32 28v16M27 39l5 5 5-5" stroke="#F59E0B"/>
+                `,
+                flicker: `
+                    <rect x="16" y="20" width="14" height="24" rx="3" fill="#CCFBF1"/>
+                    <path d="M36 22l12-4M36 32h14M36 42l12 4" stroke="#F59E0B" stroke-width="3"/>
+                `,
+                run_arms: `
+                    <circle cx="24" cy="30" r="7" fill="#CCFBF1"/>
+                    <circle cx="40" cy="34" r="7" fill="#FEF3C7" stroke="#F59E0B"/>
+                    <path d="M16 20l8 4M48 44l-8-4" stroke-width="2.5"/>
+                `,
+                pet_head: `
+                    <path d="M18 28c6-6 22-6 28 0" stroke-width="3.5"/>
+                    <circle cx="32" cy="40" r="8" fill="#FEF3C7" stroke="#F59E0B"/>
+                `,
+                heart_circle: `
+                    <path d="M32 46s-14-8.4-14-18a8 8 0 0 1 14-5 8 8 0 0 1 14 5c0 9.6-14 18-14 18z" fill="#FEE2E2" stroke="#EF4444"/>
+                    <path d="M24 30a8 8 0 1 1 8 8" stroke="#F59E0B" stroke-dasharray="2 2"/>
+                `,
+                sign_hands: `
+                    <path d="M24 36a10 10 0 1 1 8-12" stroke-width="3"/>
+                    <path d="M40 28a10 10 0 1 1-8 12" stroke="#F59E0B" stroke-width="3"/>
+                `,
+                hook_fingers: `
+                    <path d="M16 32h14a5 5 0 0 1 0 10h-4" stroke-width="3.2"/>
+                    <path d="M48 32H34a5 5 0 0 0 0-10h4" stroke="#F59E0B" stroke-width="3.2"/>
+                `,
+                face_circle: `
+                    <circle cx="32" cy="32" r="12" />
+                    <path d="M16 32a16 16 0 1 1 32 0" stroke="#F59E0B" stroke-dasharray="3 3"/>
+                `,
+                hook_chin: `
+                    <path d="M22 20c4 6 16 6 20 0" />
+                    <path d="M32 26v10a5 5 0 0 1-5 5" stroke="#F59E0B" stroke-width="3.2"/>
+                `,
+                to_head: `
+                    <circle cx="26" cy="28" r="10" />
+                    <path d="M48 24H36M41 19l-5 5 5 5" stroke="#F59E0B" stroke-width="3"/>
+                `,
+                sprout: `
+                    <path d="M18 44h28" stroke-width="3"/>
+                    <path d="M32 44V26M32 32c-8-2-10-10-6-14 4 2 6 6 6 14zM32 32c8-2 10-10 6-14-4 2-6 6-6 14z" fill="#CCFBF1"/>
+                `,
+                bow_hands: `
+                    <path d="M28 46V20a4 4 0 0 1 4-4 4 4 0 0 1 4 4v26" fill="#CCFBF1"/>
+                    <path d="M32 16l6 8" stroke="#F59E0B" stroke-dasharray="3 3"/>
+                `,
+                thumb_bow: `
+                    <path d="M24 34v-8c0-4 8-4 8 0v8" stroke-width="3.2"/>
+                    <path d="M32 24l6 6" stroke="#F59E0B" stroke-width="3"/>
+                    <rect x="20" y="34" width="16" height="14" rx="4" fill="#CCFBF1"/>
+                `
+            };
+
+            return baseSvgStart + (icons[iconType] || icons.thumb_up) + baseSvgEnd;
+        }
+
+        // 狀態管理
+        let currentWordList = []; // 儲存當前生成的 20 個語詞物件
+        let practiceIndex = -1;
+        let practiceTimer = null;
+
+        /**
+         * 核心邏輯：依據使用者填寫的資料，嚴格生成 20 個台灣手語語詞
+         * 語法邏輯：
+         * 1. 開場問候 (3詞)：[大家好] + [早/午/晚] + [好]
+         * 2. 姓名背景 (6詞)：[我] + [名字] + [介紹] + [城市] + [我] + [住]  (或者加入名字字卡，精準控制總數 20 詞)
+         * 讓我們精準設計 20 詞的結構：
+         * [1] 大家好
+         * [2] 早上 / 下午 / 晚上
+         * [3] 好
+         * [4] 我
+         * [5] 名字
+         * [6] {使用者名字} (動態生成專屬語詞卡！)
+         * [7] 介紹
+         * [8] {居住城市} (主題前置：台北/台中...)
+         * [9] 住 (動詞後置)
+         * [10] 現在 (時間前置)
+         * [11] {職業身分} (學生/上班族...)
+         * [12] 平時 (時間前置)
+         * [13] {興趣活動} (旅遊/美食...)
+         * [14] 喜歡 (心理動詞後置)
+         * [15] {學習動機} (交朋友/覺得美...)
+         * [16] 台灣手語 (賓語前置)
+         * [17] 正在 (狀態標記)
+         * [18] 學習 (核心動詞後置)
+         * [19] 請多指教 (禮貌結尾)
+         * [20] 謝謝 (結束致意)
+         * 總計：正好 20 個手語語詞！完全符合台灣手語「時間/地點/主題在前、動詞在後」的語法規則！
+         */
+        function generateTSLScript() {
+            stopPractice();
+
+            const timeVal = document.getElementById('q_time').value;
+            const rawName = document.getElementById('q_name').value.trim() || "王小明";
+            const cityVal = document.getElementById('q_city').value;
+            const roleVal = document.getElementById('q_role').value;
+            const hobbyVal = document.getElementById('q_hobby').value;
+            const reasonVal = document.getElementById('q_reason').value;
+
+            // 對照表
+            const timeMap = {
+                MORNING: { tsl: "早上", spoken: "早安" },
+                AFTERNOON: { tsl: "下午", spoken: "午安" },
+                EVENING: { tsl: "晚上", spoken: "晚安" }
+            };
+            const cityMap = {
+                TAIPEI: { tsl: "台北", spoken: "台北" },
+                TAOYUAN: { tsl: "桃園", spoken: "桃園" },
+                TAICHUNG: { tsl: "台中", spoken: "台中" },
+                TAINAN: { tsl: "台南", spoken: "台南" },
+                KAOHSIUNG: { tsl: "高雄", spoken: "高雄" },
+                HUALIEN: { tsl: "花蓮", spoken: "花蓮" }
+            };
+            const roleMap = {
+                STUDENT: { tsl: "學生", spoken: "一名學生" },
+                OFFICE: { tsl: "上班族", spoken: "上班族" },
+                TEACHER: { tsl: "老師", spoken: "老師" },
+                MEDICAL: { tsl: "醫護社工", spoken: "醫護/社工人員" },
+                SERVICE: { tsl: "服務業", spoken: "服務業人員" },
+                FREELANCE: { tsl: "自由工作", spoken: "自由工作者" }
+            };
+            const hobbyMap = {
+                TRAVEL: { tsl: "旅遊", spoken: "去旅遊" },
+                FOOD: { tsl: "美食", spoken: "品嚐美食" },
+                MOVIE: { tsl: "看電影", spoken: "看電影" },
+                SPORT: { tsl: "運動", spoken: "做運動" },
+                BOOK: { tsl: "看書畫畫", spoken: "看書和畫畫" },
+                PET: { tsl: "陪寵物", spoken: "陪寵物玩" }
+            };
+            const reasonMap = {
+                FRIENDS: { tsl: "交朋友", spoken: "因為想多交聾人朋友" },
+                INTEREST: { tsl: "覺得美", spoken: "因為覺得手語很美" },
+                WORK: { tsl: "工作需要", spoken: "因為工作服務需要" },
+                FAMILY: { tsl: "家人親友", spoken: "為了和聽障親友溝通" }
+            };
+
+            const tInfo = timeMap[timeVal];
+            const cInfo = cityMap[cityVal];
+            const rInfo = roleMap[roleVal];
+            const hInfo = hobbyMap[hobbyVal];
+            const mInfo = reasonMap[reasonVal];
+
+            // 組合中文口語對照句
+            const spokenSentence = `「大家好，${tInfo.spoken}！我要介紹我的名字，我叫${rawName}。我住在${cInfo.spoken}，現在是${rInfo.spoken}。平時我喜歡${hInfo.spoken}，${mInfo.spoken}，現在正在學習台灣手語。請多指教，謝謝！」`;
+            document.getElementById('spokenTextDisplay').textContent = spokenSentence;
+
+            // 建構 20 個台灣手語語詞清單
+            const sequence = [
+                // 段落 1：開場問候 (1~3)
+                { word: "大家好", section: 1, tag: "問候", note: "吸引大家目光" },
+                { word: tInfo.tsl, section: 1, tag: "時間前置", note: "先比出時間段" },
+                { word: "好", section: 1, tag: "問候", note: `與「${tInfo.tsl}」連打即為${tInfo.spoken}` },
+
+                // 段落 2：姓名與背景 (4~11)
+                { word: "我", section: 2, tag: "主詞", note: "指自己" },
+                { word: "名字", section: 2, tag: "主題", note: "提示接下來要說姓名" },
+                {
+                    word: `【${rawName}】`,
+                    isCustomName: true,
+                    section: 2,
+                    tag: "個人姓名",
+                    note: "初次見面可搭配「口型＋空中寫字示意」或比出您的專屬手語名字",
+                    customDetail: {
+                        handshape: "左手掌心朝上當紙張，右手食指當筆（或比出您的專屬手語名字）",
+                        location: "胸前清晰可見處",
+                        action: `嘴型清楚緩慢唸出「${rawName}」，右手在左手掌心輕寫筆劃示意`,
+                        expression: "放慢速度、眼神看著對方確認有看清楚"
+                    }
+                },
+                { word: "介紹", section: 2, tag: "動詞", note: "手語習慣將「介紹」放在名字之後" },
+                { word: cInfo.tsl, section: 2, tag: "地點前置", note: "台灣手語習慣先點出地點" },
+                { word: "住", section: 2, tag: "動詞後置", note: "地點在前，居住動作在後" },
+                { word: "現在", section: 2, tag: "時間前置", note: "切換話題到目前狀態" },
+                { word: rInfo.tsl, section: 2, tag: "身分", note: "直接比出職業，不需加「是」" },
+
+                // 段落 3：興趣與動機 (12~18)
+                { word: "平時", section: 3, tag: "時間前置", note: "設定日常時間背景" },
+                { word: hInfo.tsl, section: 3, tag: "主題前置", note: "先比出具體活動畫面" },
+                { word: "喜歡", section: 3, tag: "心理動詞", note: "手語把「喜歡」放在喜愛的事物後面！" },
+                { word: mInfo.tsl, section: 3, tag: "原因動機", note: "說明學手語的初衷" },
+                { word: "台灣手語", section: 3, tag: "賓語前置", note: "先比出學習的目標對象" },
+                { word: "正在", section: 3, tag: "狀態", note: "強調目前進行中" },
+                { word: "學習", section: 3, tag: "動詞後置", note: "動作放在句尾收束" },
+
+                // 段落 4：禮貌結尾 (19~20)
+                { word: "請多指教", section: 4, tag: "禮貌用語", note: "新手謙虛請求包涵與指導" },
+                { word: "謝謝", section: 4, tag: "結尾致意", note: "微笑點頭完成自我介紹" }
+            ];
+
+            currentWordList = sequence;
+            refreshOutputViews();
+
+            // 若手動編輯面板目前是開啟狀態，同步更新裡面的輸入框數值
+            if (!document.getElementById('manualEditPanel').classList.contains('hidden')) {
+                populateManualEditInputs();
+            }
+        }
+
+        /**
+         * 統一刷新上方的 TSL Gloss 語序標籤與下方的 20 張教學卡片
+         */
+        function refreshOutputViews() {
+            const glossContainer = document.getElementById('tslGlossDisplay');
+            glossContainer.innerHTML = currentWordList.map((item, idx) => {
+                const badgeColors = {
+                    1: "bg-emerald-100 text-emerald-900 border-emerald-300",
+                    2: "bg-sky-100 text-sky-900 border-sky-300",
+                    3: "bg-purple-100 text-purple-900 border-purple-300",
+                    4: "bg-amber-100 text-amber-900 border-amber-300"
+                };
+                return `<span onclick="focusCard(${idx})" class="cursor-pointer hover:opacity-80 inline-flex items-center gap-1 px-2 py-0.5 m-0.5 rounded-lg border text-xs sm:text-sm ${badgeColors[item.section]}" title="點擊跳轉至第 ${idx + 1} 詞教學">
+                    <span class="opacity-60 text-[10px]">${idx + 1}.</span>${escapeHtml(item.word)}
+                </span>`;
+            }).join(' <span class="text-teal-400 font-normal">/</span> ');
+
+            renderWordCards(currentWordList);
+        }
+
+        /**
+         * 防止使用者手動輸入特殊字元造成 HTML 破版
+         */
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        /**
+         * 渲染 20 張手語教學卡片 (支援內建詞庫與使用者手動自訂詞彙)
+         */
+        function renderWordCards(list) {
+            const grid = document.getElementById('cardsGrid');
+            grid.innerHTML = "";
+
+            const sectionStyles = {
+                1: { border: "border-emerald-200", badge: "bg-emerald-100 text-emerald-800", numBg: "bg-emerald-600", iconColor: "text-emerald-600" },
+                2: { border: "border-sky-200", badge: "bg-sky-100 text-sky-800", numBg: "bg-sky-600", iconColor: "text-sky-600" },
+                3: { border: "border-purple-200", badge: "bg-purple-100 text-purple-800", numBg: "bg-purple-600", iconColor: "text-purple-600" },
+                4: { border: "border-amber-200", badge: "bg-amber-100 text-amber-800", numBg: "bg-amber-600", iconColor: "text-amber-600" }
+            };
+
+            list.forEach((item, index) => {
+                const style = sectionStyles[item.section];
+                // 去除【】括號以比對是否命中內建詞庫
+                const cleanWord = item.word.replace(/^【|】$/g, '').trim();
+                const lexiconHit = TSL_LEXICON[item.word] || TSL_LEXICON[cleanWord];
+
+                let info;
+                let iconType;
+
+                if (item.isCustomName) {
+                    info = item.customDetail;
+                    iconType = "write_air";
+                } else if (lexiconHit) {
+                    info = lexiconHit;
+                    iconType = lexiconHit.iconType;
+                } else {
+                    // 使用者手動自訂的詞彙（不在預設下拉選單中）
+                    info = {
+                        handshape: "自然手勢比劃動作特徵，或右手食指比劃關鍵字筆順",
+                        location: "胸前至肩部之間（視線清晰範圍）",
+                        action: `嘴型清楚唸出「${cleanWord}」，搭配模擬該事物特徵的視覺動作（若不確定打法，可用口型＋手寫字示意）`,
+                        expression: "放慢語速、搭配符合詞意的生動臉部表情"
+                    };
+                    iconType = "sign_hands";
+                }
+
+                const card = document.createElement('article');
+                card.id = `tsl-card-${index}`;
+                card.style.animationDelay = `${index * 25}ms`;
+                card.className = `animate-fade-up bg-white rounded-2xl border-2 ${style.border} p-4 sm:p-5 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between`;
+
+                const customBadge = item.isUserEdited
+                    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700">已手動修正</span>`
+                    : '';
+
+                card.innerHTML = `
+                    <div>
+                        <!-- 卡片標頭：序號 + 語詞 + 語法標籤 -->
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-xl ${style.numBg} text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm">
+                                    ${index + 1}
+                                </span>
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h3 class="text-xl font-black text-slate-800 tracking-tight">${escapeHtml(item.word)}</h3>
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${style.badge}">
+                                            ${escapeHtml(item.tag)}
+                                        </span>
+                                        ${customBadge}
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.note)}</p>
+                                </div>
+                            </div>
+
+                            <!-- 視覺手勢動態圖示框 -->
+                            <div class="w-16 h-16 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-center justify-center shrink-0 shadow-inner" title="手勢動作意象圖">
+                                ${getGestureSVG(iconType, style.iconColor)}
+                            </div>
+                        </div>
+
+                        <!-- 打法拆解步驟 -->
+                        <div class="space-y-2 bg-stone-50/80 rounded-xl p-3.5 border border-stone-100 text-xs sm:text-sm">
+                            <div class="flex items-start gap-2">
+                                <span class="font-bold text-teal-700 shrink-0 w-12"><i class="fa-solid fa-hand mr-1"></i>手形：</span>
+                                <span class="text-slate-700">${escapeHtml(info.handshape)}</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="font-bold text-sky-700 shrink-0 w-12"><i class="fa-solid fa-crosshairs mr-1"></i>位置：</span>
+                                <span class="text-slate-700">${escapeHtml(info.location)}</span>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <span class="font-bold text-amber-700 shrink-0 w-12"><i class="fa-solid fa-arrows-up-down-left-right mr-1"></i>動作：</span>
+                                <span class="text-slate-800 font-medium">${escapeHtml(info.action)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 底部非手控表情提示 -->
+                    <div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center gap-2 text-xs text-rose-700 font-medium">
+                        <i class="fa-regular fa-face-smile-beam text-rose-500 text-sm"></i>
+                        <span>表情提示：${escapeHtml(info.expression)}</span>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        /**
+         * 切換手動編輯模式面板
+         */
+        function toggleManualEdit(forceState) {
+            stopPractice();
+            const panel = document.getElementById('manualEditPanel');
+            const btn = document.getElementById('btnToggleEdit');
+            const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+
+            if (shouldOpen) {
+                populateManualEditInputs();
+                panel.classList.remove('hidden');
+                btn.classList.remove('bg-teal-50', 'text-teal-800');
+                btn.classList.add('bg-teal-600', 'text-white');
+                btn.innerHTML = `<i class="fa-solid fa-xmark"></i> <span>關閉編輯面板</span>`;
+            } else {
+                panel.classList.add('hidden');
+                btn.classList.add('bg-teal-50', 'text-teal-800');
+                btn.classList.remove('bg-teal-600', 'text-white');
+                btn.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> <span>手動修改文字稿</span>`;
+            }
+        }
+
+        /**
+         * 將目前文字稿與 20 詞填入手動編輯輸入框
+         */
+        function populateManualEditInputs() {
+            document.getElementById('editSpokenInput').value = document.getElementById('spokenTextDisplay').textContent.trim();
+
+            const grid = document.getElementById('editWordsGrid');
+            const sectionBorderColors = {
+                1: "border-emerald-300 focus:border-emerald-600",
+                2: "border-sky-300 focus:border-sky-600",
+                3: "border-purple-300 focus:border-purple-600",
+                4: "border-amber-300 focus:border-amber-600"
+            };
+
+            grid.innerHTML = currentWordList.map((item, idx) => `
+                <div class="bg-white rounded-xl p-2 border border-amber-200/80 shadow-2xs">
+                    <div class="flex items-center justify-between text-[10px] font-bold text-slate-400 mb-1">
+                        <span>第 ${idx + 1} 詞</span>
+                        <span>${escapeHtml(item.tag)}</span>
+                    </div>
+                    <input type="text" data-word-idx="${idx}" value="${escapeHtml(item.word)}"
+                        class="manual-word-input w-full rounded-lg border ${sectionBorderColors[item.section]} px-2 py-1 text-xs sm:text-sm font-extrabold text-slate-800 bg-stone-50/50 focus:bg-white focus:outline-none">
+                </div>
+            `).join('');
+        }
+
+        /**
+         * 套用使用者手動修改的中文稿與 20 個語詞
+         */
+        function applyManualEdits() {
+            const newSpoken = document.getElementById('editSpokenInput').value.trim();
+            if (newSpoken) {
+                document.getElementById('spokenTextDisplay').textContent = newSpoken;
+            }
+
+            const inputs = document.querySelectorAll('.manual-word-input');
+            inputs.forEach(input => {
+                const idx = Number(input.getAttribute('data-word-idx'));
+                const newWord = input.value.trim();
+                if (newWord && currentWordList[idx] && newWord !== currentWordList[idx].word) {
+                    currentWordList[idx].word = newWord;
+                    currentWordList[idx].isUserEdited = true;
+                    // 若原本是姓名卡且被改成其他名字，同步更新姓名提示細節
+                    if (currentWordList[idx].isCustomName) {
+                        const cleanName = newWord.replace(/^【|】$/g, '');
+                        currentWordList[idx].customDetail.action = `嘴型清楚緩慢唸出「${cleanName}」，右手在左手掌心輕寫筆劃示意`;
+                    } else if (!TSL_LEXICON[newWord]) {
+                        currentWordList[idx].note = "自訂個人化語詞（搭配口型與視覺動作表達）";
+                    } else {
+                        currentWordList[idx].note = "已匹配台灣手語詞庫打法";
+                    }
+                }
+            });
+
+            refreshOutputViews();
+            toggleManualEdit(false);
+            showToast("已套用您的手動修正並更新 20 張教學卡片！");
+        }
+
+        /**
+         * 還原回左側問卷產生的預設版本
+         */
+        function resetToFormDefaults() {
+            generateTSLScript();
+            populateManualEditInputs();
+            showToast("已還原為左側問卷生成的內容");
+        }
+
+        /**
+         * 點擊上方語詞標籤時平滑捲動並高亮對應卡片
+         */
+        function focusCard(index) {
+            stopPractice();
+            highlightSingleCard(index);
+        }
+
+        function highlightSingleCard(index) {
+            // 清除所有高亮
+            document.querySelectorAll('[id^="tsl-card-"]').forEach(el => el.classList.remove('active-card'));
+            const target = document.getElementById(`tsl-card-${index}`);
+            if (target) {
+                target.classList.add('active-card');
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        /**
+         * 逐詞練習導覽模式 (每 3.2 秒自動前進一詞，方便新手跟著比)
+         */
+        function toggleGuidedPractice() {
+            if (practiceTimer) {
+                stopPractice();
+                return;
+            }
+            const bar = document.getElementById('practiceBar');
+            const btn = document.getElementById('btnPlayGuide');
+            bar.classList.remove('hidden');
+            btn.innerHTML = `<i class="fa-solid fa-pause"></i> <span>暫停導覽</span>`;
+
+            practiceIndex = 0;
+            updatePracticeUI();
+
+            practiceTimer = setInterval(() => {
+                if (practiceIndex < currentWordList.length - 1) {
+                    practiceIndex++;
+                    updatePracticeUI();
+                } else {
+                    stopPractice();
+                    showToast("太棒了！您已完成全部 20 個手語語詞練習！");
+                }
+            }, 3500);
+        }
+
+        function stepPractice(delta) {
+            if (practiceTimer) {
+                clearInterval(practiceTimer);
+                practiceTimer = null;
+                document.getElementById('btnPlayGuide').innerHTML = `<i class="fa-solid fa-play"></i> <span>繼續自動導覽</span>`;
+            }
+            if (practiceIndex < 0) practiceIndex = 0;
+            practiceIndex = Math.max(0, Math.min(currentWordList.length - 1, practiceIndex + delta));
+            updatePracticeUI();
+        }
+
+        function updatePracticeUI() {
+            const item = currentWordList[practiceIndex];
+            document.getElementById('practiceStatusText').innerHTML =
+                `正在練習第 <span class="text-teal-700 text-base font-black">${practiceIndex + 1}</span> / 20 詞：<span class="bg-white px-2.5 py-0.5 rounded-lg border border-amber-300 text-slate-900 ml-1">${item.word}</span>`;
+            highlightSingleCard(practiceIndex);
+        }
+
+        function stopPractice() {
+            if (practiceTimer) {
+                clearInterval(practiceTimer);
+                practiceTimer = null;
+            }
+            practiceIndex = -1;
+            document.getElementById('practiceBar').classList.add('hidden');
+            document.getElementById('btnPlayGuide').innerHTML = `<i class="fa-solid fa-play"></i> <span>逐詞練習導覽</span>`;
+            document.querySelectorAll('[id^="tsl-card-"]').forEach(el => el.classList.remove('active-card'));
+        }
+
+        /**
+         * 一鍵複製文字稿 (使用 execCommand 確保 iFrame 環境正常運作)
+         */
+        function copyScriptText() {
+            const spoken = document.getElementById('spokenTextDisplay').textContent.trim();
+            const glossWords = currentWordList.map((item, i) => `${i + 1}.${item.word}`).join(' / ');
+            const fullText = `【台灣手語 (TSL) 自我介紹文字稿】\n\n■ 中文原意：\n${spoken}\n\n■ 台灣手語語序 (共20詞)：\n${glossWords}\n\n■ 練習提醒：主題時間在前、動詞在後，記得保持微笑與眼神交流！`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = fullText;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast("已成功複製 20 詞手語文字稿！");
+            } catch (err) {
+                showToast("複製失敗，請手動選取文字複製。");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        /**
+         * 隨機範例填入
+         */
+        function fillRandomDemo() {
+            const names = ["陳雅婷", "張家豪", "黃小安", "周子涵", "吳承恩"];
+            const times = ["MORNING", "AFTERNOON", "EVENING"];
+            const cities = ["TAIPEI", "TAOYUAN", "TAICHUNG", "TAINAN", "KAOHSIUNG", "HUALIEN"];
+            const roles = ["STUDENT", "OFFICE", "TEACHER", "MEDICAL", "SERVICE", "FREELANCE"];
+            const hobbies = ["TRAVEL", "FOOD", "MOVIE", "SPORT", "BOOK", "PET"];
+            const reasons = ["FRIENDS", "INTEREST", "WORK", "FAMILY"];
+
+            const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+            document.getElementById('q_name').value = pick(names);
+            document.getElementById('q_time').value = pick(times);
+            document.getElementById('q_city').value = pick(cities);
+            document.getElementById('q_role').value = pick(roles);
+            document.getElementById('q_hobby').value = pick(hobbies);
+            document.getElementById('q_reason').value = pick(reasons);
+
+            generateTSLScript();
+            showToast("已為您隨機生成一組自我介紹！");
+        }
+
+        /**
+         * 開關語序教學彈窗
+         */
+        function toggleGrammarModal(show) {
+            const modal = document.getElementById('grammarModal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        /**
+         * 顯示右下角通知訊息
+         */
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+
+        // 頁面載入後初始化預設文字稿
+        window.addEventListener('DOMContentLoaded', () => {
+            generateTSLScript();
+        });
+    </script>
+</body>
+</html>
