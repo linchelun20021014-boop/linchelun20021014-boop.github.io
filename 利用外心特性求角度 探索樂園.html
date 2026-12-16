@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>利用外心特性求角度 探索樂園</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Google Fonts: Noto Sans TC 與 Fredoka 圓體風格 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- 引入 Tone.js 製作溫馨互動音效 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- 引入 Canvas Confetti 慶祝特效 -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+            display: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFFDF7',
+            creamDark: '#F7F1E1',
+          },
+          animation: {
+            'wiggle': 'wiggle 0.55s ease-in-out',
+            'float': 'float 3s ease-in-out infinite',
+          },
+          keyframes: {
+            wiggle: {
+              '0%, 100%': { transform: 'rotate(-4deg) scale(1.04)' },
+              '50%': { transform: 'rotate(4deg) scale(1.08)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #FFFDF7;
+      background-image: radial-gradient(#F3E8D2 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: #334155;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFFDF7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+
+    .btn-cute {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+    }
+    .btn-cute:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .card-cute {
+      box-shadow: 0 10px 25px -5px rgba(148, 163, 184, 0.18), 0 4px 10px -2px rgba(148, 163, 184, 0.08);
+    }
+
+    /* 弧度符號上方小弧線樣式 */
+    .arc-sym {
+      position: relative;
+      display: inline-block;
+      padding-top: 0.22em;
+      line-height: 1.1;
+    }
+    .arc-sym::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 2px;
+      right: 2px;
+      height: 0.35em;
+      border-top: 2.5px solid currentColor;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    }
+
+    /* 滑桿美化 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #F59E0B;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.32s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-amber-200 selection:text-amber-900">
+
+  <!-- 頂部浮動導覽列 -->
+  <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-emerald-100 px-4 py-2.5 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-emerald-500 text-white font-black text-xl shadow-sm">∠</span>
+        <span class="font-black text-lg sm:text-xl text-slate-800 tracking-wide">利用外心特性求角度 <span class="text-emerald-600">探索樂園</span></span>
+      </div>
+      <div class="flex items-center gap-2 text-sm font-bold">
+        <a href="#sec-intro" class="hidden md:inline-block px-3 py-1.5 rounded-xl hover:bg-emerald-50 text-emerald-700 transition">1. 認角與2倍觀察</a>
+        <a href="#sec-types" class="hidden md:inline-block px-3 py-1.5 rounded-xl hover:bg-sky-50 text-slate-600 transition">2. 銳/直/鈍角觀察</a>
+        <a href="#sec-summary" class="hidden md:inline-block px-3 py-1.5 rounded-xl hover:bg-amber-50 text-slate-600 transition">3. 總結與秘笈</a>
+        <a href="#sec-quiz" class="hidden md:inline-block px-3 py-1.5 rounded-xl hover:bg-purple-50 text-slate-600 transition">4. 綜合練習</a>
+        <button id="sound-toggle" onclick="toggleSound()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 hover:bg-amber-200 transition cursor-pointer" title="開啟或關閉互動音效">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-text" class="text-xs sm:text-sm">音效開</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-10">
+
+    <!-- ==================== 第一站：先標出圓周角與圓心角，再拉動三角形觀察 2 倍關係 ==================== -->
+    <section id="sec-intro" class="bg-white rounded-3xl border-4 border-emerald-200 p-6 sm:p-8 card-cute relative overflow-hidden">
+      <div class="absolute -top-10 -right-10 w-36 h-36 bg-emerald-100/60 rounded-full pointer-events-none"></div>
+      <div class="absolute -bottom-10 -left-10 w-28 h-28 bg-amber-100/60 rounded-full pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-sm mb-3">
+          <span>✨ 第一站 • 觀念啟動</span>
+          <span>•</span>
+          <span>步驟① 先標出圓周角、圓心角 ➔ 步驟② 拉動滑桿觀察 2 倍關係</span>
+        </div>
+
+        <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-slate-800 mb-2 tracking-tight">
+          先找出「圓周角、圓心角」，再拉動觀察<span class="text-emerald-600"> 2 倍關係</span>！
+        </h1>
+        <p class="text-sm sm:text-base font-bold text-slate-600 mb-6">
+          外心 <span class="inline-block bg-yellow-300 text-red-600 px-1.5 rounded font-black">O</span> 是外接圓的圓心！先點選下方按鈕在圖上標出兩個角，再拉動滑桿看看度數有什麼秘密👇
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+          <!-- 左側：動態觀察畫布 + 滑桿 (7 欄) -->
+          <div class="lg:col-span-7 flex flex-col gap-3">
+            <!-- 先標出圓周角、圓心角的互動開關列 -->
+            <div class="flex flex-wrap items-center gap-2 bg-emerald-50/80 p-2.5 rounded-2xl border-2 border-emerald-200">
+              <span class="text-xs sm:text-sm font-black text-emerald-900 px-1.5">步驟① 點擊標示：</span>
+              <button id="mark-btn-inscribed" onclick="toggleIntroMark('inscribed')" class="btn-cute px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 font-black text-xs sm:text-sm cursor-pointer">
+                ✓ 標出圓周角 ∠A
+              </button>
+              <button id="mark-btn-central" onclick="toggleIntroMark('central')" class="btn-cute px-3.5 py-1.5 rounded-xl bg-rose-500 text-white font-black text-xs sm:text-sm cursor-pointer">
+                ✓ 標出圓心角 ∠BOC
+              </button>
+            </div>
+
+            <!-- 畫布區 -->
+            <div id="intro-canvas-wrapper" class="relative w-full h-[350px] sm:h-[400px] bg-[#FAF9F5] rounded-3xl border-2 border-emerald-200 overflow-hidden shadow-inner">
+              <canvas id="introCanvas" class="w-full h-full block"></canvas>
+              <div class="absolute top-3 left-3 bg-white/95 backdrop-blur px-3.5 py-1.5 rounded-xl border border-emerald-200 text-xs sm:text-sm font-black text-emerald-700 shadow-sm">
+                ✨ 銳角△：外心 O 在三角形內部
+              </div>
+            </div>
+
+            <!-- 拉動三角形角度的滑桿 -->
+            <div class="bg-amber-50/90 rounded-2xl border-2 border-amber-200 p-4 flex flex-col sm:flex-row items-center gap-4">
+              <div class="font-black text-amber-900 text-base sm:text-lg whitespace-nowrap">
+                🎛️ 步驟② 拉動 ∠A 度數：<span id="intro-slider-val" class="font-display text-2xl text-rose-600">60°</span>
+              </div>
+              <input type="range" id="intro-slider" min="25" max="82" value="60" oninput="onIntroSliderChange(this.value)" class="w-full flex-1">
+            </div>
+          </div>
+
+          <!-- 右側：即時度數對照 + 互動觀念確認 (5 欄) -->
+          <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+            <!-- 即時度數儀表板 -->
+            <div class="rounded-3xl border-2 border-emerald-200 bg-emerald-50/60 p-5 space-y-3">
+              <div class="text-sm font-black text-emerald-800 flex items-center justify-between">
+                <span>📊 即時角度觀察表</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200">同對藍色弧 BC</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <div class="bg-white rounded-2xl p-3 border-2 border-amber-200 shadow-sm">
+                  <div class="text-xs font-bold text-slate-500">圓周角 ∠A</div>
+                  <div id="intro-val-a" class="font-display text-3xl font-black text-amber-600 mt-1">60°</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border-2 border-rose-200 shadow-sm">
+                  <div class="text-xs font-bold text-slate-500">圓心角 ∠BOC</div>
+                  <div id="intro-val-boc" class="font-display text-3xl font-black text-rose-600 mt-1">120°</div>
+                </div>
+              </div>
+              <div class="bg-white/90 rounded-xl px-3 py-2 border border-emerald-200 text-center text-xs sm:text-sm font-black text-slate-700">
+                🔍 你發現了嗎？無論怎麼拉，<span class="text-rose-600">∠BOC</span> 永遠是 <span class="text-amber-600">∠A</span> 的 <span class="text-emerald-600">2 倍</span>！
+              </div>
+            </div>
+
+            <!-- 互動熱身小填空 -->
+            <div class="rounded-3xl border-2 border-amber-200 bg-cream p-5 space-y-3.5 flex-1 flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="font-black text-slate-800 text-base flex items-center gap-2">
+                  <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-400 text-slate-900 text-xs">✓</span>
+                  觀念小確認（點選方框作答）
+                </div>
+
+                <!-- 填空 1 -->
+                <div class="text-sm sm:text-base font-bold text-slate-700 flex flex-wrap items-center gap-1.5 relative">
+                  <span>1. 頂點 A 在圓周上，∠A 是</span>
+                  <div class="relative inline-block">
+                    <button id="warm-btn-1" onclick="toggleWarmMenu(1)" class="btn-cute px-3.5 py-1 rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-900 font-black text-sm sm:text-base min-w-[115px] cursor-pointer">
+                      <span id="warm-val-1">點我選擇 ▾</span>
+                    </button>
+                    <div id="warm-menu-1" class="hidden absolute left-0 mt-1.5 w-36 bg-white rounded-2xl shadow-xl border-2 border-amber-200 p-1.5 z-30 space-y-1">
+                      <button onclick="selectWarm(1, '圓周角', true)" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-amber-50 font-black text-slate-700 text-sm cursor-pointer">圓周角</button>
+                      <button onclick="selectWarm(1, '圓心角', false)" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-amber-50 font-black text-slate-700 text-sm cursor-pointer">圓心角</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 填空 2 -->
+                <div class="text-sm sm:text-base font-bold text-slate-700 flex flex-wrap items-center gap-1.5 relative">
+                  <span>2. 頂點 O 是外心，∠BOC 是</span>
+                  <div class="relative inline-block">
+                    <button id="warm-btn-2" onclick="toggleWarmMenu(2)" class="btn-cute px-3.5 py-1 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-900 font-black text-sm sm:text-base min-w-[115px] cursor-pointer">
+                      <span id="warm-val-2">點我選擇 ▾</span>
+                    </button>
+                    <div id="warm-menu-2" class="hidden absolute left-0 mt-1.5 w-36 bg-white rounded-2xl shadow-xl border-2 border-rose-200 p-1.5 z-30 space-y-1">
+                      <button onclick="selectWarm(2, '圓周角', false)" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-rose-50 font-black text-slate-700 text-sm cursor-pointer">圓周角</button>
+                      <button onclick="selectWarm(2, '圓心角', true)" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-rose-50 font-black text-slate-700 text-sm cursor-pointer">圓心角</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 填空 3 -->
+                <div class="text-sm sm:text-base font-bold text-slate-700 flex flex-wrap items-center gap-1.5 relative">
+                  <span>3. 同弧所對：圓心角 ＝ 圓周角的</span>
+                  <div class="relative inline-block">
+                    <button id="warm-btn-3" onclick="toggleWarmMenu(3)" class="btn-cute px-3.5 py-1.5 rounded-xl border-2 border-emerald-400 bg-emerald-50 text-emerald-900 font-black text-base min-w-[96px] cursor-pointer">
+                      <span id="warm-val-3">？ ▾</span>
+                    </button>
+                    <div id="warm-menu-3" class="hidden absolute left-0 mt-1.5 w-32 bg-white rounded-2xl shadow-xl border-2 border-emerald-200 p-1.5 z-30 space-y-1">
+                      <button onclick="selectWarm(3, '一半', false)" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-emerald-50 font-black text-slate-700 text-sm cursor-pointer">一半</button>
+                      <button onclick="selectWarm(3, '2 倍', true)" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-emerald-50 font-black text-slate-700 text-sm cursor-pointer">2 倍</button>
+                      <button onclick="selectWarm(3, '相等', false)" class="w-full text-left px-3 py-1.5 rounded-xl hover:bg-emerald-50 font-black text-slate-700 text-sm cursor-pointer">相等</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 回饋提示區 -->
+              <div id="warm-feedback" class="hidden rounded-2xl px-4 py-3 font-bold text-sm sm:text-base flex items-center gap-2.5">
+                <span id="warm-feedback-icon" class="text-xl">👍</span>
+                <span id="warm-feedback-text"></span>
+              </div>
+
+              <div class="pt-1 flex justify-end">
+                <a href="#sec-types" class="btn-cute inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm">
+                  前往第二站：三種三角形觀察 ⬇
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第二站：分型觀察（銳角△ → 直角△ → 鈍角△：求圓心角、圓周角） ==================== -->
+    <section id="sec-types" class="bg-white rounded-3xl border-4 border-sky-200 p-5 sm:p-8 card-cute">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-100 text-sky-800 font-bold text-sm mb-2">
+            <span>🔬 第二站 • 三大三角形逐一觀察</span>
+            <span>•</span>
+            <span>學會每一種三角形「求圓心角」與「求圓周角」的方法！</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800">銳角、直角、鈍角三角形：角度全攻略</h2>
+        </div>
+      </div>
+
+      <!-- 三大三角形切換分頁 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <button onclick="setTypeMode('acute')" id="type-tab-acute" class="btn-cute py-3.5 px-4 rounded-2xl bg-emerald-500 text-white font-black text-base sm:text-lg cursor-pointer flex items-center justify-center gap-2">
+          <span>🟢</span> ① 觀察銳角三角形
+        </button>
+        <button onclick="setTypeMode('right')" id="type-tab-right" class="btn-cute py-3.5 px-4 rounded-2xl bg-slate-100 text-slate-700 hover:bg-sky-50 font-black text-base sm:text-lg cursor-pointer flex items-center justify-center gap-2">
+          <span>🔵</span> ② 觀察直角三角形
+        </button>
+        <button onclick="setTypeMode('obtuse')" id="type-tab-obtuse" class="btn-cute py-3.5 px-4 rounded-2xl bg-slate-100 text-slate-700 hover:bg-rose-50 font-black text-base sm:text-lg cursor-pointer flex items-center justify-center gap-2">
+          <span>🔴</span> ③ 觀察鈍角三角形
+        </button>
+      </div>
+
+      <!-- 動態實驗室 + 雙向求角範例 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        <!-- 左側動態圖形畫布 (6 欄) -->
+        <div class="lg:col-span-6 flex flex-col gap-3">
+          <div id="type-canvas-wrapper" class="relative w-full h-[340px] sm:h-[390px] bg-[#FAF9F5] rounded-3xl border-2 border-sky-200 overflow-hidden shadow-inner">
+            <canvas id="typeCanvas" class="w-full h-full block"></canvas>
+            <div id="type-badge" class="absolute top-3 left-3 bg-white/95 backdrop-blur px-3.5 py-1.5 rounded-xl border border-emerald-200 text-xs sm:text-sm font-black text-emerald-700 shadow-sm">
+              🟢 銳角△：外心 O 在三角形內部
+            </div>
+          </div>
+
+          <!-- 動態滑桿 -->
+          <div class="bg-amber-50/90 rounded-2xl border-2 border-amber-200 p-4 flex flex-col sm:flex-row items-center gap-4">
+            <div id="type-slider-label" class="font-black text-amber-900 text-sm sm:text-base whitespace-nowrap">
+              🎛️ 調整 ∠A 度數：<span id="type-slider-val" class="font-display text-2xl text-rose-600">65°</span>
+            </div>
+            <input type="range" id="type-slider" min="30" max="82" value="65" oninput="onTypeSliderChange(this.value)" class="w-full flex-1">
+          </div>
+        </div>
+
+        <!-- 右側：該三角形的「求圓心角」與「求圓周角」雙向解題教學 (6 欄) -->
+        <div class="lg:col-span-6 flex flex-col justify-between gap-4">
+
+          <!-- 1. 銳角三角形專屬面板 -->
+          <div id="type-panel-acute" class="space-y-4 animate-pop">
+            <div class="rounded-3xl border-2 border-emerald-200 bg-emerald-50/60 p-4 sm:p-5 space-y-3">
+              <div class="font-black text-emerald-900 text-base sm:text-lg flex items-center justify-between">
+                <span>🟢 銳角三角形：直接 2 倍！</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-white text-emerald-700 border border-emerald-200">O 在△內部</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center font-black">
+                <div class="bg-white rounded-2xl p-3 border-2 border-amber-200">
+                  <div class="text-xs text-slate-500">求圓心角（× 2）</div>
+                  <div class="text-base sm:text-lg text-rose-600 mt-1">
+                    ∠BOC ＝ <span id="ta-a1">65°</span> × 2 ＝ <span id="ta-boc1">130°</span>
+                  </div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border-2 border-sky-200">
+                  <div class="text-xs text-slate-500">求圓周角（÷ 2）</div>
+                  <div class="text-base sm:text-lg text-amber-600 mt-1">
+                    ∠A ＝ <span id="ta-boc2">130°</span> ÷ 2 ＝ <span id="ta-a2">65°</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 雙向練習範例：求圓心角 vs 求圓周角 -->
+            <div class="grid grid-cols-1 gap-3">
+              <div class="bg-white rounded-2xl p-4 border-2 border-amber-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-slate-800 text-sm sm:text-base">
+                  <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-black text-xs mr-1">求圓心角</span>
+                  若 ∠A ＝ 60°，求 ∠BOC ＝
+                  <span id="ex-acute-1" class="hidden text-rose-600 font-black animate-pop">60° × 2 ＝ 120° ✓</span>
+                </div>
+                <button onclick="revealInline('ex-acute-1', this)" class="btn-cute px-3 py-1 rounded-xl bg-amber-400 text-slate-900 text-xs font-black cursor-pointer">揭曉算式</button>
+              </div>
+
+              <div class="bg-white rounded-2xl p-4 border-2 border-sky-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-slate-800 text-sm sm:text-base">
+                  <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-black text-xs mr-1">求圓周角</span>
+                  若 ∠BOC ＝ 120°，求 ∠A ＝
+                  <span id="ex-acute-2" class="hidden text-emerald-600 font-black animate-pop">120° ÷ 2 ＝ 60° ✓</span>
+                </div>
+                <button onclick="revealInline('ex-acute-2', this)" class="btn-cute px-3 py-1 rounded-xl bg-sky-500 text-white text-xs font-black cursor-pointer">揭曉算式</button>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="setTypeMode('right')" class="btn-cute px-4 py-2 rounded-xl bg-sky-500 text-white font-black text-sm cursor-pointer">
+                下一步：觀察直角三角形 ➡
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. 直角三角形專屬面板 -->
+          <div id="type-panel-right" class="hidden space-y-4 animate-pop">
+            <div class="rounded-3xl border-2 border-sky-200 bg-sky-50/70 p-4 sm:p-5 space-y-3">
+              <div class="font-black text-sky-900 text-base sm:text-lg flex items-center justify-between">
+                <span>🔵 直角三角形：斜邊就是直徑！</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-white text-sky-700 border border-sky-200">O 在斜邊中點</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">
+                拉動左方滑桿讓頂點 A 在上半圓移動：你會發現 <span class="text-sky-700 font-black">∠BOC 永遠是一條平角 180°</span>，所以它所對的圓周角 <span class="text-rose-600 font-black">∠A 永遠是 90°</span>！
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center font-black">
+                <div class="bg-white rounded-2xl p-3 border-2 border-sky-200">
+                  <div class="text-xs text-slate-500">斜邊圓心角 ∠BOC（平角）</div>
+                  <div class="font-display text-2xl text-sky-600 mt-1">180°</div>
+                  <div class="text-xs text-slate-400">＝ 90° × 2</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border-2 border-rose-200">
+                  <div class="text-xs text-slate-500">半圓圓周角 ∠A（直角）</div>
+                  <div class="font-display text-2xl text-rose-600 mt-1">90°</div>
+                  <div class="text-xs text-slate-400">＝ 180° ÷ 2</div>
+                </div>
+              </div>
+              <div class="bg-white/90 rounded-xl px-3.5 py-2 border border-sky-200 text-xs sm:text-sm font-black text-slate-700 text-center">
+                🔍 順便觀察另外兩角：∠B ＝ <span id="tr-b" class="text-amber-600">35°</span> ➔ 圓心角 ∠AOC ＝ <span id="tr-aoc" class="text-emerald-600">70°</span>（一樣是 2 倍！）
+              </div>
+            </div>
+
+            <!-- 雙向練習範例 -->
+            <div class="grid grid-cols-1 gap-3">
+              <div class="bg-white rounded-2xl p-4 border-2 border-sky-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-slate-800 text-sm sm:text-base">
+                  <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-black text-xs mr-1">求圓心角</span>
+                  外心 O 在 BC 上，若 ∠B ＝ 32°，求 ∠AOC ＝
+                  <span id="ex-right-1" class="hidden text-rose-600 font-black animate-pop">32° × 2 ＝ 64° ✓</span>
+                </div>
+                <button onclick="revealInline('ex-right-1', this)" class="btn-cute px-3 py-1 rounded-xl bg-sky-500 text-white text-xs font-black cursor-pointer">揭曉算式</button>
+              </div>
+
+              <div class="bg-white rounded-2xl p-4 border-2 border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-slate-800 text-sm sm:text-base">
+                  <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-black text-xs mr-1">求圓周角</span>
+                  外心 O 在 BC 中點（∠BOC＝180°），求 ∠A ＝
+                  <span id="ex-right-2" class="hidden text-emerald-600 font-black animate-pop">180° ÷ 2 ＝ 90° ✓</span>
+                </div>
+                <button onclick="revealInline('ex-right-2', this)" class="btn-cute px-3 py-1 rounded-xl bg-emerald-500 text-white text-xs font-black cursor-pointer">揭曉算式</button>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="setTypeMode('obtuse')" class="btn-cute px-4 py-2 rounded-xl bg-rose-500 text-white font-black text-sm cursor-pointer">
+                下一步：觀察鈍角三角形 ➡
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. 鈍角三角形專屬面板（紅藍弧三步驟） -->
+          <div id="type-panel-obtuse" class="hidden space-y-3.5 animate-pop">
+            <div class="rounded-3xl border-2 border-rose-200 bg-rose-50/60 p-4 sm:p-5 space-y-2.5">
+              <div class="font-black text-rose-900 text-base sm:text-lg flex items-center justify-between">
+                <span>🔴 鈍角三角形：紅藍弧三步驟！</span>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-white text-rose-600 border border-rose-200">O 在△外部</span>
+              </div>
+
+              <div class="bg-white rounded-xl p-2.5 border-2 border-blue-300 flex items-center justify-between text-sm font-black">
+                <span>① <span class="bg-blue-100 text-blue-800 px-1.5 rounded">藍大弧 <span class="arc-sym">BDC</span></span> ＝ <span id="to-eq1">110° × 2</span></span>
+                <span id="to-big" class="font-display text-xl text-blue-600">220°</span>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border-2 border-red-300 flex items-center justify-between text-sm font-black">
+                <span>② <span class="bg-red-100 text-red-700 px-1.5 rounded">紅小弧 <span class="arc-sym">BAC</span></span> ＝ <span id="to-eq2">360° − 220°</span></span>
+                <span id="to-small" class="font-display text-xl text-red-600">140°</span>
+              </div>
+              <div class="bg-amber-100 rounded-xl p-2.5 border-2 border-amber-400 flex items-center justify-between text-sm font-black">
+                <span>③ 圓心角 <span class="text-rose-700">∠BOC</span> ＝ 紅小弧度數</span>
+                <span id="to-boc" class="font-display text-xl text-amber-900">140°</span>
+              </div>
+            </div>
+
+            <!-- 雙向練習範例：鈍角求圓心角 vs 鈍角求圓周角 -->
+            <div class="grid grid-cols-1 gap-3">
+              <div class="bg-white rounded-2xl p-3.5 border-2 border-rose-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-slate-800 text-sm sm:text-base">
+                  <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 font-black text-xs mr-1">求圓心角</span>
+                  鈍角 ∠A ＝ 110°，求 ∠BOC ＝
+                  <span id="ex-obt-1" class="hidden text-rose-600 font-black animate-pop">360° − 110°×2 ＝ 140° ✓</span>
+                </div>
+                <button onclick="revealInline('ex-obt-1', this)" class="btn-cute px-3 py-1 rounded-xl bg-rose-500 text-white text-xs font-black cursor-pointer">揭曉算式</button>
+              </div>
+
+              <div class="bg-white rounded-2xl p-3.5 border-2 border-purple-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="font-bold text-slate-800 text-sm sm:text-base">
+                  <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-black text-xs mr-1">求圓周角</span>
+                  鈍角△中 ∠BOC ＝ 140°，求 ∠A ＝
+                  <span id="ex-obt-2" class="hidden text-purple-700 font-black animate-pop">(360°−140°)÷2 ＝ 110° ✓</span>
+                </div>
+                <button onclick="revealInline('ex-obt-2', this)" class="btn-cute px-3 py-1 rounded-xl bg-purple-600 text-white text-xs font-black cursor-pointer">揭曉算式</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第三站：總結（三種三角形對照表 + 高手秘笈 + 互動視覺提示圖與小貓） ==================== -->
+    <section id="sec-summary" class="relative bg-white rounded-3xl border-4 border-amber-200 p-6 sm:p-8 card-cute">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-slate-800 text-white flex items-center justify-center text-2xl shadow-md">
+            🥋
+          </div>
+          <div>
+            <span class="text-xs font-black tracking-wider text-amber-600 uppercase">第三站 • 觀念大統整</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800">外心求角度 • 總結與高手秘笈</h2>
+          </div>
+        </div>
+
+        <button onclick="toggleAllSecrets()" class="btn-cute px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+          <span>🔑</span>
+          <span id="toggle-secrets-text">一鍵顯示全部答案</span>
+        </button>
+      </div>
+
+      <!-- 三種三角形求角總整理表 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 p-4 space-y-2">
+          <div class="font-black text-emerald-800 text-lg flex items-center justify-between">
+            <span>🟢 銳角三角形</span>
+            <span class="text-xs bg-white px-2 py-0.5 rounded-full border border-emerald-200">外心在內部</span>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 text-sm font-bold text-slate-700">
+            <div>求圓心角：<span class="text-rose-600 font-black">∠BOC ＝ 2 × ∠A</span></div>
+            <div>求圓周角：<span class="text-emerald-600 font-black">∠A ＝ ∠BOC ÷ 2</span></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border-2 border-sky-200 bg-sky-50/50 p-4 space-y-2">
+          <div class="font-black text-sky-800 text-lg flex items-center justify-between">
+            <span>🔵 直角三角形</span>
+            <span class="text-xs bg-white px-2 py-0.5 rounded-full border border-sky-200">外心在斜邊中點</span>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 text-sm font-bold text-slate-700">
+            <div>斜邊圓心角：<span class="text-sky-600 font-black">∠BOC ＝ 180°（平角）</span></div>
+            <div>對面圓周角：<span class="text-rose-600 font-black">∠A ＝ 180° ÷ 2 ＝ 90°</span></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border-2 border-rose-200 bg-rose-50/50 p-4 space-y-2">
+          <div class="font-black text-rose-800 text-lg flex items-center justify-between">
+            <span>🔴 鈍角三角形</span>
+            <span class="text-xs bg-white px-2 py-0.5 rounded-full border border-rose-200">外心在外部</span>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 text-sm font-bold text-slate-700">
+            <div>求圓心角：<span class="text-rose-600 font-black">∠BOC ＝ 360° − 2∠A</span></div>
+            <div>求圓周角：<span class="text-purple-700 font-black">∠A ＝ (360° − ∠BOC) ÷ 2</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 高手秘笈填空 + 互動視覺提示圖（附可愛小貓助教） -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-7 space-y-3.5 text-base sm:text-lg font-bold text-slate-800 flex flex-col justify-between">
+          <div id="secret-card-1" onclick="showSecretHint(1)" class="bg-cream rounded-2xl p-4 border-2 border-emerald-400 ring-2 ring-emerald-200 leading-relaxed cursor-pointer transition hover:shadow-md">
+            <span class="inline-block w-7 h-7 rounded-full bg-emerald-500 text-white text-center text-sm leading-7 font-black mr-2">1</span>
+            <span class="text-emerald-700 font-black">銳角△</span>：求圓心角直接
+            <button onclick="toggleSecretBlank(this, 1, event)" data-ans="× 2" class="secret-blank inline-block px-3 py-0.5 mx-1 rounded-xl border-b-4 border-emerald-400 bg-emerald-50 text-emerald-700 font-black cursor-pointer hover:bg-emerald-100 transition min-w-[66px] text-center">？</button>
+            ；求圓周角直接
+            <button onclick="toggleSecretBlank(this, 1, event)" data-ans="÷ 2" class="secret-blank inline-block px-3 py-0.5 mx-1 rounded-xl border-b-4 border-sky-400 bg-sky-50 text-sky-700 font-black cursor-pointer hover:bg-sky-100 transition min-w-[66px] text-center">？</button>
+            ！
+          </div>
+
+          <div id="secret-card-2" onclick="showSecretHint(2)" class="bg-cream rounded-2xl p-4 border-2 border-sky-200 leading-relaxed cursor-pointer transition hover:shadow-md">
+            <span class="inline-block w-7 h-7 rounded-full bg-sky-500 text-white text-center text-sm leading-7 font-black mr-2">2</span>
+            <span class="text-sky-700 font-black">直角△</span>：外心在斜邊中點，斜邊圓心角是
+            <button onclick="toggleSecretBlank(this, 2, event)" data-ans="180°" class="secret-blank inline-block px-3 py-0.5 mx-1 rounded-xl border-b-4 border-sky-400 bg-sky-50 text-sky-700 font-black cursor-pointer hover:bg-sky-100 transition min-w-[70px] text-center">？</button>
+            ，對面圓周角必為
+            <button onclick="toggleSecretBlank(this, 2, event)" data-ans="90°" class="secret-blank inline-block px-3 py-0.5 mx-1 rounded-xl border-b-4 border-rose-400 bg-rose-50 text-rose-600 font-black cursor-pointer hover:bg-rose-100 transition min-w-[66px] text-center">？</button>
+            ！
+          </div>
+
+          <div id="secret-card-3" onclick="showSecretHint(3)" class="bg-cream rounded-2xl p-4 border-2 border-rose-200 leading-relaxed cursor-pointer transition hover:shadow-md">
+            <span class="inline-block w-7 h-7 rounded-full bg-rose-500 text-white text-center text-sm leading-7 font-black mr-2">3</span>
+            <span class="text-rose-700 font-black">鈍角△</span>：先 × 2 找藍色大弧，再用
+            <button onclick="toggleSecretBlank(this, 3, event)" data-ans="360°" class="secret-blank inline-block px-3 py-0.5 mx-1 rounded-xl border-b-4 border-red-400 bg-red-50 text-red-600 font-black cursor-pointer hover:bg-red-100 transition min-w-[70px] text-center">？</button>
+            減掉，就是紅色小弧（＝ ∠BOC）！
+          </div>
+
+          <div id="secret-card-4" onclick="showSecretHint(4)" class="bg-cream rounded-2xl p-4 border-2 border-purple-200 leading-relaxed cursor-pointer transition hover:shadow-md">
+            <span class="inline-block w-7 h-7 rounded-full bg-purple-600 text-white text-center text-sm leading-7 font-black mr-2">4</span>
+            <span class="text-purple-700 font-black">沒給圖陷阱</span>：只給 ∠BOC 求 ∠A 會有
+            <button onclick="toggleSecretBlank(this, 4, event)" data-ans="2 個" class="secret-blank inline-block px-3 py-0.5 mx-1 rounded-xl border-b-4 border-purple-400 bg-purple-50 text-purple-700 font-black cursor-pointer hover:bg-purple-100 transition min-w-[66px] text-center">？</button>
+            答案（銳角、鈍角），且相加＝
+            <button onclick="toggleSecretBlank(this, 4, event)" data-ans="180°" class="secret-blank inline-block px-3 py-0.5 mx-1 rounded-xl border-b-4 border-purple-400 bg-purple-50 text-purple-700 font-black cursor-pointer hover:bg-purple-100 transition min-w-[70px] text-center">？</button>
+            ！
+          </div>
+        </div>
+
+        <!-- 右側：對應 1～4 秘笈的互動視覺提示圖（附可愛小貓助教） -->
+        <div class="lg:col-span-5 flex flex-col justify-between bg-gradient-to-b from-amber-50/90 to-orange-50/60 rounded-3xl border-2 border-amber-200 p-4 sm:p-5 relative">
+          <!-- 頂部：1~4 提示圖快速切換鈕 -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-3">
+            <span class="text-xs font-black text-amber-800">🖼️ 秘笈提示圖：</span>
+            <div class="flex items-center gap-1.5">
+              <button id="hint-tab-1" onclick="showSecretHint(1)" class="btn-cute px-2.5 py-1 rounded-xl bg-emerald-500 text-white font-black text-xs cursor-pointer">① 銳角</button>
+              <button id="hint-tab-2" onclick="showSecretHint(2)" class="btn-cute px-2.5 py-1 rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-sky-50 font-black text-xs cursor-pointer">② 直角</button>
+              <button id="hint-tab-3" onclick="showSecretHint(3)" class="btn-cute px-2.5 py-1 rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-rose-50 font-black text-xs cursor-pointer">③ 鈍角</button>
+              <button id="hint-tab-4" onclick="showSecretHint(4)" class="btn-cute px-2.5 py-1 rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-purple-50 font-black text-xs cursor-pointer">④ 雙解</button>
+            </div>
+          </div>
+
+          <!-- 中央：動態 SVG 幾何提示圖舞台 -->
+          <div class="bg-white rounded-2xl border-2 border-amber-200/80 p-3 shadow-inner flex flex-col items-center justify-center flex-1">
+            <div id="secret-hint-title" class="text-xs sm:text-sm font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 mb-1.5">
+              ① 銳角△：圓心角 × 2、圓周角 ÷ 2
+            </div>
+            <div id="secret-hint-svg" class="w-full flex items-center justify-center animate-pop">
+              <!-- 由 JavaScript 動態繪製對應 1~4 的清楚幾何提示圖 -->
+            </div>
+          </div>
+
+          <!-- 底部：可愛迷你橘白小貓助教 + 提示對話氣泡 -->
+          <div class="mt-3 flex items-center gap-3 bg-white/85 rounded-2xl border-2 border-amber-200 px-3 py-2">
+            <div id="cat-mascot" onclick="cheerCat('點左邊 1～4 可以切換提示圖喔！🐾')" class="cursor-pointer select-none shrink-0 animate-float" title="點點小貓獲得鼓勵！">
+              <svg viewBox="0 0 120 105" class="w-16 h-14 drop-shadow-sm">
+                <!-- 小氣球 -->
+                <path d="M18,72 Q12,52 14,36" fill="none" stroke="#78716C" stroke-width="1.5"/>
+                <ellipse cx="14" cy="28" rx="9" ry="11" fill="#FACC15" stroke="#44403C" stroke-width="1.6"/>
+                <path d="M102,72 Q108,52 106,36" fill="none" stroke="#78716C" stroke-width="1.5"/>
+                <ellipse cx="106" cy="28" rx="9" ry="11" fill="#4ADE80" stroke="#44403C" stroke-width="1.6"/>
+                <!-- 小貓身體與頭 -->
+                <path d="M28,102 L28,68 C28,44 92,44 92,68 L92,102 Z" fill="#FFFFFF" stroke="#44403C" stroke-width="2.5" stroke-linejoin="round"/>
+                <!-- 耳朵 -->
+                <polygon points="31,55 25,30 48,44" fill="#F97316" stroke="#44403C" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="89,55 95,30 72,44" fill="#F97316" stroke="#44403C" stroke-width="2.5" stroke-linejoin="round"/>
+                <!-- 橘色斑紋 -->
+                <path d="M29,63 C29,49 44,45 53,51 C50,62 40,67 29,67 Z" fill="#F97316"/>
+                <path d="M91,63 C91,49 76,45 67,51 C70,62 80,67 91,67 Z" fill="#F97316"/>
+                <!-- 眼睛腮紅與微笑 -->
+                <circle cx="46" cy="65" r="3" fill="#292524"/>
+                <circle cx="74" cy="65" r="3" fill="#292524"/>
+                <ellipse cx="38" cy="70" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.85"/>
+                <ellipse cx="82" cy="70" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.85"/>
+                <path d="M55,72 Q60,81 65,72 Z" fill="#F43F5E" stroke="#44403C" stroke-width="1.6"/>
+              </svg>
+            </div>
+            <div id="cat-speech" class="text-xs sm:text-sm font-black text-amber-900 leading-snug">
+              點選左邊 ①～④ 秘笈，我會幫你畫出專屬提示圖喔！✨
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 第四站：綜合練習（4 大關卡，共 12 題） ==================== -->
+    <section id="sec-quiz" class="bg-white rounded-3xl border-4 border-purple-200 p-6 sm:p-8 card-cute">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 text-purple-800 font-bold text-sm mb-2">
+            <span>🎯 第四站 • 綜合練習</span>
+            <span>•</span>
+            <span>銳角、直角、鈍角與課本綜合題，每關 3 題！</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-800">外心求角度 • 綜合實戰闖關</h2>
+        </div>
+
+        <div class="px-4 py-2 rounded-2xl bg-purple-100 text-purple-900 font-black text-base self-start md:self-auto">
+          累計答對：<span id="total-quiz-score" class="text-xl text-purple-700">0</span> / 12 題 🏆
+        </div>
+      </div>
+
+      <!-- 四大關卡切換 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+        <button onclick="switchQuizLevel(1)" id="q-lvl-btn-1" class="btn-cute py-3 px-4 rounded-2xl bg-emerald-500 text-white font-black text-base cursor-pointer flex items-center justify-center gap-2">
+          <span>🟢</span> 關卡 1：銳角△
+        </button>
+        <button onclick="switchQuizLevel(2)" id="q-lvl-btn-2" class="btn-cute py-3 px-4 rounded-2xl bg-slate-100 text-slate-700 hover:bg-sky-50 font-black text-base cursor-pointer flex items-center justify-center gap-2">
+          <span>🔵</span> 關卡 2：直角△
+        </button>
+        <button onclick="switchQuizLevel(3)" id="q-lvl-btn-3" class="btn-cute py-3 px-4 rounded-2xl bg-slate-100 text-slate-700 hover:bg-rose-50 font-black text-base cursor-pointer flex items-center justify-center gap-2">
+          <span>🔴</span> 關卡 3：鈍角△
+        </button>
+        <button onclick="switchQuizLevel(4)" id="q-lvl-btn-4" class="btn-cute py-3 px-4 rounded-2xl bg-slate-100 text-slate-700 hover:bg-purple-50 font-black text-base cursor-pointer flex items-center justify-center gap-2">
+          <span>👑</span> 關卡 4：綜合挑戰
+        </button>
+      </div>
+
+      <!-- 動態生成的題目卡片 -->
+      <div id="quiz-cards-container" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 mt-12 text-center text-slate-400 font-bold text-sm">
+    利用外心特性求角度 探索樂園 • 國中數學與適性互動學習教材 🐾
+  </footer>
+
+  <!-- ==================== JavaScript 互動引擎 ==================== -->
+  <script>
+    // -------------------- 1. 溫馨音效引擎 (Tone.js) --------------------
+    let soundEnabled = true;
+    let synth = null;
+
+    function initAudio() {
+      if (!synth && typeof Tone !== 'undefined') {
+        synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.02, decay: 0.15, sustain: 0.1, release: 0.4 }
+        }).toDestination();
+        synth.volume.value = -8;
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-text').textContent = soundEnabled ? '音效開' : '靜音中';
+    }
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        if (typeof Tone === 'undefined') return;
+        if (Tone.context.state !== 'running') Tone.start();
+        initAudio();
+        if (!synth) return;
+        const now = Tone.now();
+        if (type === 'success') {
+          synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '16n', now);
+        } else if (type === 'pop') {
+          synth.triggerAttackRelease('G5', '32n', now);
+        } else if (type === 'wrong') {
+          synth.triggerAttackRelease(['E4', 'Eb4'], '8n', now);
+        }
+      } catch (e) {}
+    }
+
+    function cheerCat(msg) {
+      const speech = document.getElementById('cat-speech');
+      const mascot = document.getElementById('cat-mascot');
+      if (speech) speech.textContent = msg;
+      if (mascot) {
+        mascot.classList.remove('animate-wiggle');
+        void mascot.offsetWidth;
+        mascot.classList.add('animate-wiggle');
+      }
+      playSound('pop');
+    }
+
+    // 輔助函式：在 Canvas 繪製帶白底膠囊的文字，避免與線段重疊
+    function drawPillLabel(ctx, text, x, y, textColor, borderColor = null, bgColor = 'rgba(255,255,255,0.92)') {
+      ctx.save();
+      ctx.font = '900 13.5px "Fredoka", "Noto Sans TC", sans-serif';
+      const metrics = ctx.measureText(text);
+      const padX = 8;
+      const w = metrics.width + padX * 2;
+      const h = 22;
+      const rx = x - w / 2;
+      const ry = y - h / 2;
+      const r = 8;
+
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(rx, ry, w, h, r);
+      } else {
+        ctx.moveTo(rx + r, ry);
+        ctx.lineTo(rx + w - r, ry);
+        ctx.quadraticCurveTo(rx + w, ry, rx + w, ry + r);
+        ctx.lineTo(rx + w, ry + h - r);
+        ctx.quadraticCurveTo(rx + w, ry + h, rx + w - r, ry + h);
+        ctx.lineTo(rx + r, ry + h);
+        ctx.quadraticCurveTo(rx, ry + h, rx, ry + h - r);
+        ctx.lineTo(rx, ry + r);
+        ctx.quadraticCurveTo(rx, ry, rx + r, ry);
+      }
+      ctx.fillStyle = bgColor;
+      ctx.fill();
+      if (borderColor) {
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    function drawGrid(ctx, w, h) {
+      ctx.save();
+      ctx.strokeStyle = '#F1F5F9';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 26) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      ctx.restore();
+    }
+
+    // 輔助函式：繪製頂點與標籤
+    function drawVertices(ctx, list) {
+      list.forEach(v => {
+        ctx.beginPath();
+        ctx.arc(v.pt.x, v.pt.y, 6.2, 0, Math.PI * 2);
+        ctx.fillStyle = v.col;
+        ctx.fill();
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+        ctx.font = '900 16px "Fredoka", "Noto Sans TC", sans-serif';
+        ctx.fillStyle = v.k === 'O' ? '#DC2626' : '#1E293B';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(v.k, v.pt.x + v.ox, v.pt.y + v.oy);
+      });
+    }
+
+    // -------------------- 2. 第一站：認角與 2 倍關係動態觀察 --------------------
+    const introCanvas = document.getElementById('introCanvas');
+    const iCtx = introCanvas.getContext('2d');
+    const iWrapper = document.getElementById('intro-canvas-wrapper');
+
+    let iWidth = 600, iHeight = 380;
+    let introAngleA = 60;
+    const introMarks = { inscribed: true, central: true };
+    const warmState = { 1: false, 2: false, 3: false };
+
+    function toggleIntroMark(key) {
+      playSound('pop');
+      introMarks[key] = !introMarks[key];
+      const btn = document.getElementById(`mark-btn-${key}`);
+      if (key === 'inscribed') {
+        btn.className = introMarks[key]
+          ? 'btn-cute px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-900 font-black text-xs sm:text-sm cursor-pointer'
+          : 'btn-cute px-3.5 py-1.5 rounded-xl bg-white text-slate-500 border border-slate-300 font-black text-xs sm:text-sm cursor-pointer';
+        btn.textContent = introMarks[key] ? '✓ 標出圓周角 ∠A' : '○ 顯示圓周角 ∠A';
+      } else {
+        btn.className = introMarks[key]
+          ? 'btn-cute px-3.5 py-1.5 rounded-xl bg-rose-500 text-white font-black text-xs sm:text-sm cursor-pointer'
+          : 'btn-cute px-3.5 py-1.5 rounded-xl bg-white text-slate-500 border border-slate-300 font-black text-xs sm:text-sm cursor-pointer';
+        btn.textContent = introMarks[key] ? '✓ 標出圓心角 ∠BOC' : '○ 顯示圓心角 ∠BOC';
+      }
+      drawIntroCanvas();
+    }
+
+    function onIntroSliderChange(val) {
+      introAngleA = Number(val);
+      document.getElementById('intro-slider-val').textContent = `${introAngleA}°`;
+      document.getElementById('intro-val-a').textContent = `${introAngleA}°`;
+      document.getElementById('intro-val-boc').textContent = `${introAngleA * 2}°`;
+      drawIntroCanvas();
+    }
+
+    function drawIntroCanvas() {
+      iCtx.clearRect(0, 0, iWidth, iHeight);
+      drawGrid(iCtx, iWidth, iHeight);
+
+      const cx = iWidth / 2;
+      const cy = iHeight / 2 + 8;
+      const R = Math.min(iWidth, iHeight) * 0.36;
+
+      const angA = -Math.PI / 2;
+      const A = { x: cx + R * Math.cos(angA), y: cy + R * Math.sin(angA) };
+      const halfRad = (introAngleA * Math.PI) / 180;
+      const angB = Math.PI / 2 + halfRad;
+      const angC = Math.PI / 2 - halfRad;
+      const B = { x: cx + R * Math.cos(angB), y: cy + R * Math.sin(angB) };
+      const C = { x: cx + R * Math.cos(angC), y: cy + R * Math.sin(angC) };
+
+      iCtx.save();
+      // 外接圓
+      iCtx.beginPath(); iCtx.arc(cx, cy, R, 0, Math.PI * 2);
+      iCtx.strokeStyle = '#CBD5E1'; iCtx.lineWidth = 3; iCtx.stroke();
+
+      // 下方藍色共同對應弧 BC
+      iCtx.beginPath(); iCtx.arc(cx, cy, R, angC, angB, false);
+      iCtx.strokeStyle = '#0EA5E9'; iCtx.lineWidth = 6.5; iCtx.lineCap = 'round'; iCtx.stroke();
+
+      // 淡黃色三角形 ABC
+      iCtx.beginPath(); iCtx.moveTo(A.x, A.y); iCtx.lineTo(B.x, B.y); iCtx.lineTo(C.x, C.y); iCtx.closePath();
+      iCtx.fillStyle = 'rgba(254, 240, 138, 0.48)'; iCtx.fill();
+      iCtx.strokeStyle = '#334155'; iCtx.lineWidth = 2.6; iCtx.lineJoin = 'round'; iCtx.stroke();
+
+      // 圓心角 OB, OC 半徑虛線
+      iCtx.beginPath(); iCtx.moveTo(cx, cy); iCtx.lineTo(B.x, B.y); iCtx.moveTo(cx, cy); iCtx.lineTo(C.x, C.y);
+      iCtx.strokeStyle = '#E11D48'; iCtx.lineWidth = 2.3; iCtx.setLineDash([6, 4]); iCtx.stroke(); iCtx.setLineDash([]);
+
+      // 標示圓周角 ∠A
+      if (introMarks.inscribed) {
+        const angAB = Math.atan2(B.y - A.y, B.x - A.x);
+        const angAC = Math.atan2(C.y - A.y, C.x - A.x);
+        iCtx.beginPath(); iCtx.moveTo(A.x, A.y); iCtx.arc(A.x, A.y, 28, angAC, angAB, false); iCtx.closePath();
+        iCtx.fillStyle = 'rgba(245, 158, 11, 0.32)'; iCtx.fill();
+        iCtx.strokeStyle = '#D97706'; iCtx.lineWidth = 2.2; iCtx.stroke();
+        drawPillLabel(iCtx, `圓周角 ${introAngleA}°`, A.x, A.y + 44, '#B45309', '#F59E0B');
+      }
+
+      // 標示圓心角 ∠BOC
+      if (introMarks.central) {
+        iCtx.beginPath(); iCtx.moveTo(cx, cy); iCtx.arc(cx, cy, 32, angC, angB, false); iCtx.closePath();
+        iCtx.fillStyle = 'rgba(244, 63, 94, 0.25)'; iCtx.fill();
+        iCtx.strokeStyle = '#E11D48'; iCtx.lineWidth = 2.2; iCtx.stroke();
+        drawPillLabel(iCtx, `圓心角 ${introAngleA * 2}°`, cx, cy + 48, '#E11D48', '#FDA4AF');
+      }
+
+      // 底部弧度標籤
+      drawPillLabel(iCtx, `共同面對的藍色弧 BC ＝ ${introAngleA * 2}°`, cx, cy + R + 22, '#0284C7', '#BAE6FD');
+
+      drawVertices(iCtx, [
+        { k: 'A', pt: A, ox: 0, oy: -16, col: '#F59E0B' },
+        { k: 'B', pt: B, ox: -18, oy: 6, col: '#0EA5E9' },
+        { k: 'C', pt: C, ox: 18, oy: 6, col: '#10B981' },
+        { k: 'O', pt: { x: cx, y: cy }, ox: 0, oy: -16, col: '#EF4444' }
+      ]);
+      iCtx.restore();
+    }
+
+    function toggleWarmMenu(num) {
+      playSound('pop');
+      [1, 2, 3].forEach(i => {
+        const m = document.getElementById(`warm-menu-${i}`);
+        if (!m) return;
+        if (i === num) m.classList.toggle('hidden');
+        else m.classList.add('hidden');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      [1, 2, 3].forEach(i => {
+        if (!e.target.closest(`#warm-btn-${i}`) && !e.target.closest(`#warm-menu-${i}`)) {
+          const m = document.getElementById(`warm-menu-${i}`);
+          if (m) m.classList.add('hidden');
+        }
+      });
+    });
+
+    function selectWarm(slot, text, isCorrect) {
+      const btn = document.getElementById(`warm-btn-${slot}`);
+      const val = document.getElementById(`warm-val-${slot}`);
+      const menu = document.getElementById(`warm-menu-${slot}`);
+      const fb = document.getElementById('warm-feedback');
+      const fbIcon = document.getElementById('warm-feedback-icon');
+      const fbText = document.getElementById('warm-feedback-text');
+
+      menu.classList.add('hidden');
+      fb.classList.remove('hidden');
+
+      if (isCorrect) {
+        warmState[slot] = true;
+        playSound('success');
+        if (slot === 3) {
+          val.textContent = `${text} ✓`;
+          btn.className = 'btn-cute px-4 py-1.5 rounded-xl bg-emerald-500 border-2 border-emerald-600 text-white font-black text-base cursor-pointer';
+        } else {
+          val.textContent = `${text} ✓`;
+          btn.className = 'btn-cute px-3.5 py-1 rounded-xl border-2 border-emerald-500 bg-emerald-100 text-emerald-800 font-black text-sm sm:text-base min-w-[115px] cursor-pointer';
+        }
+
+        if (warmState[1] && warmState[2] && warmState[3]) {
+          fb.className = 'rounded-2xl px-4 py-3 font-bold text-sm sm:text-base flex items-center gap-2.5 bg-emerald-100 text-emerald-900 border-2 border-emerald-300 animate-pop';
+          fbIcon.textContent = '🎉';
+          fbText.textContent = '全對啦！記住：「同弧所對的圓心角 ＝ 2 × 圓周角」！';
+          cheerCat('2 倍關係秒懂！繼續往第二站前進！✨');
+        } else {
+          fb.className = 'rounded-2xl px-4 py-3 font-bold text-sm sm:text-base flex items-center gap-2.5 bg-sky-100 text-sky-900 border-2 border-sky-300 animate-pop';
+          fbIcon.textContent = '👍';
+          fbText.textContent = '答對了！再完成其他空格喔！';
+        }
+      } else {
+        playSound('wrong');
+        fb.className = 'rounded-2xl px-4 py-3 font-bold text-sm sm:text-base flex items-center gap-2.5 bg-rose-100 text-rose-900 border-2 border-rose-300 animate-pop';
+        fbIcon.textContent = '🤔';
+        if (slot === 1) fbText.textContent = '頂點 A 在「圓周」上，所以是圓周角喔！';
+        else if (slot === 2) fbText.textContent = '頂點 O 是外接圓的「圓心」，所以是圓心角喔！';
+        else fbText.textContent = '拉拉看滑桿：60° 變 120°，剛好是 2 倍喔！';
+      }
+    }
+
+    // -------------------- 3. 第二站：銳角 / 直角 / 鈍角 分型觀察 --------------------
+    const typeCanvas = document.getElementById('typeCanvas');
+    const tCtx = typeCanvas.getContext('2d');
+    const tWrapper = document.getElementById('type-canvas-wrapper');
+
+    let tWidth = 550, tHeight = 370;
+    let typeMode = 'acute'; // 'acute' | 'right' | 'obtuse'
+    let typeVal = 65;
+
+    function revealInline(elId, btn) {
+      playSound('pop');
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const isHidden = el.classList.contains('hidden');
+      if (isHidden) {
+        el.classList.remove('hidden');
+        btn.textContent = '隱藏算式';
+      } else {
+        el.classList.add('hidden');
+        btn.textContent = '揭曉算式';
+      }
+    }
+
+    function setTypeMode(mode) {
+      playSound('pop');
+      typeMode = mode;
+      const slider = document.getElementById('type-slider');
+      const sliderLabel = document.getElementById('type-slider-label');
+      const badge = document.getElementById('type-badge');
+
+      const tabStyles = {
+        acute: 'bg-emerald-500 text-white',
+        right: 'bg-sky-500 text-white',
+        obtuse: 'bg-rose-500 text-white'
+      };
+
+      ['acute', 'right', 'obtuse'].forEach(m => {
+        const tab = document.getElementById(`type-tab-${m}`);
+        const panel = document.getElementById(`type-panel-${m}`);
+        if (m === mode) {
+          tab.className = `btn-cute py-3.5 px-4 rounded-2xl ${tabStyles[m]} font-black text-base sm:text-lg cursor-pointer flex items-center justify-center gap-2`;
+          panel.classList.remove('hidden');
+        } else {
+          tab.className = 'btn-cute py-3.5 px-4 rounded-2xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-black text-base sm:text-lg cursor-pointer flex items-center justify-center gap-2';
+          panel.classList.add('hidden');
+        }
+      });
+
+      if (mode === 'acute') {
+        slider.min = 30; slider.max = 82; slider.value = 65; typeVal = 65;
+        sliderLabel.innerHTML = '🎛️ 調整 ∠A 度數：<span id="type-slider-val" class="font-display text-2xl text-rose-600">65°</span>';
+        badge.className = 'absolute top-3 left-3 bg-white/95 backdrop-blur px-3.5 py-1.5 rounded-xl border border-emerald-200 text-xs sm:text-sm font-black text-emerald-700 shadow-sm';
+        badge.textContent = '🟢 銳角△：外心 O 在三角形內部';
+      } else if (mode === 'right') {
+        slider.min = 20; slider.max = 70; slider.value = 35; typeVal = 35;
+        sliderLabel.innerHTML = '🎛️ 沿半圓移動頂點 A（∠B）：<span id="type-slider-val" class="font-display text-2xl text-sky-600">35°</span>';
+        badge.className = 'absolute top-3 left-3 bg-white/95 backdrop-blur px-3.5 py-1.5 rounded-xl border border-sky-200 text-xs sm:text-sm font-black text-sky-700 shadow-sm';
+        badge.textContent = '🔵 直角△：外心 O 在斜邊 BC 中點';
+      } else {
+        slider.min = 100; slider.max = 165; slider.value = 110; typeVal = 110;
+        sliderLabel.innerHTML = '🎛️ 調整鈍角 ∠A 度數：<span id="type-slider-val" class="font-display text-2xl text-rose-600">110°</span>';
+        badge.className = 'absolute top-3 left-3 bg-white/95 backdrop-blur px-3.5 py-1.5 rounded-xl border border-rose-200 text-xs sm:text-sm font-black text-rose-700 shadow-sm';
+        badge.textContent = '🔴 鈍角△：外心 O 在三角形外部（紅藍弧）';
+      }
+
+      onTypeSliderChange(typeVal);
+    }
+
+    function onTypeSliderChange(val) {
+      typeVal = Number(val);
+      const valSpan = document.getElementById('type-slider-val');
+      if (valSpan) valSpan.textContent = `${typeVal}°`;
+
+      if (typeMode === 'acute') {
+        document.getElementById('ta-a1').textContent = `${typeVal}°`;
+        document.getElementById('ta-boc1').textContent = `${typeVal * 2}°`;
+        document.getElementById('ta-boc2').textContent = `${typeVal * 2}°`;
+        document.getElementById('ta-a2').textContent = `${typeVal}°`;
+      } else if (typeMode === 'right') {
+        document.getElementById('tr-b').textContent = `${typeVal}°`;
+        document.getElementById('tr-aoc').textContent = `${typeVal * 2}°`;
+      } else {
+        const big = typeVal * 2;
+        const small = 360 - big;
+        document.getElementById('to-eq1').textContent = `${typeVal}° × 2`;
+        document.getElementById('to-big').textContent = `${big}°`;
+        document.getElementById('to-eq2').textContent = `360° − ${big}°`;
+        document.getElementById('to-small').textContent = `${small}°`;
+        document.getElementById('to-boc').textContent = `${small}°`;
+      }
+      drawTypeCanvas();
+    }
+
+    // 繪製第二站三種三角形動態實驗畫布
+    function drawTypeCanvas() {
+      tCtx.clearRect(0, 0, tWidth, tHeight);
+      drawGrid(tCtx, tWidth, tHeight);
+
+      const cx = tWidth / 2;
+      const cy = tHeight / 2 + 12;
+      const R = Math.min(tWidth, tHeight) * 0.35;
+
+      tCtx.save();
+
+      if (typeMode === 'acute') {
+        // 銳角三角形：外心在內部
+        const angA = -Math.PI / 2;
+        const halfRad = (typeVal * Math.PI) / 180;
+        const angB = Math.PI / 2 + halfRad;
+        const angC = Math.PI / 2 - halfRad;
+        const A = { x: cx + R * Math.cos(angA), y: cy + R * Math.sin(angA) };
+        const B = { x: cx + R * Math.cos(angB), y: cy + R * Math.sin(angB) };
+        const C = { x: cx + R * Math.cos(angC), y: cy + R * Math.sin(angC) };
+
+        tCtx.beginPath(); tCtx.arc(cx, cy, R, 0, Math.PI * 2);
+        tCtx.strokeStyle = '#CBD5E1'; tCtx.lineWidth = 3; tCtx.stroke();
+
+        // 藍色弧 BC
+        tCtx.beginPath(); tCtx.arc(cx, cy, R, angC, angB, false);
+        tCtx.strokeStyle = '#0EA5E9'; tCtx.lineWidth = 6; tCtx.lineCap = 'round'; tCtx.stroke();
+
+        // 三角形 ABC
+        tCtx.beginPath(); tCtx.moveTo(A.x, A.y); tCtx.lineTo(B.x, B.y); tCtx.lineTo(C.x, C.y); tCtx.closePath();
+        tCtx.fillStyle = 'rgba(209, 250, 229, 0.55)'; tCtx.fill();
+        tCtx.strokeStyle = '#334155'; tCtx.lineWidth = 2.5; tCtx.lineJoin = 'round'; tCtx.stroke();
+
+        // OB, OC 虛線
+        tCtx.beginPath(); tCtx.moveTo(cx, cy); tCtx.lineTo(B.x, B.y); tCtx.moveTo(cx, cy); tCtx.lineTo(C.x, C.y);
+        tCtx.strokeStyle = '#E11D48'; tCtx.lineWidth = 2.2; tCtx.setLineDash([6, 4]); tCtx.stroke(); tCtx.setLineDash([]);
+
+        // ∠A 扇形
+        const angAB = Math.atan2(B.y - A.y, B.x - A.x);
+        const angAC = Math.atan2(C.y - A.y, C.x - A.x);
+        tCtx.beginPath(); tCtx.moveTo(A.x, A.y); tCtx.arc(A.x, A.y, 26, angAC, angAB, false); tCtx.closePath();
+        tCtx.fillStyle = 'rgba(245, 158, 11, 0.32)'; tCtx.fill();
+        tCtx.strokeStyle = '#D97706'; tCtx.lineWidth = 2; tCtx.stroke();
+
+        // ∠BOC 扇形
+        tCtx.beginPath(); tCtx.moveTo(cx, cy); tCtx.arc(cx, cy, 30, angC, angB, false); tCtx.closePath();
+        tCtx.fillStyle = 'rgba(244, 63, 94, 0.25)'; tCtx.fill();
+        tCtx.strokeStyle = '#E11D48'; tCtx.lineWidth = 2; tCtx.stroke();
+
+        drawPillLabel(tCtx, `∠A = ${typeVal}°`, A.x, A.y + 42, '#B45309', '#F59E0B');
+        drawPillLabel(tCtx, `∠BOC = ${typeVal * 2}°`, cx, cy + 44, '#E11D48', '#FDA4AF');
+        drawPillLabel(tCtx, `弧 BC = ${typeVal * 2}°`, cx, cy + R + 22, '#0284C7', '#BAE6FD');
+
+        drawVertices(tCtx, [
+          { k: 'A', pt: A, ox: 0, oy: -16, col: '#F59E0B' },
+          { k: 'B', pt: B, ox: -18, oy: 6, col: '#0EA5E9' },
+          { k: 'C', pt: C, ox: 18, oy: 6, col: '#10B981' },
+          { k: 'O', pt: { x: cx, y: cy }, ox: 0, oy: -16, col: '#EF4444' }
+        ]);
+      } else if (typeMode === 'right') {
+        // 直角三角形：外心在斜邊 BC 中點，A 沿上半圓移動，∠B = typeVal°
+        const B = { x: cx - R, y: cy };
+        const C = { x: cx + R, y: cy };
+        const angA = -(2 * typeVal * Math.PI) / 180;
+        const A = { x: cx + R * Math.cos(angA), y: cy + R * Math.sin(angA) };
+
+        // 外接圓
+        tCtx.beginPath(); tCtx.arc(cx, cy, R, 0, Math.PI * 2);
+        tCtx.strokeStyle = '#CBD5E1'; tCtx.lineWidth = 3; tCtx.stroke();
+
+        // 下半圓弧 BC = 180°
+        tCtx.beginPath(); tCtx.arc(cx, cy, R, 0, Math.PI, false);
+        tCtx.strokeStyle = '#0EA5E9'; tCtx.lineWidth = 6; tCtx.lineCap = 'round'; tCtx.stroke();
+
+        // 弧 AC (對應 ∠B 與 ∠AOC)
+        tCtx.beginPath(); tCtx.arc(cx, cy, R, angA, 0, false);
+        tCtx.strokeStyle = '#10B981'; tCtx.lineWidth = 6; tCtx.lineCap = 'round'; tCtx.stroke();
+
+        // 直角三角形 ABC
+        tCtx.beginPath(); tCtx.moveTo(A.x, A.y); tCtx.lineTo(B.x, B.y); tCtx.lineTo(C.x, C.y); tCtx.closePath();
+        tCtx.fillStyle = 'rgba(224, 242, 254, 0.65)'; tCtx.fill();
+        tCtx.strokeStyle = '#1E293B'; tCtx.lineWidth = 2.6; tCtx.lineJoin = 'round'; tCtx.stroke();
+
+        // 半徑 OA 虛線
+        tCtx.beginPath(); tCtx.moveTo(cx, cy); tCtx.lineTo(A.x, A.y);
+        tCtx.strokeStyle = '#10B981'; tCtx.lineWidth = 2.2; tCtx.setLineDash([6, 4]); tCtx.stroke(); tCtx.setLineDash([]);
+
+        // 在 A 點畫直角記號
+        const uAB = { x: B.x - A.x, y: B.y - A.y };
+        const lenAB = Math.hypot(uAB.x, uAB.y);
+        uAB.x /= lenAB; uAB.y /= lenAB;
+        const uAC = { x: C.x - A.x, y: C.y - A.y };
+        const lenAC = Math.hypot(uAC.x, uAC.y);
+        uAC.x /= lenAC; uAC.y /= lenAC;
+        const sq = 14;
+        tCtx.beginPath();
+        tCtx.moveTo(A.x + uAB.x * sq, A.y + uAB.y * sq);
+        tCtx.lineTo(A.x + (uAB.x + uAC.x) * sq, A.y + (uAB.y + uAC.y) * sq);
+        tCtx.lineTo(A.x + uAC.x * sq, A.y + uAC.y * sq);
+        tCtx.strokeStyle = '#E11D48'; tCtx.lineWidth = 2.4; tCtx.stroke();
+
+        // 平角 ∠BOC 180° 扇形（下半部）
+        tCtx.beginPath(); tCtx.moveTo(cx, cy); tCtx.arc(cx, cy, 28, 0, Math.PI, false); tCtx.closePath();
+        tCtx.fillStyle = 'rgba(14, 165, 233, 0.25)'; tCtx.fill();
+        tCtx.strokeStyle = '#0284C7'; tCtx.lineWidth = 2; tCtx.stroke();
+
+        // 圓心角 ∠AOC 扇形
+        tCtx.beginPath(); tCtx.moveTo(cx, cy); tCtx.arc(cx, cy, 32, angA, 0, false); tCtx.closePath();
+        tCtx.fillStyle = 'rgba(16, 185, 129, 0.25)'; tCtx.fill();
+        tCtx.strokeStyle = '#059669'; tCtx.lineWidth = 2; tCtx.stroke();
+
+        // 圓周角 ∠B 扇形
+        const angBA = Math.atan2(A.y - B.y, A.x - B.x);
+        tCtx.beginPath(); tCtx.moveTo(B.x, B.y); tCtx.arc(B.x, B.y, 28, angBA, 0, false); tCtx.closePath();
+        tCtx.fillStyle = 'rgba(245, 158, 11, 0.32)'; tCtx.fill();
+        tCtx.strokeStyle = '#D97706'; tCtx.lineWidth = 2; tCtx.stroke();
+
+        // 標籤
+        drawPillLabel(tCtx, '∠A = 90°', A.x + (A.x > cx ? 12 : -12), A.y - 24, '#E11D48', '#FDA4AF');
+        drawPillLabel(tCtx, `∠B = ${typeVal}°`, B.x + 56, B.y - 20, '#B45309', '#F59E0B');
+        drawPillLabel(tCtx, `∠AOC = ${typeVal * 2}°`, cx + 52, cy - 34, '#047857', '#6EE7B7');
+        drawPillLabel(tCtx, '平角 ∠BOC = 180°', cx, cy + 46, '#0369A1', '#7DD3FC');
+
+        drawVertices(tCtx, [
+          { k: 'A', pt: A, ox: 0, oy: -44, col: '#F59E0B' },
+          { k: 'B', pt: B, ox: -18, oy: 4, col: '#0EA5E9' },
+          { k: 'C', pt: C, ox: 18, oy: 4, col: '#10B981' },
+          { k: 'O', pt: { x: cx, y: cy }, ox: 0, oy: 18, col: '#EF4444' }
+        ]);
+      } else {
+        // 鈍角三角形：外心在外部，上方紅小弧 BAC = 360 - 2*typeVal，下方藍大弧 BDC = 2*typeVal
+        const bigDeg = typeVal * 2;
+        const smallDeg = 360 - bigDeg;
+        const halfSmallRad = ((smallDeg / 2) * Math.PI) / 180;
+
+        const angA = -Math.PI / 2;
+        const angB = -Math.PI / 2 - halfSmallRad;
+        const angC = -Math.PI / 2 + halfSmallRad;
+        const A = { x: cx + R * Math.cos(angA), y: cy + R * Math.sin(angA) };
+        const B = { x: cx + R * Math.cos(angB), y: cy + R * Math.sin(angB) };
+        const C = { x: cx + R * Math.cos(angC), y: cy + R * Math.sin(angC) };
+
+        // 下方藍色大弧 BDC
+        tCtx.beginPath(); tCtx.arc(cx, cy, R, angC, angB + Math.PI * 2, false);
+        tCtx.strokeStyle = '#3B82F6'; tCtx.lineWidth = 6.5; tCtx.lineCap = 'round'; tCtx.stroke();
+
+        // 上方紅色小弧 BAC
+        tCtx.beginPath(); tCtx.arc(cx, cy, R, angB, angC, false);
+        tCtx.strokeStyle = '#EF4444'; tCtx.lineWidth = 6.5; tCtx.lineCap = 'round'; tCtx.stroke();
+
+        // 鈍角三角形 ABC
+        tCtx.beginPath(); tCtx.moveTo(A.x, A.y); tCtx.lineTo(B.x, B.y); tCtx.lineTo(C.x, C.y); tCtx.closePath();
+        tCtx.fillStyle = 'rgba(254, 240, 138, 0.62)'; tCtx.fill();
+        tCtx.strokeStyle = '#1E293B'; tCtx.lineWidth = 2.5; tCtx.lineJoin = 'round'; tCtx.stroke();
+
+        // OB, OC 虛線
+        tCtx.beginPath(); tCtx.moveTo(cx, cy); tCtx.lineTo(B.x, B.y); tCtx.moveTo(cx, cy); tCtx.lineTo(C.x, C.y);
+        tCtx.strokeStyle = '#1E293B'; tCtx.lineWidth = 2.2; tCtx.setLineDash([6, 4]); tCtx.stroke(); tCtx.setLineDash([]);
+
+        // 圓心角 ∠BOC 紅色扇形
+        tCtx.beginPath(); tCtx.moveTo(cx, cy); tCtx.arc(cx, cy, 30, angB, angC, false); tCtx.closePath();
+        tCtx.fillStyle = 'rgba(239, 68, 68, 0.28)'; tCtx.fill();
+        tCtx.strokeStyle = '#DC2626'; tCtx.lineWidth = 2; tCtx.stroke();
+
+        // 鈍角 ∠A 扇形
+        const angAB = Math.atan2(B.y - A.y, B.x - A.x);
+        const angAC = Math.atan2(C.y - A.y, C.x - A.x);
+        tCtx.beginPath(); tCtx.moveTo(A.x, A.y); tCtx.arc(A.x, A.y, 24, angAC, angAB, false); tCtx.closePath();
+        tCtx.fillStyle = 'rgba(245, 158, 11, 0.35)'; tCtx.fill();
+        tCtx.strokeStyle = '#D97706'; tCtx.lineWidth = 2; tCtx.stroke();
+
+        // 標籤
+        drawPillLabel(tCtx, `紅小弧 BAC = ${smallDeg}°`, cx, cy - R - 22, '#DC2626', '#FCA5A5');
+        drawPillLabel(tCtx, `鈍角 ∠A = ${typeVal}°`, cx, A.y + 30, '#B45309', '#F59E0B');
+        drawPillLabel(tCtx, `∠BOC = ${smallDeg}°`, cx, cy - 38, '#E11D48', '#FDA4AF');
+        drawPillLabel(tCtx, `藍大弧 BDC = ${bigDeg}°`, cx, cy + R + 22, '#1D4ED8', '#93C5FD');
+
+        drawVertices(tCtx, [
+          { k: 'A', pt: A, ox: -16, oy: -4, col: '#F59E0B' },
+          { k: 'B', pt: B, ox: -18, oy: 4, col: '#3B82F6' },
+          { k: 'C', pt: C, ox: 18, oy: 4, col: '#10B981' },
+          { k: 'O', pt: { x: cx, y: cy }, ox: 0, oy: 18, col: '#EF4444' }
+        ]);
+      }
+
+      tCtx.restore();
+    }
+
+    // -------------------- 4. 第三站：高手秘笈單格/全部切換 + 互動視覺提示圖 --------------------
+    let allSecretsShown = false;
+
+    const secretHintConfigs = {
+      1: {
+        title: '① 銳角△：圓心角 × 2、圓周角 ÷ 2',
+        titleClass: 'text-xs sm:text-sm font-black text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 mb-1.5',
+        catMsg: '銳角△最單純！外心在裡面，直接 × 2 或 ÷ 2 就對了！✨',
+        svg: `
+          <svg viewBox="0 0 260 190" class="w-full max-w-[260px] h-auto">
+            <circle cx="130" cy="96" r="74" fill="none" stroke="#CBD5E1" stroke-width="2.5"/>
+            <path d="M 67,135 A 74,74 0 0,0 193,135" fill="none" stroke="#0EA5E9" stroke-width="5.5" stroke-linecap="round"/>
+            <polygon points="130,22 67,135 193,135" fill="rgba(254, 240, 138, 0.55)" stroke="#334155" stroke-width="2.4" stroke-linejoin="round"/>
+            <line x1="130" y1="96" x2="67" y2="135" stroke="#E11D48" stroke-width="2" stroke-dasharray="5 3"/>
+            <line x1="130" y1="96" x2="193" y2="135" stroke="#E11D48" stroke-width="2" stroke-dasharray="5 3"/>
+            <path d="M 130,22 L 117,45 A 26,26 0 0,0 143,45 Z" fill="rgba(245, 158, 11, 0.35)" stroke="#D97706" stroke-width="1.8"/>
+            <path d="M 130,96 L 106,111 A 28,28 0 0,0 154,111 Z" fill="rgba(244, 63, 94, 0.28)" stroke="#E11D48" stroke-width="1.8"/>
+            <circle cx="130" cy="22" r="4.5" fill="#F59E0B" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="67" cy="135" r="4.5" fill="#0EA5E9" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="193" cy="135" r="4.5" fill="#10B981" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="130" cy="96" r="5" fill="#EF4444" stroke="#FFF" stroke-width="1.5"/>
+            <text x="130" y="15" text-anchor="middle" fill="#B45309" font-size="13" font-weight="900">A (圓周角)</text>
+            <text x="53" y="142" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">B</text>
+            <text x="207" y="142" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">C</text>
+            <text x="130" y="88" text-anchor="middle" fill="#DC2626" font-size="13" font-weight="900">O</text>
+            <rect x="10" y="54" width="54" height="24" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/>
+            <text x="37" y="70" text-anchor="middle" fill="#B45309" font-size="12" font-weight="900">⬇ × 2</text>
+            <rect x="196" y="54" width="54" height="24" rx="10" fill="#E0F2FE" stroke="#0EA5E9" stroke-width="1.8"/>
+            <text x="223" y="70" text-anchor="middle" fill="#0369A1" font-size="12" font-weight="900">⬆ ÷ 2</text>
+            <rect x="85" y="114" width="90" height="20" rx="8" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="1.5"/>
+            <text x="130" y="128" text-anchor="middle" fill="#E11D48" font-size="11.5" font-weight="900">∠BOC ＝ 2∠A</text>
+          </svg>
+        `
+      },
+      2: {
+        title: '② 直角△：斜邊平角 180° ➔ 對面必 90°',
+        titleClass: 'text-xs sm:text-sm font-black text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200 mb-1.5',
+        catMsg: '看到外心在斜邊中點，馬上反射：∠BOC＝180°，∠A＝90°！⚡',
+        svg: `
+          <svg viewBox="0 0 260 190" class="w-full max-w-[260px] h-auto">
+            <circle cx="130" cy="96" r="72" fill="none" stroke="#CBD5E1" stroke-width="2.5"/>
+            <path d="M 58,96 A 72,72 0 0,0 202,96" fill="none" stroke="#0EA5E9" stroke-width="5.5" stroke-linecap="round"/>
+            <polygon points="164,32 58,96 202,96" fill="rgba(224, 242, 254, 0.65)" stroke="#1E293B" stroke-width="2.4" stroke-linejoin="round"/>
+            <polyline points="154,38 160,49 170,43" fill="none" stroke="#E11D48" stroke-width="2.4"/>
+            <path d="M 104,96 A 26,26 0 0,0 156,96 Z" fill="rgba(14, 165, 233, 0.28)" stroke="#0284C7" stroke-width="1.8"/>
+            <circle cx="164" cy="32" r="4.5" fill="#F59E0B" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="58" cy="96" r="4.5" fill="#0EA5E9" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="202" cy="96" r="4.5" fill="#10B981" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="130" cy="96" r="5" fill="#EF4444" stroke="#FFF" stroke-width="1.5"/>
+            <rect x="128" y="6" width="74" height="21" rx="9" fill="#FFE4E6" stroke="#F43F5E" stroke-width="1.6"/>
+            <text x="165" y="21" text-anchor="middle" fill="#E11D48" font-size="12" font-weight="900">∠A ＝ 90°</text>
+            <text x="44" y="101" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">B</text>
+            <text x="216" y="101" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">C</text>
+            <text x="130" y="88" text-anchor="middle" fill="#DC2626" font-size="12" font-weight="900">O (中點)</text>
+            <rect x="65" y="128" width="130" height="22" rx="9" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.6"/>
+            <text x="130" y="143" text-anchor="middle" fill="#0369A1" font-size="12" font-weight="900">平角 ∠BOC ＝ 180°</text>
+          </svg>
+        `
+      },
+      3: {
+        title: '③ 鈍角△：藍大弧 2∠A ➔ 360° 減掉變紅小弧',
+        titleClass: 'text-xs sm:text-sm font-black text-rose-700 bg-rose-50 px-3 py-1 rounded-full border border-rose-200 mb-1.5',
+        catMsg: '鈍角△口訣：先 × 2 找藍大弧，再用 360° 減掉得紅小弧！🔴🔵',
+        svg: `
+          <svg viewBox="0 0 260 190" class="w-full max-w-[260px] h-auto">
+            <path d="M 64,74 A 70,70 0 1,0 196,74" fill="none" stroke="#3B82F6" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M 64,74 A 70,70 0 0,1 196,74" fill="none" stroke="#EF4444" stroke-width="5.5" stroke-linecap="round"/>
+            <polygon points="130,30 64,74 196,74" fill="rgba(254, 240, 138, 0.6)" stroke="#1E293B" stroke-width="2.3" stroke-linejoin="round"/>
+            <line x1="130" y1="100" x2="64" y2="74" stroke="#1E293B" stroke-width="2" stroke-dasharray="5 3"/>
+            <line x1="130" y1="100" x2="196" y2="74" stroke="#1E293B" stroke-width="2" stroke-dasharray="5 3"/>
+            <path d="M 130,100 L 106,90 A 26,26 0 0,1 154,90 Z" fill="rgba(239, 68, 68, 0.25)" stroke="#DC2626" stroke-width="1.8"/>
+            <circle cx="130" cy="30" r="4.5" fill="#F59E0B" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="64" cy="74" r="4.5" fill="#3B82F6" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="196" cy="74" r="4.5" fill="#10B981" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="130" cy="100" r="5" fill="#EF4444" stroke="#FFF" stroke-width="1.5"/>
+            <rect x="86" y="4" width="88" height="20" rx="8" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5"/>
+            <text x="130" y="18" text-anchor="middle" fill="#DC2626" font-size="11" font-weight="900">紅小弧 ＝ ∠BOC</text>
+            <text x="50" y="78" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">B</text>
+            <text x="210" y="78" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">C</text>
+            <text x="130" y="119" text-anchor="middle" fill="#DC2626" font-size="13" font-weight="900">O (外部)</text>
+            <rect x="65" y="148" width="130" height="22" rx="9" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.6"/>
+            <text x="130" y="163" text-anchor="middle" fill="#1D4ED8" font-size="11.5" font-weight="900">藍大弧 ＝ 2 × 鈍角∠A</text>
+          </svg>
+        `
+      },
+      4: {
+        title: '④ 沒給圖陷阱：銳角 A₁ ＋ 鈍角 A₂ ＝ 180°',
+        titleClass: 'text-xs sm:text-sm font-black text-purple-700 bg-purple-50 px-3 py-1 rounded-full border border-purple-200 mb-1.5',
+        catMsg: '題目沒畫圖時要小心！銳角和鈍角兩個答案相加剛好 180° 喔！⚠️',
+        svg: `
+          <svg viewBox="0 0 260 190" class="w-full max-w-[260px] h-auto">
+            <circle cx="130" cy="95" r="70" fill="none" stroke="#A855F7" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <polygon points="130,25 68,128 192,128" fill="rgba(16, 185, 129, 0.14)" stroke="#10B981" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="130,165 68,128 192,128" fill="rgba(244, 63, 94, 0.18)" stroke="#E11D48" stroke-width="2" stroke-linejoin="round"/>
+            <line x1="130" y1="95" x2="68" y2="128" stroke="#7E22CE" stroke-width="2.2"/>
+            <line x1="130" y1="95" x2="192" y2="128" stroke="#7E22CE" stroke-width="2.2"/>
+            <circle cx="130" cy="25" r="5" fill="#10B981" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="130" cy="165" r="5" fill="#E11D48" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="68" cy="128" r="4.5" fill="#334155" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="192" cy="128" r="4.5" fill="#334155" stroke="#FFF" stroke-width="1.5"/>
+            <circle cx="130" cy="95" r="5" fill="#7E22CE" stroke="#FFF" stroke-width="1.5"/>
+            <rect x="85" y="2" width="90" height="20" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+            <text x="130" y="16" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="900">A₁ 銳角 (÷ 2)</text>
+            <rect x="75" y="168" width="110" height="20" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5"/>
+            <text x="130" y="182" text-anchor="middle" fill="#BE123C" font-size="11.5" font-weight="900">A₂ 鈍角 (180°−A₁)</text>
+            <text x="53" y="133" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">B</text>
+            <text x="207" y="133" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">C</text>
+            <text x="130" y="88" text-anchor="middle" fill="#7E22CE" font-size="12" font-weight="900">O</text>
+            <text x="130" y="118" text-anchor="middle" fill="#7E22CE" font-size="11.5" font-weight="900">∠BOC</text>
+          </svg>
+        `
+      }
+    };
+
+    function showSecretHint(num, silent = false) {
+      if (!silent) playSound('pop');
+      const cfg = secretHintConfigs[num];
+      if (!cfg) return;
+
+      const titleEl = document.getElementById('secret-hint-title');
+      const svgEl = document.getElementById('secret-hint-svg');
+      const speechEl = document.getElementById('cat-speech');
+
+      titleEl.className = cfg.titleClass;
+      titleEl.textContent = cfg.title;
+      svgEl.innerHTML = cfg.svg;
+      svgEl.classList.remove('animate-pop');
+      void svgEl.offsetWidth;
+      svgEl.classList.add('animate-pop');
+      if (speechEl) speechEl.textContent = cfg.catMsg;
+
+      const tabActiveStyles = {
+        1: 'btn-cute px-2.5 py-1 rounded-xl bg-emerald-500 text-white font-black text-xs cursor-pointer',
+        2: 'btn-cute px-2.5 py-1 rounded-xl bg-sky-500 text-white font-black text-xs cursor-pointer',
+        3: 'btn-cute px-2.5 py-1 rounded-xl bg-rose-500 text-white font-black text-xs cursor-pointer',
+        4: 'btn-cute px-2.5 py-1 rounded-xl bg-purple-600 text-white font-black text-xs cursor-pointer'
+      };
+      const cardActiveBorders = {
+        1: 'border-emerald-400 ring-2 ring-emerald-200',
+        2: 'border-sky-400 ring-2 ring-sky-200',
+        3: 'border-rose-400 ring-2 ring-rose-200',
+        4: 'border-purple-400 ring-2 ring-purple-200'
+      };
+      const cardNormalBorders = {
+        1: 'border-emerald-200',
+        2: 'border-sky-200',
+        3: 'border-rose-200',
+        4: 'border-purple-200'
+      };
+
+      [1, 2, 3, 4].forEach(i => {
+        const tab = document.getElementById(`hint-tab-${i}`);
+        const card = document.getElementById(`secret-card-${i}`);
+        if (i === num) {
+          tab.className = tabActiveStyles[i];
+          card.className = `bg-cream rounded-2xl p-4 border-2 ${cardActiveBorders[i]} leading-relaxed cursor-pointer transition hover:shadow-md`;
+        } else {
+          tab.className = 'btn-cute px-2.5 py-1 rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 font-black text-xs cursor-pointer';
+          card.className = `bg-cream rounded-2xl p-4 border-2 ${cardNormalBorders[i]} leading-relaxed cursor-pointer transition hover:shadow-md`;
+        }
+      });
+    }
+
+    function toggleSecretBlank(btn, hintNum, e) {
+      if (e) e.stopPropagation();
+      if (hintNum) showSecretHint(hintNum, true);
+      playSound('pop');
+      const ans = btn.getAttribute('data-ans');
+      if (btn.textContent.trim() === '？') {
+        btn.textContent = ans;
+        btn.classList.add('bg-amber-200', 'text-amber-900', 'border-amber-500');
+      } else {
+        btn.textContent = '？';
+        btn.classList.remove('bg-amber-200', 'text-amber-900', 'border-amber-500');
+      }
+    }
+
+    function toggleAllSecrets() {
+      playSound('pop');
+      allSecretsShown = !allSecretsShown;
+      const blanks = document.querySelectorAll('.secret-blank');
+      const btnText = document.getElementById('toggle-secrets-text');
+      blanks.forEach(btn => {
+        if (allSecretsShown) {
+          btn.textContent = btn.getAttribute('data-ans');
+          btn.classList.add('bg-amber-200', 'text-amber-900', 'border-amber-500');
+        } else {
+          btn.textContent = '？';
+          btn.classList.remove('bg-amber-200', 'text-amber-900', 'border-amber-500');
+        }
+      });
+      btnText.textContent = allSecretsShown ? '隱藏全部答案（自我測驗）' : '一鍵顯示全部答案';
+    }
+
+    // -------------------- 5. 第四站：綜合練習（4 關 12 題） --------------------
+    const quizData = {
+      1: [
+        {
+          id: 'Q1', tag: '銳角△ • 求圓心角', badgeColor: 'bg-emerald-500', type: 'acute-forward', centerName: 'O',
+          givenText: '∠A ＝ 71°', askText: '求 ∠BOC ＝ ？',
+          options: ['142°', '132°', '35.5°'], ans: '142°',
+          hint: '∠A 是圓周角，∠BOC 是圓心角，把 71° × 2 看看！',
+          explain: '∠BOC ＝ 71° × 2 ＝ 142°'
+        },
+        {
+          id: 'Q2', tag: '銳角△ • 求圓周角', badgeColor: 'bg-emerald-500', type: 'acute-reverse', centerName: 'P',
+          givenText: '∠BPC ＝ 122°', askText: '求 ∠A ＝ ？',
+          options: ['51°', '61°', '66°'], ans: '61°',
+          hint: '已知大的圓心角，求小的圓周角，用 122° ÷ 2！',
+          explain: 'P 為外心，∠A ＝ 122° ÷ 2 ＝ 61°'
+        },
+        {
+          id: 'Q3', tag: '銳角△ • 小數挑戰', badgeColor: 'bg-amber-500', type: 'acute-forward', centerName: 'O',
+          givenText: '∠A ＝ 79.5°', askText: '求 ∠BOC ＝ ？',
+          options: ['158°', '159°', '160°'], ans: '159°',
+          hint: '0.5 × 2 ＝ 1，79 × 2 ＝ 158，加起來是多少呢？',
+          explain: '∠BOC ＝ 79.5° × 2 ＝ 159°'
+        }
+      ],
+      2: [
+        {
+          id: 'Q4', tag: '直角△ • 求圓周角', badgeColor: 'bg-sky-500', type: 'right-angle', centerName: 'O',
+          givenText: 'O 在斜邊 BC 中點（∠BOC＝180°）', askText: '求 ∠A ＝ ？',
+          options: ['60°', '90°', '180°'], ans: '90°',
+          hint: '平角 180° 所對的圓周角是它的一半喔！',
+          explain: '∠A ＝ 180° ÷ 2 ＝ 90°'
+        },
+        {
+          id: 'Q5', tag: '直角△ • 求圓心角', badgeColor: 'bg-sky-500', type: 'right-aoc', centerName: 'O',
+          givenText: '∠A＝90°、∠B＝35°', askText: '求 ∠AOC ＝ ？',
+          options: ['35°', '70°', '110°'], ans: '70°',
+          hint: '∠AOC 與 ∠B 對到同一段弧 AC，所以 ∠AOC ＝ 2 × ∠B！',
+          explain: '∠AOC ＝ 2 × ∠B ＝ 2 × 35° ＝ 70°'
+        },
+        {
+          id: 'Q6', tag: '直角△ • 求圓周角', badgeColor: 'bg-sky-500', type: 'right-rev', centerName: 'O',
+          givenText: '∠A＝90°、∠AOB＝100°', askText: '求 ∠C ＝ ？',
+          options: ['40°', '50°', '80°'], ans: '50°',
+          hint: '∠C 與 ∠AOB 對到同一段弧 AB，所以 ∠C ＝ ∠AOB ÷ 2！',
+          explain: '∠C ＝ 100° ÷ 2 ＝ 50°'
+        }
+      ],
+      3: [
+        {
+          id: 'Q7', tag: '鈍角△ • 求圓心角', badgeColor: 'bg-rose-500', type: 'obtuse-forward', centerName: 'O',
+          givenText: '∠A ＝ 108°', askText: '求 ∠BOC ＝ ？',
+          options: ['144°', '154°', '216°'], ans: '144°',
+          hint: '① 藍大弧 108°×2＝216° ② 紅小弧 360°−216°＝？',
+          explain: '① 藍大弧＝216° ② 紅小弧＝360°−216°＝144° ➔ ∠BOC＝144°'
+        },
+        {
+          id: 'Q8', tag: '鈍角△ • 求圓心角', badgeColor: 'bg-rose-500', type: 'obtuse-forward', centerName: 'O',
+          givenText: '∠A ＝ 150°', askText: '求 ∠BOC ＝ ？',
+          options: ['30°', '60°', '300°'], ans: '60°',
+          hint: '① 藍大弧 150°×2＝300° ② 360° − 300° ＝ ？',
+          explain: '∠BOC ＝ 360° − 150°×2 ＝ 60°'
+        },
+        {
+          id: 'Q9', tag: '鈍角△ • 求圓周角', badgeColor: 'bg-purple-600', type: 'obtuse-reverse', centerName: 'O',
+          givenText: '∠BOC ＝ 160°', askText: '求鈍角 ∠A ＝ ？',
+          options: ['80°', '100°', '200°'], ans: '100°',
+          hint: '反三步驟：① 紅小弧＝160° ② 藍大弧＝360°−160°＝200° ③ ∠A＝200°÷2！',
+          explain: '∠A ＝ (360° − 160°) ÷ 2 ＝ 100°'
+        }
+      ],
+      4: [
+        {
+          id: 'Q10', tag: '課本隨堂 • 內角和×2', badgeColor: 'bg-purple-600', type: 'two-step', centerName: 'O',
+          givenText: '∠A＝60°、∠C＝70°', askText: '求 ∠AOC ＝ ？',
+          options: ['100°', '120°', '140°'], ans: '100°',
+          hint: '∠AOC 對到的是 ∠B！先用 180° − 60° − 70° 算出 ∠B，再 × 2！',
+          explain: '① ∠B ＝ 180°−60°−70° ＝ 50° ② ∠AOC ＝ 2×50° ＝ 100°'
+        },
+        {
+          id: 'Q11', tag: '基礎GO • 等腰△底角', badgeColor: 'bg-indigo-600', type: 'isosceles', centerName: 'O',
+          givenText: '∠AOB ＝ 100°', askText: '求 ∠OAB ＝ ？',
+          options: ['40°', '50°', '80°'], ans: '40°',
+          hint: 'OA ＝ OB，△OAB 是等腰三角形！用 (180° − 100°) ÷ 2！',
+          explain: '∵ OA ＝ OB，∴ ∠OAB ＝ (180° − 100°) ÷ 2 ＝ 40°'
+        },
+        {
+          id: 'Q12', tag: '習作精熟 • 雙解陷阱', badgeColor: 'bg-fuchsia-600', type: 'dual', centerName: 'O',
+          givenText: '∠BOC ＝ 108°（沒給圖）', askText: '求 ∠A 可能是幾度？',
+          options: ['54°', '54° 或 126°', '54° 或 108°'], ans: '54° 或 126°',
+          hint: '沒給圖要考慮銳角與鈍角！銳角＝108°÷2＝54°，鈍角＝180°−54°＝？',
+          explain: '① 銳角：108°÷2＝54° ② 鈍角：(360°−108°)÷2＝126°'
+        }
+      ]
+    };
+
+    const solvedMap = {};
+    let currentQuizLevel = 1;
+
+    function getMiniSvg(q) {
+      if (q.type.startsWith('acute')) {
+        const isFwd = q.type === 'acute-forward';
+        return `<svg viewBox="0 0 180 155" class="w-40 h-36 mx-auto">
+          <circle cx="90" cy="82" r="64" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/>
+          <polygon points="90,18 32,118 148,118" fill="#FEF9C3" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="90" y1="82" x2="32" y2="118" stroke="#E11D48" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <line x1="90" y1="82" x2="148" y2="118" stroke="#E11D48" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <circle cx="90" cy="82" r="4" fill="#EF4444"/>
+          <text x="90" y="13" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">A</text>
+          <text x="20" y="124" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">B</text>
+          <text x="160" y="124" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">C</text>
+          <text x="90" y="75" text-anchor="middle" fill="#DC2626" font-size="13" font-weight="900">${q.centerName}</text>
+          <text x="90" y="42" text-anchor="middle" fill="${isFwd ? '#D97706' : '#E11D48'}" font-size="12" font-weight="900">${isFwd ? q.givenText.split('＝')[1] : '?'}</text>
+          <text x="90" y="108" text-anchor="middle" fill="${isFwd ? '#E11D48' : '#0284C7'}" font-size="12" font-weight="900">${isFwd ? '?' : q.givenText.split('＝')[1]}</text>
+        </svg>`;
+      } else if (q.type.startsWith('right')) {
+        return `<svg viewBox="0 0 180 155" class="w-40 h-36 mx-auto">
+          <circle cx="90" cy="80" r="60" fill="none" stroke="#38BDF8" stroke-width="2"/>
+          <polygon points="122,29 30,80 150,80" fill="#E0F2FE" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="90" y1="80" x2="122" y2="29" stroke="#10B981" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <circle cx="90" cy="80" r="4.5" fill="#EF4444"/>
+          <text x="125" y="21" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">A</text>
+          <text x="18" y="85" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">B</text>
+          <text x="162" y="85" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">C</text>
+          <text x="90" y="99" text-anchor="middle" fill="#DC2626" font-size="13" font-weight="900">O</text>
+        </svg>`;
+      } else if (q.type === 'two-step') {
+        return `<svg viewBox="0 0 180 155" class="w-40 h-36 mx-auto">
+          <circle cx="90" cy="82" r="64" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/>
+          <polygon points="90,18 32,118 148,118" fill="#F3E8FF" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="90" y1="82" x2="90" y2="18" stroke="#9333EA" stroke-width="2" stroke-dasharray="4 3"/>
+          <line x1="90" y1="82" x2="148" y2="118" stroke="#9333EA" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="90" cy="82" r="4" fill="#9333EA"/>
+          <text x="90" y="13" text-anchor="middle" fill="#1E293B" font-size="12" font-weight="900">A(60°)</text>
+          <text x="20" y="124" text-anchor="middle" fill="#D97706" font-size="13" font-weight="900">B</text>
+          <text x="155" y="124" text-anchor="middle" fill="#1E293B" font-size="12" font-weight="900">C(70°)</text>
+          <text x="79" y="88" text-anchor="middle" fill="#7E22CE" font-size="13" font-weight="900">O</text>
+          <text x="108" y="80" text-anchor="middle" fill="#E11D48" font-size="13" font-weight="900">?</text>
+        </svg>`;
+      } else if (q.type === 'isosceles') {
+        return `<svg viewBox="0 0 180 155" class="w-40 h-36 mx-auto">
+          <circle cx="90" cy="82" r="64" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/>
+          <polygon points="90,18 32,118 148,118" fill="#E0E7FF" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="90" y1="82" x2="90" y2="18" stroke="#4F46E5" stroke-width="2.4"/>
+          <line x1="90" y1="82" x2="32" y2="118" stroke="#4F46E5" stroke-width="2.4"/>
+          <circle cx="90" cy="82" r="4" fill="#4F46E5"/>
+          <text x="90" y="13" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">A</text>
+          <text x="20" y="124" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">B</text>
+          <text x="160" y="124" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">C</text>
+          <text x="101" y="86" text-anchor="middle" fill="#4F46E5" font-size="13" font-weight="900">O</text>
+          <text x="72" y="79" text-anchor="middle" fill="#4F46E5" font-size="11" font-weight="900">100°</text>
+          <text x="79" y="42" text-anchor="middle" fill="#E11D48" font-size="13" font-weight="900">?</text>
+        </svg>`;
+      } else if (q.type === 'dual') {
+        return `<svg viewBox="0 0 180 155" class="w-40 h-36 mx-auto">
+          <circle cx="90" cy="78" r="58" fill="none" stroke="#A855F7" stroke-width="2.2" stroke-dasharray="5 3"/>
+          <line x1="90" y1="78" x2="42" y2="110" stroke="#1E293B" stroke-width="2"/>
+          <line x1="90" y1="78" x2="138" y2="110" stroke="#1E293B" stroke-width="2"/>
+          <circle cx="90" cy="20" r="4.5" fill="#10B981"/>
+          <circle cx="90" cy="136" r="4.5" fill="#E11D48"/>
+          <circle cx="90" cy="78" r="4" fill="#7E22CE"/>
+          <text x="90" y="13" text-anchor="middle" fill="#059669" font-size="11" font-weight="900">A₁ 銳角?</text>
+          <text x="90" y="150" text-anchor="middle" fill="#E11D48" font-size="11" font-weight="900">A₂ 鈍角?</text>
+          <text x="30" y="114" text-anchor="middle" fill="#1E293B" font-size="12" font-weight="900">B</text>
+          <text x="150" y="114" text-anchor="middle" fill="#1E293B" font-size="12" font-weight="900">C</text>
+          <text x="90" y="100" text-anchor="middle" fill="#7E22CE" font-size="12" font-weight="900">108°</text>
+        </svg>`;
+      } else {
+        const isFwd = q.type === 'obtuse-forward';
+        return `<svg viewBox="0 0 180 155" class="w-40 h-36 mx-auto">
+          <path d="M 32,62 A 60,60 0 1,0 148,62" fill="none" stroke="#3B82F6" stroke-width="4.5"/>
+          <path d="M 32,62 A 60,60 0 0,1 148,62" fill="none" stroke="#EF4444" stroke-width="4.5"/>
+          <polygon points="90,22 32,62 148,62" fill="rgba(254, 240, 138, 0.55)" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="90" y1="82" x2="32" y2="62" stroke="#1E293B" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <line x1="90" y1="82" x2="148" y2="62" stroke="#1E293B" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <circle cx="90" cy="82" r="4" fill="#1E293B"/>
+          <text x="90" y="15" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">A</text>
+          <text x="19" y="66" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">B</text>
+          <text x="161" y="66" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">C</text>
+          <text x="90" y="99" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="900">O</text>
+          <text x="90" y="45" text-anchor="middle" fill="${isFwd ? '#D97706' : '#E11D48'}" font-size="12" font-weight="900">${isFwd ? q.givenText.split('＝')[1] : '?'}</text>
+          <text x="90" y="75" text-anchor="middle" fill="${isFwd ? '#E11D48' : '#0284C7'}" font-size="11" font-weight="900">${isFwd ? '?' : q.givenText.split('＝')[1]}</text>
+        </svg>`;
+      }
+    }
+
+    function switchQuizLevel(lvl) {
+      playSound('pop');
+      currentQuizLevel = lvl;
+      const styles = {
+        1: 'bg-emerald-500 text-white',
+        2: 'bg-sky-500 text-white',
+        3: 'bg-rose-500 text-white',
+        4: 'bg-purple-600 text-white'
+      };
+      [1, 2, 3, 4].forEach(i => {
+        const b = document.getElementById(`q-lvl-btn-${i}`);
+        if (i === lvl) {
+          b.className = `btn-cute py-3 px-4 rounded-2xl ${styles[i]} font-black text-base cursor-pointer flex items-center justify-center gap-2`;
+        } else {
+          b.className = 'btn-cute py-3 px-4 rounded-2xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-black text-base cursor-pointer flex items-center justify-center gap-2';
+        }
+      });
+      renderQuizCards();
+    }
+
+    function renderQuizCards() {
+      const container = document.getElementById('quiz-cards-container');
+      const questions = quizData[currentQuizLevel];
+      container.innerHTML = '';
+
+      questions.forEach(q => {
+        const isSolved = !!solvedMap[q.id];
+        const card = document.createElement('div');
+        card.className = 'rounded-3xl border-2 border-purple-200 bg-purple-50/30 p-5 flex flex-col justify-between animate-pop';
+
+        const optionsHtml = q.options.map(opt => {
+          if (isSolved && opt === q.ans) {
+            return `<button disabled class="w-full text-left px-4 py-2.5 rounded-2xl bg-emerald-500 border-2 border-emerald-600 text-white font-black shadow-sm">${opt}  ✓ 答對了！</button>`;
+          }
+          return `<button ${isSolved ? 'disabled' : ''} onclick="checkQuizAns('${q.id}', '${opt}', this)" class="w-full text-left px-4 py-2.5 rounded-2xl bg-white border-2 border-slate-200 hover:border-purple-400 font-black text-slate-700 transition cursor-pointer disabled:opacity-60">${opt}</button>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-3 py-1 rounded-xl ${q.badgeColor} text-white font-black text-xs sm:text-sm">${q.tag}</span>
+              <span class="text-xl">${isSolved ? '⭕' : '❓'}</span>
+            </div>
+            <div class="bg-white rounded-2xl border border-purple-100 p-2 mb-3">
+              ${getMiniSvg(q)}
+            </div>
+            <p class="font-bold text-slate-800 text-base sm:text-lg leading-snug mb-3">
+              ${q.centerName} 點為外心，若 <span class="text-purple-700 font-black">${q.givenText}</span>，${q.askText}
+            </p>
+          </div>
+
+          <div class="space-y-2">${optionsHtml}</div>
+
+          <div class="mt-3">
+            <button onclick="document.getElementById('hint-${q.id}').classList.toggle('hidden'); playSound('pop');" class="text-xs font-black text-amber-700 hover:underline cursor-pointer">
+              💡 卡住了？點我看小提示
+            </button>
+            <div id="hint-${q.id}" class="hidden mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm font-bold text-amber-900">
+              ${q.hint}
+            </div>
+            <div class="${isSolved ? '' : 'hidden'} mt-2 p-3 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-xs sm:text-sm font-black text-emerald-900 animate-pop">
+              ✨ 算式：${q.explain}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function checkQuizAns(qId, choice, btnEl) {
+      const q = quizData[currentQuizLevel].find(item => item.id === qId);
+      if (!q) return;
+
+      if (choice === q.ans) {
+        playSound('success');
+        solvedMap[qId] = true;
+        const total = Object.keys(solvedMap).length;
+        document.getElementById('total-quiz-score').textContent = total;
+        renderQuizCards();
+
+        if (total === 12) {
+          cheerCat('太神啦！12 題全部通關！外心角度大師就是你！🏆');
+          if (typeof confetti === 'function') confetti({ particleCount: 120, spread: 80, origin: { y: 0.65 } });
+        } else {
+          cheerCat('答對囉！算得又快又準！繼續加油！🐾');
+          if (typeof confetti === 'function') confetti({ particleCount: 35, spread: 50, origin: { y: 0.7 } });
+        }
+      } else {
+        playSound('wrong');
+        btnEl.className = 'w-full text-left px-4 py-2.5 rounded-2xl bg-rose-100 border-2 border-rose-400 text-rose-800 font-black transition animate-wiggle';
+        if (!btnEl.textContent.includes('再試試')) btnEl.textContent += ' （再算算看喔！）';
+        document.getElementById(`hint-${qId}`).classList.remove('hidden');
+        cheerCat('沒關係，看看小提示再試一次！💪');
+      }
+    }
+
+    // 畫布自適應尺寸調整
+    function resizeAllCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      const r1 = iWrapper.getBoundingClientRect();
+      iWidth = r1.width; iHeight = r1.height;
+      introCanvas.width = iWidth * dpr; introCanvas.height = iHeight * dpr;
+      iCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawIntroCanvas();
+
+      const r2 = tWrapper.getBoundingClientRect();
+      tWidth = r2.width; tHeight = r2.height;
+      typeCanvas.width = tWidth * dpr; typeCanvas.height = tHeight * dpr;
+      tCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawTypeCanvas();
+    }
+
+    window.addEventListener('resize', resizeAllCanvases);
+    window.addEventListener('load', () => {
+      resizeAllCanvases();
+      showSecretHint(1, true);
+      renderQuizCards();
+    });
+  </script>
+</body>
+</html>
