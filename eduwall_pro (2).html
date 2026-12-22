@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduWall Pro｜超蝦趴互動教學牆</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入 PDF.js (渲染 PDF 第一頁縮圖) 與 Mammoth.js (預覽 .docx 文字內容) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <!-- 引入 Firebase SDK (Compat 版，適合單一 HTML 檔案直接使用) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+    <style>
+        html {
+            font-size: 19px;
+        }
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* 5種內建超蝦趴風格背景 */
+        .theme-cyber {
+            background: radial-gradient(circle at 10% 20%, #1a0b2e 0%, #0f0728 50%, #090418 100%);
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 0, 212, 0.08) 1px, transparent 1px),
+                radial-gradient(circle at 80% 10%, rgba(255, 0, 212, 0.25), transparent 40%),
+                radial-gradient(circle at 20% 90%, rgba(0, 243, 255, 0.25), transparent 40%);
+            background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
+            color: #f8fafc;
+        }
+
+        .theme-aurora {
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #064e3b, #4c1d95);
+            background-size: 400% 400%;
+            animation: auroraBG 15s ease infinite;
+            color: #f8fafc;
+        }
+        @keyframes auroraBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .theme-galaxy {
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            color: #f8fafc;
+            position: relative;
+        }
+        .theme-galaxy::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 90px 40px, #38bdf8, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 160px 120px, #f472b6, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            opacity: 0.55;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .theme-chalkboard {
+            background-color: #1f3b2e;
+            background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 0),
+                              linear-gradient(135deg, rgba(255,255,255,0.04) 0%, transparent 100%);
+            background-size: 20px 20px, 100% 100%;
+            color: #f8fafc;
+        }
+
+        .theme-y2k {
+            background: linear-gradient(135deg, #ff7eb3 0%, #ff758c 25%, #8ec5fc 65%, #e0c3fc 100%);
+            color: #1e1b4b;
+        }
+
+        /* 玻璃擬態頂欄與側邊欄 */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .glass-card {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 32px -12px rgba(0, 0, 0, 0.35);
+        }
+
+        /* 時間軸連接線 */
+        .timeline-line {
+            position: relative;
+        }
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 24px;
+            width: 4px;
+            background: linear-gradient(180deg, #38bdf8, #a855f7, #ec4899);
+            border-radius: 99px;
+        }
+        @media (min-width: 768px) {
+            .timeline-line::before {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.8);
+        }
+
+        /* 分欄模式專用：常駐且清楚的底部橫向拉條（仿 Padlet） */
+        .shelf-scroll {
+            overflow-x: scroll;
+            overflow-y: hidden;
+            width: 100%;
+            min-width: 0;
+            scrollbar-width: auto;
+            scrollbar-color: rgba(255, 255, 255, 0.72) rgba(0, 0, 0, 0.25);
+        }
+        .shelf-scroll::-webkit-scrollbar {
+            height: 12px;
+        }
+        .shelf-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.22);
+            border-radius: 99px;
+            margin: 0 8px;
+        }
+        .shelf-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.68);
+            border-radius: 99px;
+            border: 2px solid rgba(0, 0, 0, 0.15);
+        }
+        .shelf-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        /* 便利貼牆專用：橫向無限延伸 + 常駐底部拉條 */
+        .wall-scroll {
+            overflow-x: auto;
+            overflow-y: auto;
+            width: 100%;
+            min-width: 0;
+            scrollbar-width: auto;
+            scrollbar-color: rgba(255, 255, 255, 0.72) rgba(0, 0, 0, 0.25);
+        }
+        .wall-scroll::-webkit-scrollbar {
+            width: 10px;
+            height: 12px;
+        }
+        .wall-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.22);
+            border-radius: 99px;
+            margin: 0 8px;
+        }
+        .wall-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.68);
+            border-radius: 99px;
+            border: 2px solid rgba(0, 0, 0, 0.15);
+        }
+        .wall-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.92);
+        }
+    </style>
+</head>
+<body id="appBody" class="theme-cyber min-h-screen flex flex-col transition-all duration-500">
+
+    <!-- 隱藏的背景底圖覆蓋層 -->
+    <div id="customBgOverlay" class="fixed inset-0 bg-cover bg-center bg-no-repeat pointer-events-none z-0 hidden"></div>
+    <div id="customBgTint" class="fixed inset-0 bg-black/35 pointer-events-none z-0 hidden"></div>
+
+    <!-- 頂部導覽列 -->
+    <header class="glass-panel sticky top-0 z-30 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div class="flex items-center gap-3">
+            <button id="toggleSidebarBtn" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 transition" title="顯示/隱藏資料夾選單">
+                <i class="fa-solid fa-folder-tree text-lg"></i>
+            </button>
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-fuchsia-500 to-amber-400 flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-sparkles text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 id="currentBoardTitle" class="font-black text-base sm:text-lg tracking-wide leading-tight">載入中...</h1>
+                    <p id="currentBoardMeta" class="text-xs text-cyan-200/90 flex items-center gap-1.5 flex-wrap">
+                        <!-- 學校 / 年級 / 學科 標籤 -->
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中間：排版模式切換 -->
+        <div class="flex items-center bg-black/30 p-1 rounded-xl border border-white/10">
+            <button onclick="setLayout('wall')" id="btn-layout-wall" class="layout-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-grip"></i><span class="hidden sm:inline">便利貼牆</span>
+            </button>
+            <button onclick="setLayout('shelf')" id="btn-layout-shelf" class="layout-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-table-columns"></i><span class="hidden sm:inline">分欄/分組</span>
+            </button>
+            <button onclick="setLayout('timeline')" id="btn-layout-timeline" class="layout-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-timeline"></i><span class="hidden sm:inline">時間軸</span>
+            </button>
+        </div>
+
+        <!-- 右側：風格與操作按鈕 -->
+        <div class="flex items-center gap-2">
+            <button onclick="openShareModal()" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/30 text-emerald-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition" title="分享 QR Code 與連結">
+                <i class="fa-solid fa-qrcode"></i>
+                <span class="hidden md:inline">分享</span>
+            </button>
+            <button onclick="openThemeModal()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-palette text-pink-300"></i>
+                <span class="hidden md:inline">風格與底圖</span>
+            </button>
+            <button onclick="openPostModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-fuchsia-500 hover:from-cyan-400 hover:to-fuchsia-400 text-white text-xs sm:text-sm font-bold shadow-lg shadow-fuchsia-500/30 flex items-center gap-1.5 transition transform hover:scale-105">
+                <i class="fa-solid fa-plus"></i>
+                <span>新增貼文</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主體區：側邊資料夾 + 內容畫布 -->
+    <div class="flex-1 flex relative z-10 overflow-hidden">
+
+        <!-- 左側資料夾側邊欄（分學校 / 年級 / 學科） -->
+        <aside id="sidebar" class="glass-panel text-white w-72 shrink-0 flex flex-col border-r border-white/10 fixed lg:static inset-y-0 left-0 z-40 transform -translate-x-full lg:translate-x-0 transition-all duration-300 pt-16 lg:pt-0">
+            <div class="p-4 border-b border-white/10 flex items-center justify-between">
+                <h2 class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-folder-open text-amber-300"></i> 看板資料夾
+                </h2>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="openFolderModal()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-200 text-xs font-bold border border-cyan-400/30 transition">
+                        <i class="fa-solid fa-plus mr-1"></i>新資料夾
+                    </button>
+                    <button onclick="toggleSidebar(false)" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition" title="隱藏側邊欄">
+                        <i class="fa-solid fa-angles-left text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 搜尋與篩選 -->
+            <div class="p-3 space-y-2 border-b border-white/10">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+                    <input id="folderSearch" oninput="renderSidebar()" type="text" placeholder="搜尋看板、學校、科目..." class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-black/30 border border-white/10 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <select id="filterSchool" onchange="renderSidebar()" class="w-full px-2 py-1.5 rounded-lg bg-black/30 border border-white/10 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                        <option value="">所有學校</option>
+                    </select>
+                    <select id="filterSubject" onchange="renderSidebar()" class="w-full px-2 py-1.5 rounded-lg bg-black/30 border border-white/10 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                        <option value="">所有學科</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 資料夾清單 -->
+            <div id="folderList" class="flex-1 overflow-y-auto p-3 space-y-2">
+                <!-- 由 JS 動態產生 -->
+            </div>
+
+            <!-- 底部重設與提示 -->
+            <div class="p-3 border-t border-white/10 flex flex-col gap-2 text-[11px] text-slate-400">
+                <div class="flex items-center justify-between">
+                    <span id="cloudStatus" class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>連線雲端中...
+                    </span>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+                    <button onclick="exportBackupJSON()" class="hover:text-cyan-300 transition flex items-center gap-1 font-semibold">
+                        <i class="fa-solid fa-download"></i>匯出備份
+                    </button>
+                    <button onclick="resetDemoData()" class="hover:text-rose-400 transition flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-left"></i>重設範例
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 手機版側邊欄遮罩 -->
+        <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden"></div>
+
+        <!-- 右側主畫布 -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <!-- 分欄模式工具列 -->
+            <div id="shelfToolbar" class="hidden px-4 py-2 bg-black/20 border-b border-white/10 flex items-center justify-between gap-2 text-xs text-white/90">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-table-columns text-cyan-300"></i>
+                    <span>分欄 / 分組模式：可左右拖曳下方捲軸或點擊「新增區段」無限向右延伸</span>
+                </div>
+                <button onclick="addShelfColumn()" class="px-3 py-1 rounded-lg bg-sky-600/80 hover:bg-sky-500 text-white font-bold transition flex items-center gap-1">
+                    <i class="fa-solid fa-plus text-[10px]"></i>新增區段
+                </button>
+            </div>
+
+            <!-- 貼文渲染區 -->
+            <div class="flex-1 overflow-auto p-4 sm:p-5">
+                <div id="boardContainer" class="w-full min-w-0 max-w-7xl mx-auto"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 訊息提示 Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900/95 text-white text-xs font-bold border border-white/15 shadow-2xl">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMsg">已完成</span>
+    </div>
+
+    <!-- 新增 / 編輯貼文 Modal -->
+    <div id="postModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-white/15 text-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between sticky top-0 bg-slate-900 z-10">
+                <h3 id="postModalTitle" class="font-black text-base flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-cyan-400"></i>新增貼文</h3>
+                <button onclick="closePostModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="postForm" onsubmit="submitPost(event)" class="p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">標題 *</label>
+                        <input id="postTitle" type="text" required placeholder="例如：《小王子》讀後感" class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">作者 / 座號姓名</label>
+                        <input id="postAuthor" type="text" value="竹輪" placeholder="竹輪" class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">所屬區段 / 分組</label>
+                        <select id="postColumn" class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-300 mb-1">日期（時間軸用）</label>
+                        <input id="postDate" type="date" class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">內文說明</label>
+                    <textarea id="postContent" rows="3" placeholder="寫下你的想法、心得或問題..." class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400"></textarea>
+                </div>
+
+                <!-- 圖片上傳 / 圖片網址 -->
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+                    <label class="block text-xs font-bold text-cyan-300"><i class="fa-regular fa-image mr-1"></i>圖片（網址或上傳）</label>
+                    <input id="postImageUrl" oninput="previewModalImage()" type="url" placeholder="貼上圖片網址 https://..." class="w-full px-3 py-1.5 rounded-lg bg-black/30 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                    <div class="flex items-center gap-2">
+                        <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 text-xs font-bold border border-cyan-400/30 transition">
+                            <i class="fa-solid fa-upload mr-1"></i>上傳圖片
+                            <input type="file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                        </label>
+                        <span id="imageUploadName" class="text-[11px] text-slate-400 truncate"></span>
+                    </div>
+                    <img id="modalImagePreview" class="hidden w-full max-h-40 object-cover rounded-lg border border-white/15">
+                </div>
+
+                <!-- 網頁連結 / YouTube -->
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+                    <label class="block text-xs font-bold text-fuchsia-300"><i class="fa-solid fa-link mr-1"></i>網址 / YouTube 連結（自動抓取預覽與標題）</label>
+                    <input id="postLinkUrl" type="url" placeholder="貼上網址 https://..." class="w-full px-3 py-1.5 rounded-lg bg-black/30 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-400">
+                    <input id="postLinkTitle" type="text" placeholder="連結標題（留空會自動抓取網頁或影片名稱）" class="w-full px-3 py-1.5 rounded-lg bg-black/30 border border-white/15 text-xs focus:outline-none focus:ring-2 focus:ring-fuchsia-400">
+                </div>
+
+                <!-- 檔案附件上傳 -->
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+                    <label class="block text-xs font-bold text-amber-300"><i class="fa-solid fa-paperclip mr-1"></i>上傳檔案（支援 PDF / Word 第一頁真預覽）</label>
+                    <div class="flex items-center gap-2">
+                        <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-xs font-bold border border-amber-400/30 transition">
+                            <i class="fa-solid fa-file-arrow-up mr-1"></i>選擇檔案
+                            <input type="file" onchange="handleFileUpload(event)" class="hidden">
+                        </label>
+                        <span id="fileUploadInfo" class="text-[11px] text-slate-400 truncate">尚未選擇檔案</span>
+                    </div>
+                </div>
+
+                <!-- 便利貼顏色選擇 -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-2">卡片顏色</label>
+                    <div id="colorPicker" class="flex flex-wrap gap-2">
+                        <button type="button" onclick="selectCardColor('bg-white/90 text-slate-900', this)" class="w-8 h-8 rounded-full bg-white ring-2 ring-cyan-400 scale-110 transition"></button>
+                        <button type="button" onclick="selectCardColor('bg-amber-200/95 text-slate-900', this)" class="w-8 h-8 rounded-full bg-amber-200 transition"></button>
+                        <button type="button" onclick="selectCardColor('bg-cyan-200/95 text-slate-900', this)" class="w-8 h-8 rounded-full bg-cyan-200 transition"></button>
+                        <button type="button" onclick="selectCardColor('bg-pink-200/95 text-slate-900', this)" class="w-8 h-8 rounded-full bg-pink-200 transition"></button>
+                        <button type="button" onclick="selectCardColor('bg-emerald-200/95 text-slate-900', this)" class="w-8 h-8 rounded-full bg-emerald-200 transition"></button>
+                        <button type="button" onclick="selectCardColor('bg-violet-200/95 text-slate-900', this)" class="w-8 h-8 rounded-full bg-violet-200 transition"></button>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closePostModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">取消</button>
+                    <button id="postSubmitBtn" type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-fuchsia-500 hover:from-cyan-400 hover:to-fuchsia-400 text-xs font-bold shadow-lg transition">發布貼文</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 風格與底圖 Modal -->
+    <div id="themeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-white/15 text-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+                <h3 class="font-black text-base flex items-center gap-2"><i class="fa-solid fa-palette text-pink-400"></i>風格主題與自訂底圖</h3>
+                <button onclick="closeThemeModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="grid grid-cols-1 gap-2">
+                    <button onclick="applyTheme('theme-cyber')" class="w-full p-3 rounded-xl bg-gradient-to-r from-purple-900 via-indigo-900 to-cyan-900 border border-cyan-400/40 text-left font-bold text-sm hover:scale-[1.02] transition">⚡ 霓虹賽博（Cyberpunk）</button>
+                    <button onclick="applyTheme('theme-aurora')" class="w-full p-3 rounded-xl bg-gradient-to-r from-slate-900 via-emerald-900 to-violet-900 border border-emerald-400/40 text-left font-bold text-sm hover:scale-[1.02] transition">🌌 極光玻璃（Aurora）</button>
+                    <button onclick="applyTheme('theme-galaxy')" class="w-full p-3 rounded-xl bg-gradient-to-r from-slate-950 via-slate-800 to-indigo-950 border border-indigo-400/40 text-left font-bold text-sm hover:scale-[1.02] transition">✨ 星夜銀河（Galaxy）</button>
+                    <button onclick="applyTheme('theme-chalkboard')" class="w-full p-3 rounded-xl bg-[#1f3b2e] border border-emerald-300/40 text-left font-bold text-sm hover:scale-[1.02] transition">🧑‍🏫 溫馨黑板（Chalkboard）</button>
+                    <button onclick="applyTheme('theme-y2k')" class="w-full p-3 rounded-xl bg-gradient-to-r from-pink-400 via-sky-300 to-purple-300 text-slate-900 border border-white/60 text-left font-bold text-sm hover:scale-[1.02] transition">💿 Y2K 潮流漸層</button>
+                </div>
+                <div class="pt-3 border-t border-white/10 space-y-2">
+                    <div class="text-xs font-bold text-slate-300">上傳自己的圖片當作背景底圖</div>
+                    <div class="flex items-center gap-2">
+                        <label class="flex-1 cursor-pointer px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-center text-xs font-bold border border-white/15 transition">
+                            <i class="fa-solid fa-image mr-1"></i>選擇底圖圖片
+                            <input type="file" accept="image/*" onchange="uploadCustomBg(event)" class="hidden">
+                        </label>
+                        <button onclick="clearCustomBg()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 text-xs font-bold border border-rose-400/30 transition">清除底圖</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增資料夾 Modal -->
+    <div id="folderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-white/15 text-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+                <h3 class="font-black text-lg flex items-center gap-2.5"><i class="fa-solid fa-folder-plus text-amber-400"></i>新增看板資料夾</h3>
+                <button onclick="closeFolderModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <form onsubmit="submitFolder(event)" class="p-6 space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-slate-200 mb-1.5">看板名稱 *</label>
+                    <input id="folderTitle" type="text" required placeholder="例如：五上國語第一課討論牆" class="w-full px-4 py-2.5 rounded-xl bg-black/30 border border-white/15 text-base focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-1.5">學校 *</label>
+                        <input id="folderSchool" type="text" required placeholder="陽光國小" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-1.5">年級 *</label>
+                        <input id="folderGrade" type="text" required placeholder="五年級" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-200 mb-1.5">學科 *</label>
+                        <input id="folderSubject" type="text" required placeholder="國語" class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-3">
+                    <button type="button" onclick="closeFolderModal()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-bold transition">取消</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-sm font-bold shadow-lg transition">建立資料夾</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 新增 / 重新命名區段 Modal -->
+    <div id="columnModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-white/15 text-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+                <h3 id="columnModalTitle" class="font-black text-lg flex items-center gap-2.5"><i class="fa-solid fa-layer-group text-cyan-400"></i> 新增區段</h3>
+                <button onclick="closeColumnModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <form onsubmit="submitColumnModal(event)" class="p-6 space-y-5">
+                <input id="columnNameInput" type="text" required placeholder="輸入區段名稱（例如：L1 習作）" class="w-full px-4 py-2.5 rounded-xl bg-black/30 border border-white/15 text-base focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                <div class="flex justify-end gap-3">
+                    <button type="button" onclick="closeColumnModal()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-bold transition">取消</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-sm font-bold shadow-lg transition">確定</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 分享 QR Code Modal -->
+    <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+        <div class="bg-slate-900 border border-white/15 text-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+                <h3 class="font-black text-lg flex items-center gap-2.5"><i class="fa-solid fa-qrcode text-emerald-400"></i>分享教學牆</h3>
+                <button onclick="closeShareModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <div class="p-6 flex flex-col items-center gap-4 text-center">
+                <p class="text-sm text-slate-300">請學生用平板或手機掃描下方 QR Code 即可直接進入</p>
+                <div class="p-4 bg-white rounded-2xl shadow-xl">
+                    <img id="shareQrImg" src="" alt="QR Code" class="w-52 h-52 object-contain">
+                </div>
+                <div class="w-full flex gap-2">
+                    <input id="shareUrlInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-xs text-slate-200 focus:outline-none">
+                    <button type="button" onclick="copyShareUrl()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold transition shrink-0">複製網址</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 貼文放大閱讀燈箱 Modal -->
+    <div id="postZoomModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div id="postZoomCard" class="rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closePostZoom()" class="sticky top-0 float-right w-10 h-10 rounded-full bg-black/15 hover:bg-black/30 flex items-center justify-center transition" title="關閉">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div id="postZoomContent"></div>
+        </div>
+    </div>
+
+    <!-- 全螢幕檔案預覽燈箱 Modal -->
+    <div id="previewModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/90 backdrop-blur-md">
+        <div class="px-4 py-3 border-b border-white/15 flex items-center justify-between gap-3 text-white bg-slate-900/80">
+            <div class="flex items-center gap-2 min-w-0">
+                <i class="fa-solid fa-eye text-cyan-400"></i>
+                <h3 id="previewTitle" class="font-bold text-sm truncate">檔案預覽</h3>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a id="previewGoogleBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-brands fa-google"></i>Google 預覽
+                </a>
+                <button onclick="printPreview()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-print"></i>列印
+                </button>
+                <a id="previewDownloadBtn" href="#" download class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-download"></i>下載
+                </a>
+                <button onclick="closePreviewModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-rose-500/80 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <!-- 預覽內容區 -->
+        <div id="previewBody" class="flex-1 overflow-auto bg-slate-800/50 p-4 flex items-center justify-center">
+            <!-- 由 JS 動態放入 PDF iframe / Word 預覽 / 網址縮圖 -->
+        </div>
+    </div>
+
+    <script>
+        // ===== Firebase 雲端資料庫設定 =====
+        const firebaseConfig = {
+            apiKey: "AIzaSyC9PHo3AVFoO692E3HDhpYPh5GssBzP_PY",
+            authDomain: "eduwall-pro.firebaseapp.com",
+            projectId: "eduwall-pro",
+            storageBucket: "eduwall-pro.firebasestorage.app",
+            messagingSenderId: "425691326144",
+            appId: "1:425691326144:web:8c3dd6bd44f31e33c8af25",
+            measurementId: "G-S4MDE644KQ"
+        };
+
+        let db = null;
+        let storage = null;
+        let cloudReady = false;
+        const CLOUD_DOC_PATH = 'eduwall/main';
+
+        // ===== 核心狀態與預設範例資料 =====
+        const STORAGE_KEY = 'eduwall_pro_state_v1';
+        const defaultData = {
+            theme: 'theme-cyber',
+            customBg: null,
+            layout: 'shelf',
+            activeBoardId: 'board-1',
+            boards: [
+                {
+                    id: 'board-1',
+                    title: '五上國語第一課討論牆',
+                    school: '陽光國小',
+                    grade: '五年級',
+                    subject: '國語',
+                    columns: ['第一組', '第二組', '第三組'],
+                    posts: [
+                        {
+                            id: 'p-1',
+                            title: '我們這組的共讀金句',
+                            author: '竹輪',
+                            column: '第一組',
+                            date: '2026-12-17',
+                            content: '「每個人心中都有一盞燈，只要願意分享，整間教室就會亮起來。」',
+                            image: null,
+                            imageName: null,
+                            linkUrl: null,
+                            linkTitle: null,
+                            file: null,
+                            color: 'bg-pink-200/95 text-slate-900',
+                            likes: 5,
+                            rating: 4,
+                            comments: []
+                        }
+                    ]
+                }
+            ]
+        };
+
+        let state = JSON.parse(JSON.stringify(defaultData));
+        let selectedCardColor = 'bg-white/90 text-slate-900';
+        let uploadedImageData = null;
+        let uploadedImageName = null;
+        let uploadedFileData = null;
+        let editingPostId = null;
+        const fileMemoryStore = {};
+
+        function getActiveBoard() {
+            let board = state.boards.find(b => b.id === state.activeBoardId);
+            if (!board && state.boards.length > 0) {
+                board = state.boards[0];
+                state.activeBoardId = board.id;
+            }
+            return board || defaultData.boards[0];
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('localStorage 儲存失敗:', e);
+            }
+            syncToCloud();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2200);
+        }
+
+        function toggleSidebar(forceState) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (!sidebar) return;
+            const isMobile = window.innerWidth < 1024;
+            if (isMobile) {
+                const open = forceState !== undefined ? forceState : sidebar.classList.contains('-translate-x-full');
+                sidebar.classList.toggle('-translate-x-full', !open);
+                if (backdrop) backdrop.classList.toggle('hidden', !open);
+            } else {
+                const shouldHide = forceState === false ? true : (forceState === true ? false : !sidebar.classList.contains('lg:hidden'));
+                sidebar.classList.toggle('lg:hidden', shouldHide);
+            }
+        }
+
+        function init() {
+            // 1. 先秒讀本機快取，讓畫面 0.01 秒立刻出現
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.boards) && parsed.boards.length > 0) {
+                        state = parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn('讀取本機快取失敗:', e);
+            }
+
+            if (!state.layout) state.layout = 'shelf';
+            // 關鍵修正：啟動時傳入 skipSave = true，避免開網頁就誤觸 syncToCloud()
+            applyTheme(state.theme || 'theme-cyber', false, true);
+            if (state.customBg) showCustomBg(state.customBg);
+            updateLayoutButtons();
+            populateFilters();
+            renderSidebar();
+            renderBoard();
+
+            // 綁定左上角資料夾切換按鈕
+            const toggleBtn = document.getElementById('toggleSidebarBtn');
+            if (toggleBtn) toggleBtn.addEventListener('click', () => toggleSidebar());
+
+            // 2. 啟動 Firebase 極速雲端連線（純 REST API，徹底免除 30 秒 SDK 握手）
+            initFirebase();
+        }
+
+        function updateCloudStatus(text, colorClass) {
+            const el = document.getElementById('cloudStatus');
+            if (!el) return;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${colorClass}"></span>${text}`;
+        }
+
+        function initFirebase() {
+            // 初始化 Firebase Storage 供檔案上傳使用，但資料庫完全改走極速 REST API
+            try {
+                if (window.firebase) {
+                    if (!firebase.apps.length) {
+                        firebase.initializeApp(firebaseConfig);
+                    }
+                    storage = firebase.storage();
+                }
+            } catch (e) {
+                console.warn('Storage 初始化略過:', e);
+            }
+
+            cloudReady = true;
+            // 立即執行一次極速抓取（通常 0.2～0.5 秒亮綠燈）
+            fetchCloudDocFast();
+
+            // 每 15 秒背景悄悄同步一次最新貼文（不阻塞畫面）
+            clearInterval(window.__cloudPollTimer);
+            window.__cloudPollTimer = setInterval(() => {
+                if (!window.__isSyncing) fetchCloudDocFast(true);
+            }, 15000);
+        }
+
+        // 透過 Firestore REST API 極速讀取（加上 4 秒超時保護，絕不乾等 30 秒）
+        async function fetchCloudDocFast(isBackground = false) {
+            const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${CLOUD_DOC_PATH}?key=${firebaseConfig.apiKey}`;
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+            try {
+                const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+                clearTimeout(timeoutId);
+                if (res.ok) {
+                    const data = await res.json();
+                    const payloadField = data?.fields?.jsonPayload?.stringValue;
+                    if (payloadField) {
+                        const remote = JSON.parse(payloadField);
+                        if (remote && Array.isArray(remote.boards) && remote.boards.length > 0) {
+                            state.boards = remote.boards;
+                            if (remote.theme) state.theme = remote.theme;
+                            if (remote.customBg !== undefined) state.customBg = remote.customBg;
+                            if (!state.boards.some(b => b.id === state.activeBoardId)) {
+                                state.activeBoardId = state.boards[0].id;
+                            }
+                            applyTheme(state.theme, false, true);
+                            if (state.customBg) showCustomBg(state.customBg);
+                            populateFilters();
+                            renderSidebar();
+                            renderBoard();
+                            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+                        }
+                    }
+                    updateCloudStatus('雲端已連線（極速同步）', 'bg-emerald-400');
+                } else if (res.status === 404) {
+                    await syncToCloud();
+                    updateCloudStatus('雲端已初始化', 'bg-emerald-400');
+                } else {
+                    if (!isBackground) updateCloudStatus(`單機模式（雲端錯誤 ${res.status}）`, 'bg-amber-400');
+                }
+            } catch (err) {
+                clearTimeout(timeoutId);
+                if (!isBackground) {
+                    updateCloudStatus('已載入本機快取（離線可用）', 'bg-amber-400');
+                }
+            }
+        }
+
+        // 透過 Firestore REST API 極速寫入（不阻塞畫面，約 0.2～0.5 秒完成）
+        async function syncToCloud() {
+            if (!cloudReady) return;
+            window.__isSyncing = true;
+            updateCloudStatus('正在儲存至雲端...', 'bg-amber-400 animate-pulse');
+            const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${CLOUD_DOC_PATH}?key=${firebaseConfig.apiKey}`;
+            const payload = JSON.stringify({
+                boards: state.boards,
+                theme: state.theme,
+                customBg: state.customBg || null,
+                updatedAt: Date.now()
+            });
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+            try {
+                const res = await fetch(url, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    signal: controller.signal,
+                    body: JSON.stringify({
+                        fields: {
+                            jsonPayload: { stringValue: payload },
+                            updatedAt: { integerValue: String(Date.now()) }
+                        }
+                    })
+                });
+                clearTimeout(timeoutId);
+                if (res.ok) {
+                    updateCloudStatus('已同步至雲端', 'bg-emerald-400');
+                } else {
+                    updateCloudStatus(`單機模式（寫入錯誤 ${res.status}）`, 'bg-rose-400');
+                }
+            } catch (err) {
+                clearTimeout(timeoutId);
+                updateCloudStatus('已暫存本機（稍後同步）', 'bg-amber-400');
+            } finally {
+                window.__isSyncing = false;
+            }
+        }
+
+        // ===== 篩選與資料夾側邊欄 =====
+        function populateFilters() {
+            const schoolSel = document.getElementById('filterSchool');
+            const subjectSel = document.getElementById('filterSubject');
+            const schools = [...new Set(state.boards.map(b => b.school))];
+            const subjects = [...new Set(state.boards.map(b => b.subject))];
+
+            const currentSchool = schoolSel.value;
+            const currentSubject = subjectSel.value;
+
+            schoolSel.innerHTML = `<option value="">所有學校</option>` + schools.map(s => `<option value="${s}">${s}</option>`).join('');
+            subjectSel.innerHTML = `<option value="">所有學科</option>` + subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+
+            schoolSel.value = currentSchool;
+            subjectSel.value = currentSubject;
+        }
+
+        function renderSidebar() {
+            const list = document.getElementById('folderList');
+            const kw = document.getElementById('folderSearch').value.trim().toLowerCase();
+            const fSchool = document.getElementById('filterSchool').value;
+            const fSubject = document.getElementById('filterSubject').value;
+
+            const filtered = state.boards.filter(b => {
+                const matchKw = !kw || [b.title, b.school, b.grade, b.subject].some(v => v.toLowerCase().includes(kw));
+                const matchSchool = !fSchool || b.school === fSchool;
+                const matchSubject = !fSubject || b.subject === fSubject;
+                return matchKw && matchSchool && matchSubject;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">找不到符合的資料夾</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.map(b => {
+                const active = b.id === state.activeBoardId;
+                return `
+                    <div onclick="switchBoard('${b.id}')" role="button" tabindex="0" class="w-full text-left p-3 rounded-xl border transition flex flex-col gap-1.5 cursor-pointer group ${
+                        active 
+                        ? 'bg-gradient-to-r from-cyan-500/30 to-fuchsia-500/30 border-cyan-400/60 shadow-lg' 
+                        : 'bg-white/5 hover:bg-white/10 border-white/10'
+                    }">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-sm truncate flex-1">${b.title}</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/15">${b.posts.length} 則</span>
+                                <button type="button" onclick="deleteBoard(event, '${b.id}')" class="w-6 h-6 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/20 flex items-center justify-center transition" title="刪除資料夾">
+                                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1 text-[10px]">
+                            <span class="px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-100">${b.school}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/30 text-emerald-100">${b.grade}</span>
+                            <span class="px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-100">${b.subject}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteBoard(e, id) {
+            e.stopPropagation();
+            if (state.boards.length <= 1) {
+                showToast('至少需要保留一個看板資料夾');
+                return;
+            }
+            const target = state.boards.find(b => b.id === id);
+            if (!target) return;
+            state.boards = state.boards.filter(b => b.id !== id);
+            if (state.activeBoardId === id) {
+                state.activeBoardId = state.boards[0].id;
+            }
+            saveState();
+            populateFilters();
+            renderSidebar();
+            renderBoard();
+            showToast(`已刪除資料夾「${target.title}」`);
+        }
+
+        function switchBoard(id) {
+            state.activeBoardId = id;
+            saveState();
+            renderSidebar();
+            renderBoard();
+            toggleSidebar(false);
+        }
+
+        // ===== 排版模式 =====
+        function setLayout(layout) {
+            state.layout = layout;
+            saveState();
+            updateLayoutButtons();
+            renderBoard();
+        }
+
+        function updateLayoutButtons() {
+            ['wall', 'shelf', 'timeline'].forEach(l => {
+                const btn = document.getElementById(`btn-layout-${l}`);
+                if (state.layout === l) {
+                    btn.className = 'layout-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 bg-gradient-to-r from-cyan-500 to-fuchsia-500 text-white shadow';
+                } else {
+                    btn.className = 'layout-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-slate-200 hover:bg-white/10';
+                }
+            });
+            document.getElementById('shelfToolbar').classList.toggle('hidden', state.layout !== 'shelf');
+        }
+
+        // ===== 渲染主畫布 =====
+        function renderBoard() {
+            const board = getActiveBoard();
+            document.getElementById('currentBoardTitle').textContent = board.title;
+            document.getElementById('currentBoardMeta').innerHTML = `
+                <span class="px-1.5 py-0.5 rounded bg-white/15">${board.school}</span>
+                <span class="px-1.5 py-0.5 rounded bg-white/15">${board.grade}</span>
+                <span class="px-1.5 py-0.5 rounded bg-white/15">${board.subject}</span>
+            `;
+
+            const container = document.getElementById('boardContainer');
+            if (state.layout === 'wall') {
+                container.className = 'w-full min-w-0';
+                container.innerHTML = renderWallLayout(board);
+            } else if (state.layout === 'shelf') {
+                container.className = 'w-full min-w-0';
+                container.innerHTML = renderShelfLayout(board);
+            } else {
+                container.className = 'w-full min-w-0 max-w-7xl mx-auto';
+                container.innerHTML = renderTimelineLayout(board);
+            }
+        }
+
+        function renderPostCard(post) {
+            const stars = [1, 2, 3, 4, 5].map(num => `
+                <button onclick="ratePost('${post.id}', ${num})" class="text-xs sm:text-sm transition transform hover:scale-125 ${num <= (post.rating || 0) ? 'text-amber-400' : 'text-slate-400/50'}">
+                    <i class="fa-solid fa-star"></i>
+                </button>
+            `).join('');
+
+            // 圖片下方自動顯示檔名（若有上傳檔名或可從網址解析）
+            let displayImageName = post.imageName || '';
+            if (!displayImageName && post.image && post.image.startsWith('http')) {
+                try {
+                    const lastSeg = new URL(post.image).pathname.split('/').pop();
+                    if (lastSeg && lastSeg.includes('.')) displayImageName = decodeURIComponent(lastSeg);
+                } catch (e) {}
+            }
+            const imageHtml = post.image ? `
+                <div class="mb-3">
+                    <div class="rounded-xl overflow-hidden border border-black/10 bg-black/5">
+                        <img src="${post.image}" alt="${post.title}" class="w-full max-h-56 object-cover hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/600x400/1e293b/ffffff?text=Image+Preview'">
+                    </div>
+                    ${displayImageName ? `<div class="mt-1.5 px-0.5 text-[11px] font-medium opacity-70 truncate flex items-center gap-1.5" title="${displayImageName}"><i class="fa-regular fa-image text-[10px] opacity-80"></i><span>${displayImageName}</span></div>` : ''}
+                </div>
+            ` : '';
+
+            // 解析 YouTube 影片 ID（若為 YouTube 網址則顯示高清封面與播放鈕）
+            let ytId = null;
+            if (post.linkUrl) {
+                const ytMatch = post.linkUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+                if (ytMatch) ytId = ytMatch[1];
+            }
+
+            // Padlet 風格：滿版網址 / YouTube 預覽卡片 + 左下角膠囊標籤（自動顯示網域名稱）
+            let linkBadge = '網頁';
+            if (ytId) {
+                linkBadge = 'YouTube';
+            } else if (post.linkUrl) {
+                try {
+                    linkBadge = new URL(post.linkUrl).hostname.replace(/^www\./, '');
+                } catch (err) {
+                    linkBadge = '網頁';
+                }
+            }
+            const linkHtml = post.linkUrl ? `
+                <a href="${post.linkUrl}" target="_blank" rel="noopener noreferrer" class="block mb-3 group">
+                    <div class="relative w-full h-44 rounded-xl overflow-hidden bg-slate-800/30 border border-black/10 shadow-sm">
+                        <img src="${ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : `https://api.microlink.io/?url=${encodeURIComponent(post.linkUrl)}&screenshot=true&meta=false&embed=screenshot.url`}"
+                             alt="${post.linkTitle || '網頁預覽'}"
+                             class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300"
+                             onerror="this.src='https://placehold.co/600x360/1e293b/94a3b8?text=Web+Preview'">
+                        ${ytId ? `
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition">
+                            <div class="w-12 h-12 rounded-full bg-black/75 text-white flex items-center justify-center shadow-xl border border-white/20">
+                                <i class="fa-solid fa-play text-lg ml-0.5"></i>
+                            </div>
+                        </div>` : ''}
+                        <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-md bg-white/95 text-slate-800 text-[11px] font-bold shadow-md">
+                            ${linkBadge}
+                        </span>
+                    </div>
+                    <div class="mt-1.5 px-0.5 text-xs font-medium opacity-75 truncate" title="${post.linkTitle || post.linkUrl}">${post.linkTitle || post.linkUrl}</div>
+                </a>
+            ` : '';
+
+            // 判斷檔案類型標籤
+            let fileBadge = 'FILE';
+            if (post.file) {
+                const lower = post.file.name.toLowerCase();
+                if (lower.endsWith('.pdf')) fileBadge = 'PDF';
+                else if (lower.match(/\.docx?$/)) fileBadge = 'Word';
+                else if (lower.match(/\.pptx?$/)) fileBadge = 'PPT';
+                else if (lower.match(/\.xlsx?$/)) fileBadge = 'Excel';
+            }
+
+            // Padlet 風格：滿版檔案第一頁縮圖 + 左下角膠囊標籤
+            const filePreviewArea = post.file ? (
+                post.file.thumbUrl
+                ? `<img src="${post.file.thumbUrl}" class="w-full h-full object-cover object-top group-hover:scale-105 transition duration-300">`
+                : (post.file.previewSnippet
+                    ? `<div class="w-full h-full bg-white text-slate-800 p-3.5 text-[11px] leading-relaxed overflow-hidden text-left relative font-serif">${post.file.previewSnippet}<div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white to-transparent"></div></div>`
+                    : `<div class="w-full h-full bg-slate-100 text-slate-500 flex flex-col items-center justify-center gap-2">
+                           <i class="fa-solid ${fileBadge === 'PDF' ? 'fa-file-pdf text-rose-500' : (fileBadge === 'Word' ? 'fa-file-word text-blue-600' : 'fa-file-lines text-amber-500')} text-4xl"></i>
+                           <span class="text-[11px] font-semibold">點擊開啟預覽</span>
+                       </div>`)
+            ) : '';
+
+            const fileHtml = post.file ? `
+                <button type="button" onclick="openFilePreview('${post.id}')" class="w-full text-left block mb-3 group">
+                    <div class="relative w-full h-44 rounded-xl overflow-hidden bg-white border border-black/10 shadow-sm">
+                        ${filePreviewArea}
+                        <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-md bg-white/95 text-slate-800 text-[11px] font-bold shadow-md border border-black/5">
+                            ${fileBadge}
+                        </span>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between gap-2 text-xs">
+                        <span class="font-medium opacity-80 truncate" title="${post.file.name}">${post.file.name}</span>
+                        <span class="text-[10px] opacity-60 shrink-0">${post.file.size || ''}</span>
+                    </div>
+                </button>
+            ` : '';
+
+            const commentsHtml = (post.comments || []).map(c => `
+                <div class="text-xs bg-black/10 rounded-lg p-2">
+                    <div class="flex justify-between font-bold opacity-80 mb-0.5">
+                        <span>${c.author}</span>
+                        <span class="text-[10px]">${c.time}</span>
+                    </div>
+                    <div>${c.text}</div>
+                </div>
+            `).join('');
+
+            return `
+                <article class="glass-card rounded-2xl p-4 shadow-xl ${post.color || 'bg-white/90 text-slate-900'} flex flex-col">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[11px] opacity-70 font-semibold flex items-center gap-1.5 flex-wrap">
+                                <i class="fa-solid fa-user-circle"></i> ${post.author || '竹輪'}
+                                <span>•</span>
+                                <span>${post.date || ''}</span>
+                            </div>
+                            <h3 class="font-black text-base leading-snug mt-0.5">${post.title}</h3>
+                        </div>
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            <button onclick="openPostZoom('${post.id}')" class="opacity-50 hover:opacity-100 hover:text-cyan-600 transition p-1" title="放大閱讀">
+                                <i class="fa-solid fa-up-right-and-down-left-from-center text-xs"></i>
+                            </button>
+                            <button onclick="openEditPostModal('${post.id}')" class="opacity-50 hover:opacity-100 hover:text-amber-600 transition p-1" title="編輯貼文">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                            <button onclick="deletePost('${post.id}')" class="opacity-40 hover:opacity-100 hover:text-rose-500 transition p-1" title="刪除貼文">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    ${imageHtml}
+                    ${post.content ? `<p class="text-sm leading-relaxed mb-3 whitespace-pre-wrap">${post.content}</p>` : ''}
+                    ${linkHtml}
+                    ${fileHtml}
+                    <div class="flex items-center justify-between pt-2.5 mt-auto border-t border-black/10">
+                        <div class="flex items-center gap-2">
+                            <button onclick="likePost('${post.id}')" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 text-xs font-bold transition">
+                                <i class="fa-solid fa-heart"></i><span>${post.likes || 0}</span>
+                            </button>
+                            <button onclick="toggleComments('${post.id}')" class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/10 hover:bg-black/20 text-xs font-bold transition">
+                                <i class="fa-regular fa-comment-dots"></i><span>${(post.comments || []).length}</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-0.5" title="給予星級評分">
+                            ${stars}
+                        </div>
+                    </div>
+                    <div id="comments-${post.id}" class="hidden mt-3 pt-2.5 border-t border-black/10 space-y-2">
+                        <div class="space-y-1.5 max-h-36 overflow-y-auto">${commentsHtml || '<div class="text-[11px] opacity-60 text-center py-1">還沒有留言，快來搶頭香！</div>'}</div>
+                        <form onsubmit="addComment(event, '${post.id}')" class="flex gap-1.5">
+                            <input name="commentText" type="text" required placeholder="寫下留言回饋..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-black/10 text-xs focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-700 transition">送出</button>
+                        </form>
+                    </div>
+                </article>
+            `;
+        }
+
+        async function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const sizeKB = Math.round(file.size / 1024);
+            const sizeStr = sizeKB > 1024 ? (sizeKB / 1024).toFixed(1) + ' MB' : sizeKB + ' KB';
+            document.getElementById('fileUploadInfo').textContent = `正在處理並上傳：${file.name} (${sizeStr})...`;
+
+            const blobUrl = URL.createObjectURL(file);
+            const fileKey = 'f-' + Date.now();
+            fileMemoryStore[fileKey] = { blobUrl, type: file.type, name: file.name };
+
+            let finalFileUrl = blobUrl;
+            let thumbUrl = null;
+            let previewSnippet = null;
+            let previewHtml = null;
+
+            // 若已啟用 Firebase Storage，自動上傳取得公開網址（解鎖 Google 線上預覽！）
+            if (cloudReady && storage) {
+                try {
+                    const storageRef = storage.ref(`eduwall_files/${Date.now()}_${file.name}`);
+                    const snap = await storageRef.put(file);
+                    finalFileUrl = await snap.ref.getDownloadURL();
+                } catch (uploadErr) {
+                    console.warn('雲端上傳檔案失敗（請確認已開啟 Firebase Storage），改用單機預覽:', uploadErr);
+                }
+            }
+
+            const lowerName = file.name.toLowerCase();
+            try {
+                if (lowerName.endsWith('.pdf') && window.pdfjsLib) {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    const page = await pdf.getPage(1);
+                    const viewport = page.getViewport({ scale: 1.0 });
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    await page.render({ canvasContext: ctx, viewport }).promise;
+                    thumbUrl = canvas.toDataURL('image/jpeg', 0.75);
+                } else if (lowerName.endsWith('.docx') && window.mammoth) {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const result = await mammoth.convertToHtml({ arrayBuffer });
+                    previewHtml = result.value;
+                    const tmp = document.createElement('div');
+                    tmp.innerHTML = previewHtml;
+                    previewSnippet = tmp.textContent.trim().slice(0, 220) || '（Word 文件已就緒，點擊可預覽完整內容）';
+                }
+            } catch (err) {
+                console.warn('產生檔案預覽失敗', err);
+            }
+
+            uploadedFileData = {
+                name: file.name,
+                size: sizeStr,
+                type: file.type,
+                fileKey,
+                url: finalFileUrl,
+                thumbUrl,
+                previewSnippet,
+                previewHtml
+            };
+            const isCloud = finalFileUrl.startsWith('http');
+            document.getElementById('fileUploadInfo').textContent = `${isCloud ? '☁️ 已上傳雲端：' : '已就緒：'}${file.name} (${sizeStr})`;
+        }
+
+        // ===== 全螢幕檔案預覽燈箱 =====
+        function openFilePreview(postId) {
+            const board = getActiveBoard();
+            const post = board.posts.find(p => p.id === postId);
+            if (!post || !post.file) return;
+
+            const f = post.file;
+            const mem = f.fileKey ? fileMemoryStore[f.fileKey] : null;
+            const fileUrl = mem ? mem.blobUrl : (f.url || '#');
+
+            document.getElementById('previewTitle').textContent = f.name;
+            const dlBtn = document.getElementById('previewDownloadBtn');
+            dlBtn.href = fileUrl;
+            dlBtn.download = f.name;
+
+            const googleBtn = document.getElementById('previewGoogleBtn');
+            if (fileUrl.startsWith('http://') || fileUrl.startsWith('https://')) {
+                googleBtn.href = `https://docs.google.com/gview?url=${encodeURIComponent(fileUrl)}&embedded=false`;
+                googleBtn.classList.remove('hidden');
+            } else {
+                googleBtn.classList.add('hidden');
+            }
+
+            const body = document.getElementById('previewBody');
+            const lowerName = f.name.toLowerCase();
+
+            if (lowerName.endsWith('.pdf') && fileUrl !== '#') {
+                body.innerHTML = `<iframe src="${fileUrl}" class="w-full h-full rounded-xl bg-white"></iframe>`;
+            } else if (f.previewHtml) {
+                body.innerHTML = `<div class="w-full max-w-3xl h-full overflow-y-auto bg-white text-slate-900 rounded-xl p-6 sm:p-8 shadow-inner prose prose-sm max-w-none">${f.previewHtml}</div>`;
+            } else if (f.thumbUrl) {
+                body.innerHTML = `<img src="${f.thumbUrl}" class="max-h-full max-w-full rounded-xl shadow-lg bg-white">`;
+            } else {
+                body.innerHTML = `
+                    <div class="text-center text-slate-200 max-w-md space-y-3 p-6">
+                        <i class="fa-solid fa-file-lines text-6xl text-amber-400"></i>
+                        <div class="font-bold text-lg">${f.name}</div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            此檔案目前為單機暫存模式，無法直接送給 Google 線上檢視器預覽。<br>
+                            未來串接雲端資料庫（Firebase Storage）取得公開網址後，右上角就會自動出現「Google 預覽」按鈕！
+                        </p>
+                    </div>
+                `;
+            }
+
+            const modal = document.getElementById('previewModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePreviewModal() {
+            const modal = document.getElementById('previewModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('previewBody').innerHTML = '';
+        }
+
+        function printPreview() {
+            window.print();
+        }
+
+        function renderWallLayout(board) {
+            if (board.posts.length === 0) {
+                return `<div class="text-center py-20 text-white/80"><i class="fa-solid fa-note-sticky text-5xl mb-3 opacity-50"></i><p class="font-bold">這個看板還是空的，點擊右上角「新增貼文」開始吧！</p></div>`;
+            }
+            // 使用固定寬度欄流 (grid-flow-col) 搭配 wall-scroll，讓便利貼牆可無限向右延伸並常駐底部左右拉條
+            return `
+                <div class="wall-scroll pb-4 h-[calc(100vh-115px)]">
+                    <div class="grid grid-flow-col auto-cols-[300px] sm:auto-cols-[320px] gap-4 items-start min-w-max pr-6">
+                        ${board.posts.map(renderPostCard).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderShelfLayout(board) {
+            const cols = board.columns && board.columns.length ? board.columns : ['未分類'];
+            return `
+                <div id="shelfScrollContainer" class="shelf-scroll flex items-start gap-4 pb-4 h-[calc(100vh-155px)]">
+                    ${cols.map((col, idx) => {
+                        const colPosts = board.posts.filter(p => (p.column || cols[0]) === col);
+                        return `
+                            <section class="w-[300px] sm:w-[320px] shrink-0 max-h-full flex flex-col gap-3">
+                                <!-- 區段標題列 + ⋮ 選單 (加上 relative z-30 確保下拉選單永遠浮在最上層) -->
+                                <div class="relative z-30 flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-sky-700/85 backdrop-blur-md text-white font-bold text-sm shadow-lg border border-white/15">
+                                    <span class="truncate pr-2">${col}</span>
+                                    <button type="button" onclick="toggleColumnMenu(event, ${idx})" class="w-7 h-7 rounded-lg hover:bg-white/20 flex items-center justify-center transition shrink-0" title="區段選項">
+                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                    </button>
+                                    <!-- 下拉選單 -->
+                                    <div id="col-menu-${idx}" onclick="event.stopPropagation()" class="col-menu hidden absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-slate-900/95 backdrop-blur-xl border border-white/15 shadow-2xl py-1.5 z-50 text-xs font-medium text-slate-100">
+                                        <button type="button" onclick="closeAllColumnMenus(); openPostModal('${col.replace(/'/g, "\\'")}')" class="w-full px-3.5 py-2 text-left hover:bg-white/10 flex items-center gap-2.5">
+                                            <i class="fa-solid fa-plus w-4 text-center"></i>新增貼文
+                                        </button>
+                                        <div class="my-1 border-t border-white/10"></div>
+                                        <button type="button" onclick="insertShelfColumn(${idx}, 'left')" class="w-full px-3.5 py-2 text-left hover:bg-white/10 flex items-center gap-2.5">
+                                            <i class="fa-solid fa-arrow-left w-4 text-center"></i>新增左側區段
+                                        </button>
+                                        <button type="button" onclick="insertShelfColumn(${idx}, 'right')" class="w-full px-3.5 py-2 text-left hover:bg-white/10 flex items-center gap-2.5">
+                                            <i class="fa-solid fa-arrow-right w-4 text-center"></i>新增右側區段
+                                        </button>
+                                        <button type="button" onclick="moveShelfColumn(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-full px-3.5 py-2 text-left hover:bg-white/10 flex items-center gap-2.5 disabled:opacity-30">
+                                            <i class="fa-solid fa-angles-left w-4 text-center"></i>將區段向左移
+                                        </button>
+                                        <button type="button" onclick="moveShelfColumn(${idx}, 1)" ${idx === cols.length - 1 ? 'disabled' : ''} class="w-full px-3.5 py-2 text-left hover:bg-white/10 flex items-center gap-2.5 disabled:opacity-30">
+                                            <i class="fa-solid fa-angles-right w-4 text-center"></i>將區段向右移
+                                        </button>
+                                        <div class="my-1 border-t border-white/10"></div>
+                                        <button type="button" onclick="renameShelfColumn(${idx})" class="w-full px-3.5 py-2 text-left hover:bg-white/10 flex items-center gap-2.5">
+                                            <i class="fa-solid fa-pen w-4 text-center"></i>重新命名區段
+                                        </button>
+                                        <button type="button" onclick="copyColumnName('${col.replace(/'/g, "\\'")}')" class="w-full px-3.5 py-2 text-left hover:bg-white/10 flex items-center gap-2.5">
+                                            <i class="fa-regular fa-copy w-4 text-center"></i>複製區段名稱
+                                        </button>
+                                        <div class="my-1 border-t border-white/10"></div>
+                                        <button type="button" onclick="deleteShelfColumn(${idx})" class="w-full px-3.5 py-2 text-left hover:bg-rose-500/20 text-rose-400 flex items-center gap-2.5">
+                                            <i class="fa-solid fa-trash-can w-4 text-center"></i>刪除區段
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- 簡潔的 + 新增貼文按鈕 -->
+                                <button type="button" onclick="openPostModal('${col.replace(/'/g, "\\'")}')" class="relative z-10 w-full py-2 rounded-xl bg-slate-900/60 hover:bg-slate-900/80 text-white border border-slate-900/30 text-base font-bold transition shadow-md backdrop-blur-sm flex items-center justify-center" title="在此區段新增貼文">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+
+                                <!-- 該區段貼文垂直捲動區 -->
+                                <div class="relative z-0 flex-1 overflow-y-auto pr-1 space-y-3 pb-2">
+                                    ${colPosts.map(renderPostCard).join('')}
+                                </div>
+                            </section>
+                        `;
+                    }).join('')}
+
+                    <!-- 最右側：新增區段按鈕 -->
+                    <div class="shrink-0 pr-6 pt-1">
+                        <button type="button" onclick="addShelfColumn()" class="px-5 py-2.5 rounded-xl bg-sky-700/80 hover:bg-sky-600 text-white font-bold text-sm shadow-lg border border-white/15 flex items-center gap-2 transition whitespace-nowrap">
+                            <i class="fa-solid fa-plus"></i>新增區段
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ===== 區段（分欄）下拉選單控制 =====
+        function toggleColumnMenu(e, idx) {
+            e.stopPropagation();
+            const target = document.getElementById(`col-menu-${idx}`);
+            const isHidden = target.classList.contains('hidden');
+            closeAllColumnMenus();
+            if (isHidden) target.classList.remove('hidden');
+        }
+
+        function closeAllColumnMenus() {
+            document.querySelectorAll('.col-menu').forEach(el => el.classList.add('hidden'));
+        }
+
+        document.addEventListener('click', closeAllColumnMenus);
+
+        let columnModalAction = { mode: 'add', idx: -1 };
+
+        function openColumnModal(mode, idx = -1, defaultValue = '') {
+            columnModalAction = { mode, idx };
+            const titleEl = document.getElementById('columnModalTitle');
+            if (mode === 'rename') {
+                titleEl.innerHTML = '<i class="fa-solid fa-pen text-cyan-400"></i> 重新命名區段';
+            } else if (mode === 'left') {
+                titleEl.innerHTML = '<i class="fa-solid fa-arrow-left text-cyan-400"></i> 新增左側區段';
+            } else if (mode === 'right') {
+                titleEl.innerHTML = '<i class="fa-solid fa-arrow-right text-cyan-400"></i> 新增右側區段';
+            } else {
+                titleEl.innerHTML = '<i class="fa-solid fa-layer-group text-cyan-400"></i> 新增區段';
+            }
+            const input = document.getElementById('columnNameInput');
+            input.value = defaultValue;
+            const modal = document.getElementById('columnModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeColumnModal() {
+            const modal = document.getElementById('columnModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitColumnModal(e) {
+            e.preventDefault();
+            const name = document.getElementById('columnNameInput').value.trim();
+            if (!name) return;
+            const board = getActiveBoard();
+            const { mode, idx } = columnModalAction;
+
+            if (mode === 'add') {
+                board.columns.push(name);
+                saveState();
+                renderBoard();
+                showToast(`已新增區段「${name}」`);
+                setTimeout(() => {
+                    const sc = document.getElementById('shelfScrollContainer');
+                    if (sc) sc.scrollTo({ left: sc.scrollWidth, behavior: 'smooth' });
+                }, 60);
+            } else if (mode === 'left') {
+                board.columns.splice(idx, 0, name);
+                saveState();
+                renderBoard();
+                showToast(`已在左側新增「${name}」`);
+            } else if (mode === 'right') {
+                board.columns.splice(idx + 1, 0, name);
+                saveState();
+                renderBoard();
+                showToast(`已在右側新增「${name}」`);
+            } else if (mode === 'rename') {
+                const oldName = board.columns[idx];
+                board.columns[idx] = name;
+                board.posts.forEach(p => {
+                    if (p.column === oldName) p.column = name;
+                });
+                saveState();
+                renderBoard();
+                showToast(`已重新命名為「${name}」`);
+            }
+            closeColumnModal();
+        }
+
+        function insertShelfColumn(idx, side) {
+            closeAllColumnMenus();
+            openColumnModal(side, idx);
+        }
+
+        function moveShelfColumn(idx, dir) {
+            closeAllColumnMenus();
+            const board = getActiveBoard();
+            const target = idx + dir;
+            if (target < 0 || target >= board.columns.length) return;
+            const temp = board.columns[idx];
+            board.columns[idx] = board.columns[target];
+            board.columns[target] = temp;
+            saveState();
+            renderBoard();
+        }
+
+        function renameShelfColumn(idx) {
+            closeAllColumnMenus();
+            const board = getActiveBoard();
+            openColumnModal('rename', idx, board.columns[idx]);
+        }
+
+        function copyColumnName(name) {
+            closeAllColumnMenus();
+            const ta = document.createElement('textarea');
+            ta.value = name;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(`已複製「${name}」`);
+        }
+
+        function deleteShelfColumn(idx) {
+            closeAllColumnMenus();
+            const board = getActiveBoard();
+            const colName = board.columns[idx];
+            if (board.columns.length <= 1) {
+                showToast('至少需要保留一個區段');
+                return;
+            }
+            board.columns.splice(idx, 1);
+            saveState();
+            renderBoard();
+            showToast(`已刪除區段「${colName}」`);
+        }
+
+        function renderTimelineLayout(board) {
+            const sorted = [...board.posts].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            if (sorted.length === 0) {
+                return `<div class="text-center py-20 text-white/80 font-bold">目前沒有貼文可排列時間軸</div>`;
+            }
+            return `
+                <div class="timeline-line py-4 space-y-8">
+                    ${sorted.map((post, idx) => `
+                        <div class="relative flex flex-col md:flex-row ${idx % 2 === 0 ? 'md:flex-row-reverse' : ''} items-start md:items-center gap-4 pl-12 md:pl-0">
+                            <div class="w-full md:w-[46%]">
+                                ${renderPostCard(post)}
+                            </div>
+                            <div class="absolute left-3.5 md:left-1/2 md:-translate-x-1/2 w-6 h-6 rounded-full bg-gradient-to-tr from-cyan-400 to-fuchsia-500 border-4 border-slate-900 shadow-lg z-10"></div>
+                            <div class="hidden md:block w-[46%] ${idx % 2 === 0 ? 'text-right' : 'text-left'}">
+                                <span class="inline-block px-3 py-1 rounded-full bg-black/40 border border-white/20 text-white text-xs font-bold">
+                                    <i class="fa-regular fa-calendar mr-1 text-cyan-300"></i>${post.date || '未指定日期'}
+                                </span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // ===== 互動功能 =====
+        function likePost(id) {
+            const board = getActiveBoard();
+            const post = board.posts.find(p => p.id === id);
+            if (!post) return;
+            post.likes = (post.likes || 0) + 1;
+            saveState();
+            renderBoard();
+        }
+        // ===== 新增 / 編輯貼文彈窗 =====
+        function openPostModal(defaultCol = '') {
+            editingPostId = null;
+            document.getElementById('postModalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square text-cyan-400"></i>新增貼文';
+            document.getElementById('postSubmitBtn').textContent = '發布貼文';
+
+            const board = getActiveBoard();
+            const sel = document.getElementById('postColumn');
+            sel.innerHTML = (board.columns.length ? board.columns : ['未分類']).map(c => `<option value="${c}">${c}</option>`).join('');
+            if (defaultCol) sel.value = defaultCol;
+
+            document.getElementById('postDate').value = new Date().toISOString().split('T')[0];
+            uploadedImageData = null;
+            uploadedImageName = null;
+            uploadedFileData = null;
+            document.getElementById('imageUploadName').textContent = '';
+            document.getElementById('fileUploadInfo').textContent = '尚未選擇檔案';
+            document.getElementById('modalImagePreview').classList.add('hidden');
+            document.getElementById('postForm').reset();
+            document.getElementById('postAuthor').value = '竹輪';
+            document.getElementById('postDate').value = new Date().toISOString().split('T')[0];
+            if (defaultCol) sel.value = defaultCol;
+
+            const modal = document.getElementById('postModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openEditPostModal(postId) {
+            const board = getActiveBoard();
+            const post = board.posts.find(p => p.id === postId);
+            if (!post) return;
+
+            editingPostId = postId;
+            document.getElementById('postModalTitle').innerHTML = '<i class="fa-solid fa-pen text-amber-400"></i>編輯貼文';
+            document.getElementById('postSubmitBtn').textContent = '儲存修改';
+
+            const sel = document.getElementById('postColumn');
+            sel.innerHTML = (board.columns.length ? board.columns : ['未分類']).map(c => `<option value="${c}">${c}</option>`).join('');
+            sel.value = post.column || (board.columns[0] || '未分類');
+
+            document.getElementById('postTitle').value = post.title || '';
+            document.getElementById('postAuthor').value = post.author || '竹輪';
+            document.getElementById('postDate').value = post.date || '';
+            document.getElementById('postContent').value = post.content || '';
+            document.getElementById('postLinkUrl').value = post.linkUrl || '';
+            document.getElementById('postLinkTitle').value = post.linkTitle || '';
+            document.getElementById('postImageUrl').value = (post.image && post.image.startsWith('http')) ? post.image : '';
+            uploadedImageData = (post.image && !post.image.startsWith('http')) ? post.image : null;
+            uploadedImageName = post.imageName || null;
+            uploadedFileData = post.file || null;
+            document.getElementById('imageUploadName').textContent = post.imageName || '';
+            document.getElementById('fileUploadInfo').textContent = post.file ? `目前附件：${post.file.name}` : '尚未選擇檔案';
+
+            const preview = document.getElementById('modalImagePreview');
+            if (post.image) {
+                preview.src = post.image;
+                preview.classList.remove('hidden');
+            } else {
+                preview.classList.add('hidden');
+            }
+
+            selectedCardColor = post.color || 'bg-white/90 text-slate-900';
+
+            const modal = document.getElementById('postModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePostModal() {
+            const modal = document.getElementById('postModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectCardColor(colorClass) {
+            selectedCardColor = colorClass;
+            const buttons = document.querySelectorAll('#colorPicker button');
+            buttons.forEach(btn => btn.classList.remove('ring-2', 'ring-cyan-400', 'scale-110'));
+            event.currentTarget.classList.add('ring-2', 'ring-cyan-400', 'scale-110');
+        }
+
+        function previewModalImage() {
+            const url = document.getElementById('postImageUrl').value.trim();
+            const preview = document.getElementById('modalImagePreview');
+            if (url) {
+                preview.src = url;
+                preview.classList.remove('hidden');
+            } else if (!uploadedImageData) {
+                preview.classList.add('hidden');
+            }
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            uploadedImageName = file.name;
+            document.getElementById('imageUploadName').textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                uploadedImageData = ev.target.result;
+                const preview = document.getElementById('modalImagePreview');
+                preview.src = uploadedImageData;
+                preview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function fetchAutoLinkTitle(url) {
+            try {
+                // 優先用 noembed 抓取 YouTube 等影片標題
+                const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(url)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.title) return data.title;
+                }
+            } catch (err) {}
+            try {
+                // 一般網頁使用 microlink 抓取網頁 <title>
+                const res2 = await fetch(`https://api.microlink.io/?url=${encodeURIComponent(url)}&meta=true`);
+                if (res2.ok) {
+                    const data2 = await res2.json();
+                    if (data2 && data2.data && data2.data.title) return data2.data.title;
+                }
+            } catch (err) {}
+            return null;
+        }
+
+        function submitPost(e) {
+            e.preventDefault();
+            const board = getActiveBoard();
+            const imgUrl = document.getElementById('postImageUrl').value.trim();
+            const linkUrl = document.getElementById('postLinkUrl').value.trim() || null;
+            const manualLinkTitle = document.getElementById('postLinkTitle').value.trim() || null;
+
+            if (editingPostId) {
+                const target = board.posts.find(p => p.id === editingPostId);
+                if (target) {
+                    target.title = document.getElementById('postTitle').value.trim();
+                    target.author = document.getElementById('postAuthor').value.trim() || '竹輪';
+                    target.column = document.getElementById('postColumn').value;
+                    target.date = document.getElementById('postDate').value;
+                    target.content = document.getElementById('postContent').value.trim();
+                    target.image = uploadedImageData || imgUrl || null;
+                    target.imageName = uploadedImageData ? uploadedImageName : null;
+                    target.linkUrl = linkUrl;
+                    target.linkTitle = manualLinkTitle;
+                    target.file = uploadedFileData || null;
+                    target.color = selectedCardColor;
+                    saveState();
+                    renderSidebar();
+                    renderBoard();
+                    closePostModal();
+                    showToast('貼文已更新！');
+                    if (linkUrl && !manualLinkTitle) {
+                        fetchAutoLinkTitle(linkUrl).then(autoTitle => {
+                            if (autoTitle) {
+                                target.linkTitle = autoTitle;
+                                saveState();
+                                renderBoard();
+                            }
+                        });
+                    }
+                    editingPostId = null;
+                    return;
+                }
+            }
+
+            const newPost = {
+                id: 'p-' + Date.now(),
+                title: document.getElementById('postTitle').value.trim(),
+                author: document.getElementById('postAuthor').value.trim() || '竹輪',
+                column: document.getElementById('postColumn').value,
+                date: document.getElementById('postDate').value,
+                content: document.getElementById('postContent').value.trim(),
+                image: uploadedImageData || imgUrl || null,
+                imageName: uploadedImageData ? uploadedImageName : null,
+                linkUrl: linkUrl,
+                linkTitle: manualLinkTitle,
+                file: uploadedFileData || null,
+                color: selectedCardColor,
+                likes: 0,
+                rating: 0,
+                comments: []
+            };
+            board.posts.unshift(newPost);
+            saveState();
+            renderSidebar();
+            renderBoard();
+            closePostModal();
+            showToast('貼文已發布！');
+
+            // 若有網址但未填標題，背景自動抓取 YouTube 影片名稱或網頁標題
+            if (linkUrl && !manualLinkTitle) {
+                fetchAutoLinkTitle(linkUrl).then(autoTitle => {
+                    if (autoTitle) {
+                        newPost.linkTitle = autoTitle;
+                        saveState();
+                        renderBoard();
+                    }
+                });
+            }
+        }
+
+        // ===== 風格主題切換與自訂底圖 =====
+        function openThemeModal() {
+            const modal = document.getElementById('themeModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeThemeModal() {
+            const modal = document.getElementById('themeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function applyTheme(themeClass, showMsg = true, skipSave = false) {
+            const body = document.getElementById('appBody');
+            body.classList.remove('theme-cyber', 'theme-aurora', 'theme-galaxy', 'theme-chalkboard', 'theme-y2k');
+            body.classList.add(themeClass);
+            state.theme = themeClass;
+            if (!skipSave) saveState();
+            if (showMsg) {
+                showToast('已切換風格主題！');
+                closeThemeModal();
+            }
+        }
+
+        function uploadCustomBg(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                state.customBg = ev.target.result;
+                showCustomBg(state.customBg);
+                saveState();
+                showToast('已套用自訂背景底圖！');
+                closeThemeModal();
+            };
+            reader.readAsDataURL(file);
+        }
+        function showCustomBg(dataUrl) {
+            const overlay = document.getElementById('customBgOverlay');
+            const tint = document.getElementById('customBgTint');
+            overlay.style.backgroundImage = `url('${dataUrl}')`;
+            overlay.classList.remove('hidden');
+            tint.classList.remove('hidden');
+        }
+        function clearCustomBg() {
+            state.customBg = null;
+            document.getElementById('customBgOverlay').classList.add('hidden');
+            document.getElementById('customBgTint').classList.add('hidden');
+            saveState();
+            showToast('已清除自訂底圖');
+        }
+
+        // ===== 新增資料夾 =====
+        function openFolderModal() {
+            const modal = document.getElementById('folderModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeFolderModal() {
+            const modal = document.getElementById('folderModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function submitFolder(e) {
+            e.preventDefault();
+            const newBoard = {
+                id: 'board-' + Date.now(),
+                title: document.getElementById('folderTitle').value.trim(),
+                school: document.getElementById('folderSchool').value.trim(),
+                grade: document.getElementById('folderGrade').value.trim(),
+                subject: document.getElementById('folderSubject').value.trim(),
+                columns: ['第一組', '第二組', '第三組'],
+                posts: []
+            };
+            state.boards.unshift(newBoard);
+            state.activeBoardId = newBoard.id;
+            saveState();
+            populateFilters();
+            renderSidebar();
+            renderBoard();
+            closeFolderModal();
+            e.target.reset();
+            showToast(`已建立「${newBoard.title}」資料夾！`);
+        }
+
+        function resetDemoData() {
+            localStorage.removeItem(STORAGE_KEY);
+            state = JSON.parse(JSON.stringify(defaultData));
+            clearCustomBg();
+            applyTheme(state.theme, false);
+            populateFilters();
+            renderSidebar();
+            renderBoard();
+            showToast('已重設為預設範例資料');
+        }
+
+        // ===== 分享 QR Code 功能 =====
+        function openShareModal() {
+            const url = window.location.href;
+            document.getElementById('shareUrlInput').value = url;
+            document.getElementById('shareQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+            const modal = document.getElementById('shareModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeShareModal() {
+            const modal = document.getElementById('shareModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyShareUrl() {
+            const input = document.getElementById('shareUrlInput');
+            input.select();
+            document.execCommand('copy');
+            showToast('已複製教學牆網址！');
+        }
+
+        // ===== 貼文放大閱讀燈箱 =====
+        function openPostZoom(postId) {
+            const board = getActiveBoard();
+            const post = board.posts.find(p => p.id === postId);
+            if (!post) return;
+            const card = document.getElementById('postZoomCard');
+            card.className = `rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative ${post.color || 'bg-white text-slate-900'}`;
+            const imageHtml = post.image ? `<img src="${post.image}" class="w-full max-h-96 object-contain rounded-xl my-4 bg-black/5">` : '';
+            document.getElementById('postZoomContent').innerHTML = `
+                <div class="text-sm opacity-75 font-semibold mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-user-circle"></i> ${post.author || '竹輪'} <span>•</span> <span>${post.date || ''}</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black mb-4 leading-snug">${post.title}</h2>
+                ${imageHtml}
+                <p class="text-lg sm:text-xl leading-relaxed whitespace-pre-wrap">${post.content || ''}</p>
+            `;
+            const modal = document.getElementById('postZoomModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePostZoom() {
+            const modal = document.getElementById('postZoomModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ===== 匯出 JSON 備份 =====
+        function exportBackupJSON() {
+            const dataStr = JSON.stringify(state, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `EduWall_Pro_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('已匯出 JSON 備份檔！');
+        }
+
+        // 啟動應用程式
+        window.onload = init;
+    </script>
+</body>
+</html>
