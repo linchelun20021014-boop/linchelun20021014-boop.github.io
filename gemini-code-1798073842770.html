@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>資源班同樂會：無聲密碼大挑戰</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-8px); }
+            80% { transform: translateX(8px); }
+        }
+        .animate-shake { animation: shake 0.45s ease-in-out infinite; }
+        .thin-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+        .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 font-sans text-slate-100 min-h-screen lg:h-dvh lg:overflow-hidden flex flex-col p-3 lg:p-4 gap-3 select-none text-base">
+
+    <!-- 頂部導覽列 -->
+    <header class="shrink-0 flex flex-wrap items-center justify-between bg-slate-900/90 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-slate-700/80 shadow-lg gap-3">
+        <div class="flex items-center gap-3">
+            <span class="text-3xl">🎯</span>
+            <div>
+                <h1 class="text-xl lg:text-2xl font-black text-white tracking-tight leading-tight">無聲密碼大挑戰</h1>
+                <p id="voice-engine-label" class="text-xs lg:text-sm text-slate-300">語音：自動挑選中</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <button onclick="toggleFullscreen()" id="btn-fullscreen" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 transition">⛶ 全螢幕</button>
+            <button onclick="openShortcutsModal()" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-sky-200 border border-sky-500/40 transition">⌨️ 快捷鍵</button>
+            <button onclick="openRulesModal()" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 transition">📜 規則</button>
+            <button onclick="exportCsv()" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-emerald-700 hover:bg-emerald-600 text-white transition">📄 匯出 CSV</button>
+            <button onclick="speakRules()" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">🔊 語音</button>
+            <button onclick="toggleBgm()" id="btn-bgm" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">🎵 BGM</button>
+            <button onclick="window.speechSynthesis.cancel()" class="px-3 py-2 rounded-xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition" title="停止語音">⏹️</button>
+
+            <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 ml-1">
+                <button onclick="switchMode('game')" id="btn-mode-game" class="px-4 py-1.5 rounded-lg text-sm font-bold transition bg-indigo-600 text-white">🎮 前台投影</button>
+                <button onclick="switchMode('admin')" id="btn-mode-admin" class="px-4 py-1.5 rounded-lg text-sm font-bold transition text-slate-300 hover:text-white">⚙️ 分組後台</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= 🎮 遊戲前台模式 ================= -->
+    <main id="view-game" class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <section class="lg:col-span-6 min-h-0 grid grid-rows-[auto_1fr_auto] gap-3">
+            <!-- 倒數計時 -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-emerald-300 text-base lg:text-lg font-extrabold">⏱️ 倒數</span>
+                    <select id="timer-duration" class="px-3 py-1.5 bg-slate-950 border border-slate-600 rounded-xl text-white font-bold text-sm outline-none">
+                        <option value="60">1 分鐘</option>
+                        <option value="120" selected>2 分鐘</option>
+                        <option value="180">3 分鐘</option>
+                        <option value="300">5 分鐘</option>
+                    </select>
+                    <label class="flex items-center gap-1.5 text-sm text-slate-200 cursor-pointer">
+                        <input type="checkbox" id="voice-countdown" class="w-4 h-4 accent-emerald-500">
+                        唸秒
+                    </label>
+                </div>
+
+                <div id="timer-display" class="text-5xl lg:text-6xl font-black font-mono tracking-wider text-white tabular-nums">02:00</div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="startTimer()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-4 py-2 rounded-xl text-sm transition">開始</button>
+                    <button onclick="pauseTimer()" class="bg-amber-600 hover:bg-amber-500 text-white font-black px-3.5 py-2 rounded-xl text-sm transition">暫停</button>
+                    <button onclick="resetTimer()" class="bg-slate-700 hover:bg-slate-600 text-white font-black px-3.5 py-2 rounded-xl text-sm transition">重置</button>
+                </div>
+            </div>
+
+            <!-- 抽牌大舞台 -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-5 flex flex-col justify-between shadow-lg min-h-[240px]">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg lg:text-xl font-black text-blue-300">🎲 密碼牌抽取（抽完立刻轉頭背對！）</h2>
+                        <p class="text-sm text-slate-300">快捷鍵：Space 開始/暫停、N 抽牌、F 全螢幕</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="draw-target-team" class="px-3 py-1.5 bg-slate-950 border border-indigo-500/60 rounded-xl text-indigo-200 font-bold text-sm outline-none">
+                            <option value="-1">不指定組別</option>
+                        </select>
+                        <select id="draw-range" class="px-3 py-1.5 bg-slate-950 border border-slate-600 rounded-xl text-white font-bold text-sm outline-none">
+                            <option value="50">1 ~ 50</option>
+                            <option value="100" selected>1 ~ 100</option>
+                            <option value="1000">1 ~ 1000</option>
+                        </select>
+                        <button onclick="undoCard()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-sm font-bold border border-slate-600 transition">↩ 撤回</button>
+                        <button onclick="resetDeck()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-sm font-bold border border-slate-600 transition">重設</button>
+                    </div>
+                </div>
+
+                <div id="card-display" class="my-3 flex-1 bg-slate-950/90 rounded-2xl border border-slate-800 flex flex-col items-center justify-center p-4 text-center">
+                    <span class="text-slate-400 text-lg lg:text-xl font-bold">點擊下方按鈕或按 N 抽取號碼牌</span>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <span id="drawn-count" class="text-sm lg:text-base font-bold text-slate-200">已抽：0 張</span>
+                    <button onclick="drawCard()" class="flex-1 max-w-md bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-black py-3.5 px-6 rounded-xl shadow-lg transition active:scale-[0.99] text-base lg:text-lg">✨ 抽取專屬密碼牌 (N)</button>
+                </div>
+            </div>
+
+            <!-- 麥克風防作弊裁判 -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl px-5 py-3.5 shadow-lg space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-base lg:text-lg font-black text-rose-300">🎤 公正麥克風裁判</span>
+                        <span class="text-sm text-slate-300">靈敏度</span>
+                        <input type="range" id="mic-threshold" min="20" max="90" value="50" class="w-24 accent-rose-500" oninput="document.getElementById('threshold-val').innerText=this.value">
+                        <span id="threshold-val" class="text-sm font-black text-white w-7">50</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="clearAlert()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1.5 rounded-xl text-sm border border-slate-600 transition">解除警報</button>
+                        <button onclick="startMic()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3.5 py-1.5 rounded-xl text-sm transition">🟢 啟動</button>
+                        <button onclick="stopMic()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold px-3.5 py-1.5 rounded-xl text-sm transition">🔴 關閉</button>
+                    </div>
+                </div>
+                <div id="mic-status" class="px-3 py-2.5 rounded-xl text-center font-black text-sm lg:text-base bg-emerald-950/80 text-emerald-200 border border-emerald-600/60">綠燈安全：麥克風尚未啟動</div>
+                <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-800">
+                    <div id="volume-bar" class="bg-emerald-500 h-full w-0 transition-all duration-75"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右側戰情室 -->
+        <section class="lg:col-span-6 min-h-0 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 shadow-lg flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 shrink-0">
+                <h2 class="text-lg lg:text-xl font-black text-indigo-300">📊 各組積分戰情室</h2>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="toggleSortMode()" id="btn-sort" class="text-sm px-3 py-1.5 rounded-xl bg-purple-950 hover:bg-purple-900 text-purple-200 border border-purple-700 font-bold transition">排序：組別</button>
+                    <button onclick="resetRoundStatus()" class="text-sm px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 font-bold transition">清本輪</button>
+                    <button onclick="resetAllScores()" class="text-sm px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 font-bold transition">分數歸零</button>
+                    <button onclick="switchMode('admin')" class="text-sm px-3 py-1.5 rounded-xl bg-indigo-950 hover:bg-indigo-900 text-indigo-200 border border-indigo-700 font-bold transition">分組</button>
+                </div>
+            </div>
+            <div id="game-teams-preview" class="flex-1 min-h-0 overflow-y-auto thin-scroll grid grid-cols-1 sm:grid-cols-2 gap-3 pr-1 auto-rows-fr"></div>
+        </section>
+    </main>
+
+    <!-- ================= ⚙️ 老師遊戲後台 ================= -->
+    <main id="view-admin" class="flex-1 min-h-0 hidden overflow-y-auto thin-scroll">
+        <section class="max-w-5xl mx-auto bg-slate-900/90 border border-slate-700/80 p-5 rounded-2xl shadow-xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-xl font-black text-white">📝 學生名單與隨機分組設定</h2>
+                    <p class="text-sm text-slate-300">自動儲存於本機瀏覽器（localStorage），重整或誤關分頁不遺失。</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="text-sm font-bold text-slate-200">組數：</label>
+                    <input type="number" id="team-count" value="6" min="2" max="12" class="w-20 px-2.5 py-1.5 bg-slate-950 border border-slate-600 rounded-xl text-center font-black text-white text-base">
+                    <button onclick="generateTeams()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-4 py-2 rounded-xl text-sm transition">🎲 一鍵隨機分組</button>
+                    <button onclick="clearSavedState()" class="bg-rose-900 hover:bg-rose-800 text-rose-100 font-bold px-3.5 py-2 rounded-xl text-sm border border-rose-700 transition">清除存檔</button>
+                </div>
+            </div>
+            <textarea id="student-input" class="w-full h-32 p-3.5 bg-slate-950 border border-slate-600 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-base text-slate-100"></textarea>
+            <div id="teams-result" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+        </section>
+    </main>
+
+    <!-- 快捷鍵說明彈窗 -->
+    <div id="shortcuts-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4" onclick="if(event.target===this)closeShortcutsModal()">
+        <div class="bg-slate-900 border border-sky-400/50 p-6 rounded-2xl shadow-2xl max-w-md w-full space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-black text-sky-300">⌨️ 投影快捷鍵控台</h3>
+                <button onclick="closeShortcutsModal()" class="text-slate-300 hover:text-white text-xl font-black">✕</button>
+            </div>
+            <div class="space-y-2.5 text-base">
+                <div class="flex justify-between bg-slate-950 px-3.5 py-2.5 rounded-xl border border-slate-800"><span>開始 / 暫停倒數</span><kbd class="px-2.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono font-bold">Space</kbd></div>
+                <div class="flex justify-between bg-slate-950 px-3.5 py-2.5 rounded-xl border border-slate-800"><span>抽取下一張密碼牌</span><kbd class="px-2.5 py-0.5 rounded bg-slate-800 text-blue-300 font-mono font-bold">N</kbd></div>
+                <div class="flex justify-between bg-slate-950 px-3.5 py-2.5 rounded-xl border border-slate-800"><span>切換全螢幕投影</span><kbd class="px-2.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono font-bold">F</kbd></div>
+            </div>
+            <button onclick="closeShortcutsModal()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-black py-2.5 rounded-xl text-base transition">知道了</button>
+        </div>
+    </div>
+
+    <!-- 規則彈窗 -->
+    <div id="rules-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4" onclick="if(event.target===this)closeRulesModal()">
+        <div class="bg-slate-900 border border-amber-400/50 p-6 rounded-2xl shadow-2xl max-w-xl w-full space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-black text-amber-300">📌 遊戲規則與計分方式</h3>
+                <button onclick="closeRulesModal()" class="text-slate-300 hover:text-white text-xl font-black">✕</button>
+            </div>
+            <div class="text-base text-slate-100 space-y-2.5 leading-relaxed">
+                <p><strong>1. 基本規則：</strong>牌面朝外（貼額頭/胸前），全程不能講話、不能比數字，靠眼神與肢體默契依序排列。</p>
+                <ul class="list-disc pl-6 space-y-1.5 text-slate-200">
+                    <li>時間內正確排列：<span class="text-amber-300 font-black">+10 分</span></li>
+                    <li>速度最快前兩名（⚡+5 獎勵）：<span class="text-amber-300 font-black">+5 分</span></li>
+                    <li>部分完成或逾時完成：<span class="text-amber-300 font-black">+5 分</span></li>
+                    <li>鼓勵參與微調：<span class="text-sky-300 font-black">+2 分</span></li>
+                    <li>觸發麥克風違規（說話/劇透）：<span class="text-rose-400 font-black">-2 分</span></li>
+                </ul>
+            </div>
+            <button onclick="closeRulesModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-base transition">關閉視窗</button>
+        </div>
+    </div>
+
+    <!-- 系統提示彈窗 -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-slate-900 border border-slate-700 p-6 rounded-2xl shadow-2xl max-w-sm w-full text-center space-y-4">
+            <h3 id="modal-title" class="text-xl font-black text-white">系統提示</h3>
+            <p id="modal-message" class="text-slate-200 text-base">訊息內容</p>
+            <button onclick="closeModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black py-2.5 px-6 rounded-xl w-full text-base transition">知道了</button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'silent_code_game_state_v1';
+        const STATUS_LIST = [
+            { key: 'idle', label: '待命', cls: 'bg-slate-800 text-slate-200 border-slate-600' },
+            { key: 'playing', label: '排列中', cls: 'bg-sky-950 text-sky-200 border-sky-600' },
+            { key: 'done', label: '已完成', cls: 'bg-emerald-950 text-emerald-200 border-emerald-500' },
+            { key: 'foul', label: '違規重來', cls: 'bg-rose-950 text-rose-200 border-rose-500' },
+        ];
+
+        let drawnHistory = [], drawnSet = new Set(), currentTeamsData = [];
+        let teamScores = [], teamCards = [], teamStatuses = [], speedBonusUsed = [];
+        let sortByRank = false, timerInterval = null, timeLeft = 120, audioCtx = null;
+        let cachedVoices = [], selectedVoiceName = '';
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            cachedVoices = window.speechSynthesis.getVoices() || [];
+            const best = pickExpressiveVoice(cachedVoices);
+            selectedVoiceName = best ? best.name : '系統預設';
+            const label = document.getElementById('voice-engine-label');
+            if (label) label.innerText = `語音：${selectedVoiceName}`;
+        }
+
+        function pickExpressiveVoice(voices) {
+            const zhVoices = voices.filter(v => /zh(-|_)?(TW|HK|CN)?/i.test(v.lang) || /chinese|taiwan|mandarin/i.test(v.name));
+            if (!zhVoices.length) return null;
+            const scoreVoice = (v) => {
+                const name = `${v.name} ${v.voiceURI || ''}`.toLowerCase();
+                let score = 0;
+                if (/zh-tw|cmn-hant-tw|taiwan/.test(v.lang.toLowerCase())) score += 40;
+                if (/natural|neural|wavenet|online|enhanced|premium|studio/.test(name)) score += 60;
+                if (/hsiaochen|yunjhe|hsiaoyu|yating|meijia|zhiwei|google\s*國語|microsoft\s*hsiao/.test(name)) score += 35;
+                if (v.localService === false) score += 15;
+                if (/espeak|compact|robot|default/.test(name)) score -= 25;
+                return score;
+            };
+            return [...zhVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+        }
+
+        function speakExpressive(text, { rate = 0.96, pitch = 1.06, isCountdown = false } = {}) {
+            if (!('speechSynthesis' in window)) {
+                if (!isCountdown) showModal('提示', '此瀏覽器不支援語音合成。');
+                return;
+            }
+            if (!cachedVoices.length) loadVoices();
+            const voice = pickExpressiveVoice(cachedVoices);
+
+            if (isCountdown) {
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = voice?.lang || 'zh-TW';
+                if (voice) u.voice = voice;
+                u.rate = 1.15;
+                u.pitch = 1.12;
+                window.speechSynthesis.speak(u);
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const segments = text.split(/(?<=[！!？?。；;：:])/).map(s => s.trim()).filter(Boolean);
+            segments.forEach((seg, idx) => {
+                const u = new SpeechSynthesisUtterance(seg);
+                u.lang = voice?.lang || 'zh-TW';
+                if (voice) u.voice = voice;
+                u.rate = rate;
+                u.pitch = /[？?]$/.test(seg) ? pitch + 0.08 : /[！!]$/.test(seg) ? pitch + 0.05 : pitch;
+                if (idx === segments.length - 1) u.pitch = Math.max(0.9, pitch - 0.03);
+                window.speechSynthesis.speak(u);
+            });
+        }
+
+        function speakRules() {
+            speakExpressive("各位同學大家好！歡迎來到無聲密碼大挑戰。抽到號碼牌後，請立刻轉頭背對螢幕，讓組員看見你的數字！全程不能講話、不能比數字，靠眼神與默契排成一列。麥克風正在監聽喔，出聲或劇透會扣分！準備好了嗎？");
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    studentInput: document.getElementById('student-input').value,
+                    teamCount: parseInt(document.getElementById('team-count').value, 10) || 6,
+                    currentTeamsData, teamScores, teamCards, teamStatuses, speedBonusUsed, drawnHistory, sortByRank,
+                }));
+            } catch (_) {}
+        }
+
+        function loadState() {
+            try {
+                const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+                if (!d || !Array.isArray(d.currentTeamsData) || !d.currentTeamsData.length) return false;
+                document.getElementById('student-input').value = d.studentInput || '';
+                document.getElementById('team-count').value = d.teamCount || d.currentTeamsData.length;
+                currentTeamsData = d.currentTeamsData;
+                const n = currentTeamsData.length;
+                teamScores = Array.isArray(d.teamScores) && d.teamScores.length === n ? d.teamScores : Array(n).fill(0);
+                teamCards = Array.isArray(d.teamCards) && d.teamCards.length === n ? d.teamCards : Array.from({ length: n }, () => []);
+                teamStatuses = Array.isArray(d.teamStatuses) && d.teamStatuses.length === n ? d.teamStatuses : Array(n).fill('idle');
+                speedBonusUsed = Array.isArray(d.speedBonusUsed) && d.speedBonusUsed.length === n ? d.speedBonusUsed : Array(n).fill(false);
+                drawnHistory = Array.isArray(d.drawnHistory) ? d.drawnHistory : [];
+                drawnSet = new Set(drawnHistory.map(x => x.num));
+                sortByRank = Boolean(d.sortByRank);
+                renderAdminTeams(); syncTeamSelector(); renderGameTeamsPreview(); renderCardView(); updateSortButton();
+                return true;
+            } catch (_) { return false; }
+        }
+
+        function clearSavedState() {
+            localStorage.removeItem(STORAGE_KEY);
+            teamScores = []; drawnHistory = []; drawnSet.clear();
+            generateTeams(); renderCardView();
+            showModal('已清除', '本機存檔已重設為預設分組。');
+        }
+
+        function exportCsv() {
+            const rows = [['組別', '積分', '速度前二獎勵已領', '本輪狀態', '抽牌歷史', '組員名單']];
+            currentTeamsData.forEach((team, i) => {
+                const st = (STATUS_LIST.find(s => s.key === teamStatuses[i]) || STATUS_LIST[0]).label;
+                rows.push([`第 ${i + 1} 組`, teamScores[i] ?? 0, speedBonusUsed[i] ? '是' : '否', st, (teamCards[i] || []).join(' / '), team.join('、')]);
+            });
+            const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `無聲密碼大挑戰_成績_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+            else document.exitFullscreen?.().catch(() => {});
+        }
+        document.addEventListener('fullscreenchange', () => {
+            document.getElementById('btn-fullscreen').innerText = document.fullscreenElement ? '🗗 退出全螢幕' : '⛶ 全螢幕';
+        });
+
+        function switchMode(mode) {
+            const isGame = mode === 'game';
+            document.getElementById('btn-mode-game').className = isGame ? "px-4 py-1.5 rounded-lg text-sm font-bold transition bg-indigo-600 text-white" : "px-4 py-1.5 rounded-lg text-sm font-bold transition text-slate-300 hover:text-white";
+            document.getElementById('btn-mode-admin').className = !isGame ? "px-4 py-1.5 rounded-lg text-sm font-bold transition bg-indigo-600 text-white" : "px-4 py-1.5 rounded-lg text-sm font-bold transition text-slate-300 hover:text-white";
+            document.getElementById('view-game').classList.toggle('hidden', !isGame);
+            document.getElementById('view-admin').classList.toggle('hidden', isGame);
+        }
+
+        function openRulesModal() { document.getElementById('rules-modal').classList.remove('hidden'); }
+        function closeRulesModal() { document.getElementById('rules-modal').classList.add('hidden'); }
+        function openShortcutsModal() { document.getElementById('shortcuts-modal').classList.remove('hidden'); }
+        function closeShortcutsModal() { document.getElementById('shortcuts-modal').classList.add('hidden'); }
+        function showModal(title, message) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('custom-modal').classList.add('hidden'); }
+
+        function syncTeamSelector() {
+            const sel = document.getElementById('draw-target-team');
+            const prev = sel.value;
+            sel.innerHTML = '<option value="-1">不指定組別</option>' + currentTeamsData.map((_, i) => `<option value="${i}">歸入第 ${i + 1} 組</option>`).join('');
+            if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+        }
+
+        function renderCardView() {
+            document.getElementById('drawn-count').innerText = `已抽：${drawnHistory.length} 張`;
+            if (!drawnHistory.length) {
+                document.getElementById('card-display').innerHTML = '<span class="text-slate-400 text-lg lg:text-xl font-bold">點擊下方按鈕或按 N 抽取號碼牌</span>';
+                return;
+            }
+            const last = drawnHistory[drawnHistory.length - 1];
+            const teamTag = last.teamIdx >= 0 ? `第 ${last.teamIdx + 1} 組` : '未指定組別';
+            document.getElementById('card-display').innerHTML = `
+                <div class="text-sm lg:text-base font-black px-3 py-1 rounded-full bg-indigo-950 text-indigo-200 border border-indigo-600/60 mb-2">${teamTag}</div>
+                <div class="bg-indigo-600 text-white text-6xl lg:text-7xl font-black px-12 py-3 rounded-3xl shadow-xl tabular-nums">${last.num}</div>
+                <div class="mt-2.5 text-rose-300 font-black text-base lg:text-lg animate-pulse">🔒 請立刻轉頭背對螢幕！讓組員看見你的牌</div>
+            `;
+        }
+
+        function drawCard() {
+            const maxNum = parseInt(document.getElementById('draw-range').value, 10);
+            if (drawnSet.size >= maxNum) return showModal('牌庫已空', '此區間數字已抽完，請按「重設」。');
+            let cardNum;
+            do { cardNum = Math.floor(Math.random() * maxNum) + 1; } while (drawnSet.has(cardNum));
+            const teamIdx = parseInt(document.getElementById('draw-target-team').value, 10);
+            drawnSet.add(cardNum);
+            drawnHistory.push({ num: cardNum, teamIdx });
+            if (teamIdx >= 0 && teamCards[teamIdx]) {
+                teamCards[teamIdx].push(cardNum);
+                if (teamStatuses[teamIdx] === 'idle') teamStatuses[teamIdx] = 'playing';
+                renderGameTeamsPreview();
+            }
+            renderCardView(); saveState();
+        }
+
+        function undoCard() {
+            if (!drawnHistory.length) return;
+            const last = drawnHistory.pop();
+            drawnSet.delete(last.num);
+            if (last.teamIdx >= 0 && teamCards[last.teamIdx]) {
+                const idx = teamCards[last.teamIdx].lastIndexOf(last.num);
+                if (idx >= 0) teamCards[last.teamIdx].splice(idx, 1);
+                renderGameTeamsPreview();
+            }
+            renderCardView(); saveState();
+        }
+
+        function resetDeck() { drawnHistory = []; drawnSet.clear(); renderCardView(); saveState(); }
+
+        const defaultStudents = Array.from({ length: 30 }, (_, i) => `同學${String(i + 1).padStart(2, '0')}`).join(', ');
+        document.getElementById('student-input').value = defaultStudents;
+
+        function renderAdminTeams() {
+            document.getElementById('teams-result').innerHTML = currentTeamsData.map((team, i) => `
+                <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                    <div class="flex justify-between text-sm font-black text-indigo-300 mb-1.5"><span>第 ${i + 1} 組</span><span class="text-slate-300">${team.length} 人</span></div>
+                    <div class="text-sm text-slate-200 leading-relaxed">${team.join('、')}</div>
+                </div>
+            `).join('');
+        }
+
+        function generateTeams() {
+            const students = document.getElementById('student-input').value.split(/[\n,，]+/).map(s => s.trim()).filter(Boolean);
+            const teamCount = Math.max(2, Math.min(12, parseInt(document.getElementById('team-count').value, 10) || 6));
+            if (!students.length) return showModal('注意', '請至少輸入一位學生姓名！');
+            students.sort(() => Math.random() - 0.5);
+            const teams = Array.from({ length: teamCount }, () => []);
+            students.forEach((s, idx) => teams[idx % teamCount].push(s));
+            currentTeamsData = teams;
+            if (teamScores.length !== teamCount) teamScores = Array(teamCount).fill(0);
+            teamCards = Array.from({ length: teamCount }, () => []);
+            teamStatuses = Array(teamCount).fill('idle');
+            speedBonusUsed = Array(teamCount).fill(false);
+            renderAdminTeams(); syncTeamSelector(); renderGameTeamsPreview(); saveState();
+        }
+
+        function updateSortButton() { document.getElementById('btn-sort').innerText = sortByRank ? '排序：名次' : '排序：組別'; }
+        function toggleSortMode() { sortByRank = !sortByRank; updateSortButton(); renderGameTeamsPreview(); saveState(); }
+        function cycleTeamStatus(idx) {
+            const cur = STATUS_LIST.findIndex(s => s.key === teamStatuses[idx]);
+            teamStatuses[idx] = STATUS_LIST[(cur + 1) % STATUS_LIST.length].key;
+            renderGameTeamsPreview(); saveState();
+        }
+        function resetRoundStatus() {
+            teamCards = Array.from({ length: currentTeamsData.length }, () => []);
+            teamStatuses = Array(currentTeamsData.length).fill('idle');
+            speedBonusUsed = Array(currentTeamsData.length).fill(false);
+            resetDeck(); renderGameTeamsPreview(); saveState();
+        }
+        function claimSpeedBonus(idx) {
+            if (speedBonusUsed[idx]) { teamScores[idx] = Math.max(0, (teamScores[idx] ?? 0) - 5); speedBonusUsed[idx] = false; }
+            else { teamScores[idx] = (teamScores[idx] ?? 0) + 5; speedBonusUsed[idx] = true; }
+            renderGameTeamsPreview(); saveState();
+        }
+
+        function renderGameTeamsPreview() {
+            const indices = currentTeamsData.map((_, i) => i);
+            if (sortByRank) indices.sort((a, b) => (teamScores[b] ?? 0) - (teamScores[a] ?? 0) || a - b);
+            const maxScore = Math.max(0, ...teamScores);
+            document.getElementById('game-teams-preview').innerHTML = indices.map((i, pos) => {
+                const team = currentTeamsData[i], score = teamScores[i] ?? 0, isLeader = maxScore > 0 && score === maxScore;
+                const st = STATUS_LIST.find(s => s.key === teamStatuses[i]) || STATUS_LIST[0];
+                const bonusClaimed = Boolean(speedBonusUsed[i]), cards = teamCards[i] || [];
+                const cardBadges = cards.length ? cards.map(n => `<span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-sm font-black tabular-nums">${n}</span>`).join('') : `<span class="text-xs text-slate-400">尚未抽牌</span>`;
+                const memberChips = team.map(name => `<span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-100 text-sm font-bold">${name}</span>`).join('');
+                const rankBadge = sortByRank ? `<span class="text-xs font-black px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">#${pos + 1}</span>` : '';
+                return `
+                    <div class="bg-slate-950/95 p-3.5 rounded-2xl border ${isLeader ? 'border-amber-400 shadow-lg shadow-amber-500/10' : 'border-slate-800'} flex flex-col justify-between gap-2.5">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-1.5">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    ${rankBadge}
+                                    <span class="font-black text-lg ${isLeader ? 'text-amber-300' : 'text-indigo-200'}">${isLeader ? '👑 ' : ''}第 ${i + 1} 組</span>
+                                    <button onclick="cycleTeamStatus(${i})" class="text-xs font-black px-2 py-0.5 rounded-full border ${st.cls} transition">${st.label}</button>
+                                </div>
+                                <span class="text-base font-black px-2.5 py-0.5 rounded-xl bg-purple-950 text-purple-200 border border-purple-700/70 tabular-nums">${score} 分</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1 bg-slate-900/80 px-2.5 py-1.5 rounded-xl border border-slate-800"><span class="text-xs font-bold text-slate-300 mr-1">抽牌:</span>${cardBadges}</div>
+                            <div class="flex flex-wrap gap-1">${memberChips}</div>
+                        </div>
+                        <div class="grid grid-cols-6 gap-1">
+                            <button onclick="adjustScore(${i}, 10)" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-black py-1.5 rounded-xl">+10</button>
+                            <button onclick="adjustScore(${i}, 5)" class="bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-black py-1.5 rounded-xl">+5</button>
+                            <button onclick="claimSpeedBonus(${i})" class="${bonusClaimed ? 'bg-amber-400 text-slate-950 ring-2 ring-white' : 'bg-yellow-900/90 hover:bg-yellow-800 text-yellow-200 border border-yellow-600/60'} text-xs font-black py-1.5 rounded-xl">⚡+5</button>
+                            <button onclick="adjustScore(${i}, 2)" class="bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-black py-1.5 rounded-xl">+2</button>
+                            <button onclick="adjustScore(${i}, -2); teamStatuses[${i}]='foul'; renderGameTeamsPreview(); saveState();" class="bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-black py-1.5 rounded-xl">-2</button>
+                            <button onclick="teamScores[${i}]=0; speedBonusUsed[${i}]=false; renderGameTeamsPreview(); saveState();" class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-black py-1.5 rounded-xl">0</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function adjustScore(idx, delta) { teamScores[idx] = Math.max(0, (teamScores[idx] ?? 0) + delta); renderGameTeamsPreview(); saveState(); }
+        function resetAllScores() { teamScores = Array(currentTeamsData.length).fill(0); speedBonusUsed = Array(currentTeamsData.length).fill(false); renderGameTeamsPreview(); saveState(); }
+
+        function updateTimerDisplay() {
+            const m = String(Math.floor(timeLeft / 60)).padStart(2, '0'), s = String(timeLeft % 60).padStart(2, '0');
+            document.getElementById('timer-display').innerText = `${m}:${s}`;
+        }
+        function playBleep(high = false) {
+            try {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+                osc.frequency.setValueAtTime(high ? 880 : 520, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.22);
+                osc.connect(gain).connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.25);
+            } catch (_) {}
+        }
+        function startTimer() {
+            if (timerInterval) return;
+            if (timeLeft <= 0) timeLeft = parseInt(document.getElementById('timer-duration').value, 10);
+            const voiceEnabled = document.getElementById('voice-countdown').checked;
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--; updateTimerDisplay();
+                    if (timeLeft <= 10 && timeLeft > 0) { playBleep(timeLeft <= 3); if (voiceEnabled) speakExpressive(String(timeLeft), { isCountdown: true }); }
+                } else { pauseTimer(); playBleep(true); showModal('時間到！', '請各組停下手邊動作，準備驗收與計分！'); }
+            }, 1000);
+        }
+        function pauseTimer() { clearInterval(timerInterval); timerInterval = null; }
+        function resetTimer() { pauseTimer(); timeLeft = parseInt(document.getElementById('timer-duration').value, 10); updateTimerDisplay(); }
+        document.getElementById('timer-duration').addEventListener('change', () => { if (!timerInterval) resetTimer(); });
+
+        let bgmAudioCtx = null, bgmInterval = null, isBgmPlaying = false;
+        function toggleBgm() {
+            if (isBgmPlaying) return stopBgm();
+            try {
+                bgmAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [220, 246.94, 261.63, 329.63, 349.23, 440];
+                let step = 0;
+                bgmInterval = setInterval(() => {
+                    if (!bgmAudioCtx || bgmAudioCtx.state === 'closed') return;
+                    const osc = bgmAudioCtx.createOscillator(), gain = bgmAudioCtx.createGain();
+                    osc.type = step % 2 === 0 ? 'sawtooth' : 'square';
+                    osc.frequency.setValueAtTime(notes[Math.floor(Math.random() * notes.length)], bgmAudioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.045, bgmAudioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, bgmAudioCtx.currentTime + 0.18);
+                    osc.connect(gain).connect(bgmAudioCtx.destination); osc.start(); osc.stop(bgmAudioCtx.currentTime + 0.2); step++;
+                }, 180);
+                isBgmPlaying = true;
+                const btn = document.getElementById('btn-bgm');
+                btn.className = "px-3.5 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-500 text-white transition animate-pulse";
+                btn.innerText = "🔇 關 BGM";
+            } catch (_) { showModal('提示', '無法啟動背景音樂，請再試一次。'); }
+        }
+        function stopBgm() {
+            clearInterval(bgmInterval); bgmInterval = null;
+            if (bgmAudioCtx && bgmAudioCtx.state !== 'closed') bgmAudioCtx.close();
+            bgmAudioCtx = null; isBgmPlaying = false;
+            const btn = document.getElementById('btn-bgm');
+            btn.className = "px-3.5 py-2 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition";
+            btn.innerText = "🎵 BGM";
+        }
+
+        let micCtx = null, micStream = null, micAnalyser = null, micRafId = null, isListening = false, alertCooldownUntil = 0;
+        function setSafeMicStatus(avg) {
+            const status = document.getElementById('mic-status');
+            status.className = 'px-3 py-2.5 rounded-xl text-center font-black text-sm lg:text-base bg-emerald-950/80 text-emerald-200 border border-emerald-600/60';
+            status.innerText = `🟢 綠燈安全：安靜進行中（音量 ${Math.round(avg)}）`;
+        }
+        function clearAlert() { alertCooldownUntil = 0; if (isListening) setSafeMicStatus(0); }
+        function startMic() {
+            if (isListening) return;
+            navigator.mediaDevices.getUserMedia({ audio: true, video: false }).then(stream => {
+                micStream = stream; micCtx = new (window.AudioContext || window.webkitAudioContext)();
+                micAnalyser = micCtx.createAnalyser(); micAnalyser.smoothingTimeConstant = 0.82; micAnalyser.fftSize = 1024;
+                micCtx.createMediaStreamSource(stream).connect(micAnalyser);
+                const data = new Uint8Array(micAnalyser.frequencyBinCount); isListening = true;
+                const tick = () => {
+                    if (!isListening) return;
+                    micAnalyser.getByteFrequencyData(data);
+                    const avg = data.reduce((a, b) => a + b, 0) / data.length;
+                    const threshold = parseInt(document.getElementById('mic-threshold').value, 10);
+                    const bar = document.getElementById('volume-bar'), status = document.getElementById('mic-status'), now = Date.now();
+                    bar.style.width = `${Math.min(100, (avg / 80) * 100)}%`;
+                    if (avg > threshold) {
+                        alertCooldownUntil = now + 2500;
+                        bar.className = 'bg-rose-500 h-full transition-all duration-75';
+                        status.className = 'px-3 py-2.5 rounded-xl text-center font-black text-sm lg:text-base bg-rose-950 text-rose-200 border border-rose-500 animate-shake';
+                        status.innerText = `🚨 違規警報！偵測到聲音（音量 ${Math.round(avg)}）`;
+                    } else if (now >= alertCooldownUntil) { bar.className = 'bg-emerald-500 h-full transition-all duration-75'; setSafeMicStatus(avg); }
+                    micRafId = requestAnimationFrame(tick);
+                };
+                micRafId = requestAnimationFrame(tick);
+            }).catch(() => showModal('麥克風錯誤', '請確認瀏覽器已允許麥克風權限。'));
+        }
+        function stopMic() {
+            isListening = false; if (micRafId) cancelAnimationFrame(micRafId); micRafId = null;
+            micStream?.getTracks().forEach(t => t.stop());
+            if (micCtx && micCtx.state !== 'closed') micCtx.close();
+            micCtx = micStream = micAnalyser = null;
+            document.getElementById('volume-bar').style.width = '0%';
+            const status = document.getElementById('mic-status');
+            status.className = 'px-3 py-2.5 rounded-xl text-center font-black text-sm lg:text-base bg-slate-950 text-slate-300 border border-slate-700';
+            status.innerText = '麥克風監聽已關閉';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const tag = e.target?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (e.code === 'Space') { e.preventDefault(); timerInterval ? pauseTimer() : startTimer(); }
+            else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); drawCard(); }
+            else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); }
+        });
+
+        if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+        if (!loadState()) generateTeams();
+        updateTimerDisplay();
+    </script>
+</body>
+</html>
